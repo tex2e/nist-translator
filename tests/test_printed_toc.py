@@ -155,5 +155,25 @@ class PrintedTocTests(unittest.TestCase):
         toc = printed_toc(blocks)
         self.assertEqual({key: value["target"] for key, value in toc.items()}, {"l5": "f4", "l6": "f5"})
 
+    def test_long_captions_and_tables_restored_as_math(self):
+        # IR 1291: a caption that goes on to describe the figure; SP 800-56A Rev. 3: the caption
+        # printed in the first cell of a table that was restored as a math block
+        blocks = [
+            block("t", "heading", "List of Figures"),
+            block("l5", "list_item", "5. Details of One Round — 55"),
+            block("l6", "list_item", "6. Overview — 56"),
+            block("lt", "paragraph", "Table 1: FIPS 186-type FFC parameter-size sets — 23"),
+            block("p", "paragraph", "Figure 6 shows how the rounds are connected in series in the cipher."),
+            block("f5", "paragraph", "Figure 5 . Details for one round of the DES. The part outlined in dashed "
+                                     "lines is a representation of Figure 4, and the rest is the key schedule."),
+            block("f6", "paragraph", "Figure 6: An overview of the sixteen rounds."),
+            block("m", "math", "<table><tr><th>Table 1: FIPS 186-type FFC parameter-size sets<sup>16</sup></th>"
+                               "<th>FB</th><th>FC</th></tr><tr><td>Targeted security strength (in bits)</td>"
+                               "<td>112</td><td>112</td></tr></table>"),
+        ]
+        toc = printed_toc(blocks)
+        self.assertEqual({key: value["target"] for key, value in toc.items()},
+                         {"l5": "f5", "l6": "f6", "lt": "m"})
+
 if __name__ == "__main__":
     unittest.main()

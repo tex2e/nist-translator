@@ -102,8 +102,12 @@ def find_targets(blocks, start):
         bucket = headings if block["kind"] == "heading" else others
         if block["kind"] != "heading" and len(text) > 150 and not label:
             continue
+        # a table restored as a math block (its caption may be printed in its first cell,
+        # SP 800-56A Rev. 3 Table 1) is a table
+        kind = "table" if block["kind"] == "math" and (block.get("html") or "").lstrip().startswith("<table") \
+            else block["kind"]
         for key in keys:
-            bucket.setdefault(key, []).append((block["id"], text, block["kind"]))
+            bucket.setdefault(key, []).append((block["id"], text, kind))
     for key, candidates in others.items():
         headings.setdefault(key, []).extend(candidates)
     return headings
@@ -269,7 +273,17 @@ def choose(candidates, entry, position=None, after=-1, following=0):
     for block_id, text, kind in candidates:
         if marks and not marks <= loose_words(text[:len(entry) + 80]):
             continue
-        # a block that is not a heading must look like a title, not prose that mentions it
+        # a block that is not a heading must look like a title, not prose that mentions it;
+        # a caption that goes on to describe the figure counts with its first sentence
+        # ("Figure 5 . Details for one round of the DES. The part outlined ...", IR 1291)
+        # (the whole label must be followed by the stop: "Table 3-1 provides ..." is prose)
+        label = LABEL.match(text)
+        caption = label and re.match(r"\s*[.:–—-]\s*", text[label.end():])
+        if caption and kind not in ("heading", "table", "figure") and len(text) > len(entry) + 30:
+            start = label.end() + caption.end()
+            stop = re.search(r"[.!?](?=\s|$)", text[start:])
+            if stop:
+                text = text[:start + stop.end()]
         if kind != "heading" and kind not in ("table", "figure") and len(text) > len(entry) + 30:
             continue
         found = title_words(text)
