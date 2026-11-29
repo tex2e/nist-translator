@@ -21,6 +21,7 @@ the same PDF keeps it.
 
 import argparse
 import copy
+import difflib
 import glob
 import hashlib
 import html as htmllib
@@ -28,6 +29,7 @@ import json
 import re
 import statistics
 import sys
+import unicodedata
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -90,6 +92,10 @@ class Layout:
                           and w["x0"] >= x0 - 1.5 and w["x1"] <= x1 + 1.5])
         return found
 
+    def page(self, number):
+        self.words({"source_refs": [{"page": number, "bbox": [0, 0, 0, 0]}]})
+        return self.cache.get(number, [])
+
 
 def is_sentence(block):
     """Prose that happens to be set in the code font: several words, ending like a sentence,
@@ -100,68 +106,180 @@ def is_sentence(block):
             and sum(w.islower() for w in words) >= len(words) * 0.6)
 
 
-def rebuild(block, pages, origin, width):
-    """The block's printed lines as (indent, text), or None when the text layer differs."""
-    target = squeeze(plain(block["html"]))
-    lines, taken = [], ""
-    # the block's region can overlap the next block's first line: take lines while they
-    # continue the block's text
-    for line in [line for words in pages for line in lines_of(words)]:
-        text = squeeze("".join(w["text"] for w in line))
-        if taken == target:
-            break
-        if target.startswith(taken + text):
-            lines.append(line)
-            taken += text
-        elif lines:
-            break
-    if not lines:
+def width_of(text):
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text)
+
+
+def lay_out(japanese, lines):
+    """The translation set out like the English code: the words the two share (values,
+    identifiers, numbers) stay at the English line and column, and each translated phrase
+    takes the place of the English words it replaces ("Input Block    6bc1" → "入力ブロック   6bc1").
+    lines are the English lines (plain text, with their indentation); returns plain lines,
+    or None when the English and the translation share nothing."""
+    english = [(n, m.start(), m.group()) for n, line in enumerate(lines) for m in re.finditer(r"\S+", line)]
+    for n, (line, start, token) in enumerate(english):
+        english[n] = (line, width_of(lines[line][:start]), token)
+    # Japanese glued to a value ("セグメント#4") is two words
+    words = []
+    for token in japanese.split():
+        parts = re.findall(r"[^\x00-\x7f]+|[\x00-\x7f]+", token)
+        words += [(part, k > 0) for k, part in enumerate(parts)]
+    # a value the English breaks over lines and the translation wrote in one piece
+    tokens = [t for _, _, t in english]
+    known = set(tokens)
+    for k in range(len(words) - 1, -1, -1):
+        word = words[k][0]
+        if word in known or len(word) < 8:
+            continue
+        for i in range(len(tokens) - 1):
+            j, joined = i, ""
+            while j < len(tokens) and len(joined) < len(word) and word.startswith(joined + tokens[j]):
+                joined += tokens[j]
+                j += 1
+            if joined == word and j - i > 1:
+                words[k:k + 1] = [(t, False) for t in tokens[i:j]]
+                break
+    if not english or not words:
         return None
+    match = difflib.SequenceMatcher(None, [t for _, _, t in english], [w for w, _ in words], autojunk=False)
+    if not any(tag == "equal" for tag, *_ in match.get_opcodes()):
+        return None
+    # a word keeps its English column where the English lines words up in columns: at the start
+    # of a line, or after a gap of two spaces or more; elsewhere it follows the word before it
+    # with one space, so a translated phrase of another length does not leave a gap
+    indent, align = {}, []
+    for k, (line, column, token) in enumerate(english):
+        indent.setdefault(line, column)
+        before = english[k - 1] if k else None
+        align.append(before is None or before[0] != line
+                     or column - before[1] - width_of(before[2]) >= 2)
+    out = [""] * len(lines)
+    state = {"line": english[0][0]}
+
+    def put(line, at, word, glued):
+        """at: the English word whose place the word takes (None: after the last word)."""
+        current = width_of(out[line])
+        if not out[line]:
+            out[line] = " " * (english[at][1] if at is not None and align[at] else indent.get(line, 0))
+        elif at is not None and align[at] and current < english[at][1]:
+            out[line] += " " * (english[at][1] - current)
+        elif not glued:
+            out[line] += " "
+        out[line] += word
+        state["line"] = line
+
+    for tag, i1, i2, j1, j2 in match.get_opcodes():
+        if tag == "equal":
+            for k, (word, _) in zip(range(i1, i2), words[j1:j2]):
+                put(english[k][0], k, word, False)
+        elif tag in ("replace", "insert"):
+            span = list(range(i1, i2))
+            taken = words[j1:j2]
+            if not span:  # words of the translation only: after the last word put
+                for word, glued in taken:
+                    put(state["line"], None, word, glued)
+                continue
+            if len(taken) == len(span):  # word for word (column headings): each in its place
+                for k, (word, glued) in zip(span, taken):
+                    put(english[k][0], k, word, glued)
+                continue
+            # the English words replaced span one or more lines: share the translated words
+            # among those lines in proportion to the English words on each
+            by_line = Counter(english[k][0] for k in span)
+            order = sorted(by_line)
+            if len(order) == 1 or len(taken) < len(order):
+                shares = {order[0]: len(taken)}
+            else:
+                shares, left = {}, len(taken)
+                for n, line in enumerate(order):
+                    rest = len(order) - n - 1
+                    share = left if not rest else max(1, min(left - rest, round(
+                        len(taken) * by_line[line] / len(span))))
+                    shares[line] = share
+                    left -= share
+            done = 0
+            for line in order:
+                first = next(k for k in span if english[k][0] == line)
+                for n, (word, glued) in enumerate(taken[done:done + shares.get(line, 0)]):
+                    put(line, first if n == 0 else None, word, glued)
+                done += shares.get(line, 0)
+    # an English line whose words all went away in the translation stays (empty)
+    return [line.rstrip() for line in out]
+
+
+def rebuild_run(run, pages, origin=None, width=None, page_words=None):
+    """The printed lines of a whole run of blocks, from the words in their regions, or None.
+    Taking the run as one reads lines the extraction cut into several blocks ("Plaintext" in
+    one block, its value "1" in another). When the regions miss words, the lines are read from
+    the whole width of the page at the regions' height."""
+    return (read_lines(run, pages, origin, width, page_words, False)
+            or (page_words and read_lines(run, pages, origin, width, page_words, True)) or None)
+
+
+def read_lines(run, pages, origin, width, page_words, band):
+    target = squeeze("".join(plain(b["html"]) for b in run))
+    seen, by_page = set(), {}
+    for block_pages, block in zip(pages, run):
+        for ref, words in zip(block.get("source_refs") or [], block_pages):
+            if band:
+                # the region can be narrower than the code (a closing tag set further left)
+                top, bottom = ref["bbox"][1] - 1.5, ref["bbox"][3] + 1.5
+                words = words + [w for w in page_words(ref["page"]) if w["top"] >= top and w["bottom"] <= bottom]
+            for word in words:
+                key = (ref["page"], round(word["x0"], 1), round(word["top"], 1))
+                if key not in seen:
+                    seen.add(key)
+                    by_page.setdefault(ref["page"], []).append(word)
+    taken, chosen, stop = "", [], False
+    for line in [line for page in sorted(by_page) for line in lines_of(by_page[page])]:
+        kept = []
+        for word in line:
+            text = squeeze(word["text"])
+            if taken != target and text and target.startswith(taken + text):
+                kept.append(word)
+                taken += text
+            elif taken:  # a word that does not continue the text: the run ends here
+                stop = True
+                break
+        if kept:
+            chosen.append(kept)
+        if stop or taken == target:
+            break
+    if taken != target and chosen and not stop and page_words:
+        # the region can stop short of the last lines ("};"): read on below it on the page
+        last = chosen[-1][-1]
+        page = max(by_page)
+        below = [w for w in page_words(page) if w["top"] > last["top"] + 2]
+        for line in lines_of(below)[:3]:
+            kept = []
+            for word in line:
+                text = squeeze(word["text"])
+                if taken != target and text and target.startswith(taken + text):
+                    kept.append(word)
+                    taken += text
+                else:
+                    break
+            if not kept:
+                break
+            chosen.append(kept)
+            if taken == target:
+                break
+    if taken != target or not chosen:
+        return None
+    words = [w for line in chosen for w in line if len(w["text"]) >= 2]
+    if width is None:
+        width = statistics.median((w["x1"] - w["x0"]) / len(w["text"]) for w in words) if words else 6.0
+    if origin is None:
+        origin = min(line[0]["x0"] for line in chosen)
     out = []
-    for line in lines:
-        text = line[0]["text"]
-        for before, word in zip(line, line[1:]):
-            text += " " * max(1, round((word["x0"] - before["x1"]) / width)) + word["text"]
-        out.append((max(0, round((line[0]["x0"] - origin) / width)), text))
-    if squeeze("".join(t for _, t in out)) != squeeze(plain(block["html"])):
-        return None
+    for line in chosen:
+        # each word at its column on the page, so columns line up across lines
+        text = ""
+        for word in line:
+            column = max(0, round((word["x0"] - origin) / width))
+            text += " " * max(1 if text else 0, column - len(text)) + word["text"]
+        out.append(text)
     return out
-
-
-def split_like(japanese, lines, indent):
-    """The translated block as lines: broken where the English lines start, when each English
-    line (after the first) starts with a word that is found, in order, in the translation."""
-    text = re.sub(r"\s*<br\s*/?>\s*", "\n", japanese)
-    if not lines or len(lines) == 1:
-        return [" " * indent + text]
-    cuts, at, after = [], 0, 0
-    for _, line in lines[1:]:
-        tokens = [htmllib.escape(t, quote=False) for t in line.split()]
-        found = -1
-        for position, token in enumerate(tokens):
-            if len(token) < 2 or JAPANESE.search(token) or not (position == 0 or re.search(r"\d", token)
-                                                                    or len(token) >= 4):
-                continue
-            found = text.find(token, max(at + 1, after))
-            if found < 0:
-                continue
-            after = found + len(token)  # a value can repeat on the next line: search past this one
-            if position:
-                # the words before it were translated ("Input Block" → "入力ブロック"): one word back
-                back = re.search(r"(\S+)\s+$", text[at:found])
-                if not back:
-                    found = -1
-                    continue
-                found = at + back.start(1)
-            break
-        if found <= at:
-            return [" " * indent + text]
-        cuts.append(found)
-        at = found
-    pieces = [text[a:b].rstrip() for a, b in zip([0] + cuts, cuts + [len(text)])]
-    if any(re.search(r"<(?!/?br\b)[^>]*$", p) for p in pieces):  # a cut inside a tag
-        return [" " * indent + text]
-    return [" " * n + p for (n, _), p in zip(lines, pieces)]
 
 
 def rehash(block):
@@ -178,12 +296,17 @@ def process(key, apply):
     blocks = document["contents"]
     visible = [b for b in blocks if not any(b.get(k) for k in HIDDEN)]
     candidates = [b for b in visible if b["kind"] in KINDS and b.get("html")]
-    skipped, flags = Counter(), {}
+    skipped, flags, typed = Counter(), {}, 0
     for block in candidates:
-        words = [w for page in layout.words(block) for w in page]
+        region = [w for page in layout.words(block) for w in page]
+        total = sum(len(w["text"]) for w in region)
+        typed += bool(total) and sum(len(w["text"]) for w in region if mono(w)) >= total * 0.9
+        # the block's region can overlap a heading or the next block: count the words of its text
+        text = squeeze(plain(block["html"]))
+        words = [w for w in region if squeeze(w["text"]) in text]
         total = sum(len(w["text"]) for w in words)
         flags[block["id"]] = bool(total) and sum(len(w["text"]) for w in words if mono(w)) >= total * 0.9
-    if candidates and sum(flags.values()) > len(candidates) * 0.7:
+    if candidates and typed > len(candidates) * 0.7:
         return key, [], Counter({"typewritten document": 1})
     runs, current = [], []
     for block in visible + [None]:
@@ -208,9 +331,28 @@ def process(key, apply):
         origin = min(w["x0"] for b in pages for p in b for w in p)
         english, japanese, translated, rebuilt = [], [], False, 0
         latex = any("\\(" in b["html"] or "\\[" in b["html"] for b in run)
-        for block, block_pages in zip(run, pages):
-            lines = None if latex or re.search(r"<(?!/?(?:br)\b)\w", block["html"]) else \
-                rebuild(block, block_pages, origin, width)
+        marked = any(re.search(r"<(?!/?(?:br)\b)\w", b["html"]) for b in run)
+        whole = None if latex or marked else rebuild_run(run, pages, page_words=layout.page)
+        translations = [b.get("html_ja") or "" for b in run]
+        translated = any(JAPANESE.search(t) for t in translations)
+        if whole and translated and any(re.search(r"<(?!/?(?:br)\b)\w", t) for t in translations):
+            whole = None
+        if whole and translated:
+            laid = lay_out(" ".join(plain(t) if JAPANESE.search(t) else plain(b["html"])
+                                    for b, t in zip(run, translations)), whole)
+            if laid:
+                japanese = [htmllib.escape(line, quote=False) for line in laid]
+            else:
+                whole = None
+        if whole:
+            rebuilt = len(run)
+            english = [htmllib.escape(line, quote=False) for line in whole]
+            if not translated:
+                japanese = list(english)
+        for block, block_pages in zip(run, pages) if not whole else ():
+            laid_lines = None if latex or re.search(r"<(?!/?(?:br)\b)\w", block["html"]) else \
+                rebuild_run([block], [block_pages], origin, width, layout.page)
+            lines = [(len(t) - len(t.lstrip()), t.lstrip()) for t in laid_lines] if laid_lines else None
             first = [w for p in block_pages for w in p]
             indent = max(0, round((min(w["x0"] for w in first) - origin) / width)) if first else 0
             if lines:
@@ -221,8 +363,10 @@ def process(key, apply):
                 english.append(" " * indent + re.sub(r"\s*<br\s*/?>\s*", "\n", block["html"].strip()))
             ja = block.get("html_ja") or ""
             if JAPANESE.search(ja):
-                translated = True
-                japanese += split_like(ja.strip(), lines, indent)
+                laid = lay_out(plain(ja), [" " * n + t for n, t in lines]) \
+                    if lines and not re.search(r"<(?!/?(?:br)\b)\w", ja) else None
+                japanese += [htmllib.escape(line, quote=False) for line in laid] if laid else \
+                    [" " * indent + re.sub(r"\s*<br\s*/?>\s*", "\n", ja.strip())]
             else:
                 japanese += english[-len(lines):] if lines else [english[-1]]
         if len(english) == 1 and len(run) == 1:
