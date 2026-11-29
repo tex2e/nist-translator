@@ -158,12 +158,15 @@ def lay_out(japanese, lines):
 
     def put(line, at, word, glued):
         """at: the English word whose place the word takes (None: after the last word)."""
+        if glued and not out[line].strip() and state["line"] < line and out[state["line"]].strip():
+            # a piece glued to the word before it ("、") stays on that word's line
+            line, at = state["line"], None
         current = width_of(out[line])
         if not out[line]:
             out[line] = " " * (english[at][1] if at is not None and align[at] else indent.get(line, 0))
         elif at is not None and align[at] and current < english[at][1]:
             out[line] += " " * (english[at][1] - current)
-        elif not glued:
+        elif not glued and not out[line].endswith(tuple("、。，．・：；「『（【")):
             out[line] += " "
         out[line] += word
         state["line"] = line
@@ -197,6 +200,14 @@ def lay_out(japanese, lines):
                         len(taken) * by_line[line] / len(span))))
                     shares[line] = share
                     left -= share
+            # a line does not start with a piece glued to the word before it ("、", "は")
+            done = 0
+            for n, line in enumerate(order[:-1]):
+                done += shares.get(line, 0)
+                while 0 < done < len(taken) and taken[done][1] and shares.get(order[n + 1], 0) > 1:
+                    shares[line] += 1
+                    shares[order[n + 1]] -= 1
+                    done += 1
             done = 0
             for line in order:
                 first = next(k for k in span if english[k][0] == line)
@@ -224,7 +235,9 @@ def read_lines(run, pages, origin, width, page_words, band):
             if band:
                 # the region can be narrower than the code (a closing tag set further left)
                 top, bottom = ref["bbox"][1] - 1.5, ref["bbox"][3] + 1.5
-                words = words + [w for w in page_words(ref["page"]) if w["top"] >= top and w["bottom"] <= bottom]
+                # (only words in the code font: not the note printed down the margin)
+                words = words + [w for w in page_words(ref["page"])
+                                 if w["top"] >= top and w["bottom"] <= bottom and mono(w)]
             for word in words:
                 key = (ref["page"], round(word["x0"], 1), round(word["top"], 1))
                 if key not in seen:
