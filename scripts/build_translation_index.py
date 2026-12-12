@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the top page (html/index.html): the searchable list of SP 800 and FIPS pages."""
+"""Generate the top page (html/index.html): the searchable list of the translated pages."""
 
 import sys
 from pathlib import Path

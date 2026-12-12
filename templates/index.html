@@ -50,7 +50,7 @@ $theme_init
     #q:focus ~ .kbd, #q:not(:placeholder-shown) ~ .kbd { display: none; }
     .hint { margin: .35rem 0 0; color: var(--muted); font-size: .8rem; }
     .filters { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: .9rem; }
-    .segmented { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+    .segmented { display: inline-flex; flex-wrap: wrap; padding: 3px; border: 1px solid var(--line); border-radius: 1.4rem; background: var(--card); }
     .segmented input { position: absolute; opacity: 0; pointer-events: none; }
     .segmented label { display: inline-flex; align-items: center; gap: .35rem; min-height: 40px; padding: 0 1rem; border-radius: 999px;
       color: var(--muted); font-size: .92rem; font-weight: 650; cursor: pointer; transition: background-color .15s, color .15s; user-select: none; }
@@ -111,7 +111,7 @@ $theme_init
       .hint { font-size: .74rem; }
       .filters { gap: .6rem .9rem; }
       .segmented { width: 100%; }
-      /* 4 つの選択肢を 1 行に収める（狭い幅で「すべて」「SP 800」が縦に折り返さないように） */
+      /* 選択肢は語の途中で折り返さず、1 行に収まらなければ次の行に送る */
       .segmented label { flex: 1 1 auto; justify-content: center; gap: .25rem; padding: 0 .45rem; font-size: .84rem; white-space: nowrap; }
       .segmented .n { font-size: .72rem; }
       .count { margin-left: 0; width: 100%; }
@@ -167,7 +167,7 @@ $site_header
         <input type="radio" name="series" id="series-all" value="all" checked><label for="series-all">すべて <span class="n">$all_total</span></label>
         <input type="radio" name="series" id="series-sp800" value="sp800"><label for="series-sp800">SP 800 <span class="n">$sp_total</span></label>
         <input type="radio" name="series" id="series-fips" value="fips"><label for="series-fips">FIPS <span class="n">$fips_total</span></label>
-        $ir_button
+        $optional_buttons
       </div>
       <label class="check"><input type="checkbox" id="hide-withdrawn" checked> 廃止された資料を隠す</label>
       <span class="count" id="count" aria-live="polite"></span>
@@ -198,7 +198,7 @@ $rows
     </div>
   </div>
 </main>
-<footer class="wrap">原文の出典: National Institute of Standards and Technology（NIST）。原文の一覧は <a href="https://csrc.nist.gov/publications/sp800">CSRC SP 800</a>・<a href="https://csrc.nist.gov/publications/fips">CSRC FIPS</a>$ir_footer。ソースコード: <a href="https://github.com/tex2e/nist-translator">GitHub</a>。</footer>
+<footer class="wrap">原文の出典: National Institute of Standards and Technology（NIST）。原文の一覧は <a href="https://csrc.nist.gov/publications/sp800">CSRC SP 800</a>・<a href="https://csrc.nist.gov/publications/fips">CSRC FIPS</a>$optional_footer。ソースコード: <a href="https://github.com/tex2e/nist-translator">GitHub</a>。</footer>
 <script>
 (() => {
   const q = document.getElementById('q');
@@ -231,7 +231,7 @@ $rows
     const terms = q.value.normalize('NFKC').toLowerCase().split(/\s+/).map(norm).filter(Boolean);
     const want = series();
     let shown = 0, hiddenWithdrawn = 0;
-    const per = { all: 0, sp800: 0, fips: 0, ir: 0 };  // results each series button would show
+    const per = { all: 0, sp800: 0, fips: 0, ir: 0, cswp: 0, sp1800: 0 };  // results each series button would show
     for (const row of rows) {
       const matchSeries = want === 'all' || row.dataset.series === want;
       const matchText = terms.every((t) => row._text.includes(t));

@@ -2449,6 +2449,10 @@ from .ir_documents import IR_DOCUMENTS  # noqa: E402
 
 DOCUMENTS.update(IR_DOCUMENTS)
 
+from .series_documents import series_documents  # noqa: E402
+
+DOCUMENTS.update(series_documents())
+
 from .sp800_catalog_documents import catalog_documents  # noqa: E402
 
 for _key, _spec in catalog_documents().items():

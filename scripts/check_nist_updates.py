@@ -1,4 +1,4 @@
-"""Compare the Final SP 800 and IR lists on CSRC with the local catalogs and translations.
+"""Compare the Final SP 800, IR, FIPS, CSWP and SP 1800 lists on CSRC with the local catalogs and translations.
 
     python scripts/check_nist_updates.py [--json] [--skip STEM ...] [--no-remote]
     python scripts/check_nist_updates.py --register STEM
@@ -6,8 +6,10 @@
 The first form changes nothing. It reports, for each series, the number of Final publications
 on CSRC, in the local catalog and translated here, and lists:
 
-- missing: on CSRC, not translated here. "next" is the one to translate today: the oldest
-  release date first, so that nothing waits forever. A publication with a remote branch
+- missing: on CSRC, not translated here. "next" is the one to translate today. SP 800, IR and
+  FIPS come first, then the CSWP backlog, then SP 1800 (decided by the site's owner: the small
+  white papers before the large practice guides). Within a group the oldest release date is
+  first, so that nothing waits forever. A publication with a remote branch
   claude/translate-nist-<stem> (a pull request waiting to merge) is not chosen again.
 - removed: in the local catalog, no longer a Final row on CSRC (usually withdrawn).
 - date_changed: the release date on CSRC differs from the catalog (possibly a new edition).
@@ -34,11 +36,18 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from update_ir_final_catalog import fetch, record_details, stem_of  # noqa: E402
 
+# "label" is the Series column of the CSRC list; "priority" orders the choice of the next document.
 SERIES = {
-    "sp800": {"url": "https://csrc.nist.gov/publications/sp800", "label": "SP",
-              "catalog": "sp800-final-catalog.json"},
-    "ir": {"url": "https://csrc.nist.gov/publications/ir", "label": "IR",
-           "catalog": "ir-final-catalog.json"},
+    "sp800": {"url": "https://csrc.nist.gov/publications/sp800", "label": "SP", "name": "SP 800",
+              "catalog": "sp800-final-catalog.json", "priority": 0},
+    "ir": {"url": "https://csrc.nist.gov/publications/ir", "label": "IR", "name": "IR",
+           "catalog": "ir-final-catalog.json", "priority": 0},
+    "fips": {"url": "https://csrc.nist.gov/publications/fips", "label": "FIPS", "name": "FIPS",
+             "catalog": "fips-final-catalog.json", "priority": 0},
+    "cswp": {"url": "https://csrc.nist.gov/publications/cswp", "label": "CSWP", "name": "CSWP",
+             "catalog": "cswp-final-catalog.json", "priority": 1},
+    "sp1800": {"url": "https://csrc.nist.gov/publications/sp1800", "label": "SP", "name": "SP 1800",
+               "catalog": "sp1800-final-catalog.json", "priority": 2},
 }
 # Handled by hand (decided by the site's owner): never chosen for translation or reported as removed.
 EXCLUDED = {
@@ -60,14 +69,18 @@ def iso_date(value):
     raise ValueError("Unknown date: %r" % value)
 
 
-def sp_stem_of(record_url):
-    """/pubs/sp/800/221/a/final → sp800-221a"""
-    parts = [p for p in record_url.split("/pubs/sp/800/")[1].split("/") if p and p != "final"]
-    return "sp800-" + "".join(parts).lower()
-
-
 def stem_for(series, record_url):
-    return sp_stem_of(record_url) if series == "sp800" else stem_of(record_url)
+    """/pubs/sp/800/221/a/final → sp800-221a, /pubs/cswp/36/e/<title>/final → cswp-36e"""
+    if series == "ir":
+        return stem_of(record_url)
+    prefix = {"sp800": "/pubs/sp/800/", "sp1800": "/pubs/sp/1800/", "fips": "/pubs/fips/",
+              "cswp": "/pubs/cswp/"}[series]
+    parts = [p for p in record_url.split(prefix)[1].split("/") if p and p != "final"]
+    if series == "fips":
+        parts = parts[:1]       # an update (180-4/upd1) keeps the publication's files
+    elif series == "cswp":
+        parts = parts[:-1]      # the title slug
+    return series + "-" + "".join(parts).lower()
 
 
 def parse_list(series, raw):
@@ -84,7 +97,7 @@ def parse_list(series, raw):
         if cells[3].get_text(strip=True) != "Final":
             continue
         number = re.sub(r"\s+", " ", cells[1].get_text(" ", strip=True))
-        if series == "sp800" and not number.startswith("800-"):
+        if series in ("sp800", "sp1800") and not number.startswith(series[2:] + "-"):
             continue
         link = cells[2].find("a", id=re.compile(r"^pub-title-link-\d"))
         if link is None:
@@ -92,7 +105,7 @@ def parse_list(series, raw):
         record_url = urllib.parse.urljoin(config["url"], link["href"])
         records.append({
             "series": series,
-            "number": number if series == "sp800" else "IR " + number,
+            "number": "%s %s" % (config["label"], number) if series in ("ir", "cswp") else number,
             "title": re.sub(r"\s+", " ", link.get_text(" ", strip=True)),
             "status": "Final",
             "release_date": iso_date(cells[4].get_text(strip=True)),
@@ -121,7 +134,7 @@ def is_translated(root, stem):
 
 def compare(root, series, live, pending_stems=frozenset()):
     catalog = json.loads(catalog_path(root, series).read_text(encoding="utf-8"))["records"]
-    if len(live) < len(catalog) * MIN_LIVE_RATIO:
+    if not live or len(live) < len(catalog) * MIN_LIVE_RATIO:
         raise RuntimeError("%s: only %d Final rows on CSRC for %d in the catalog; the page may have changed"
                            % (series, len(live), len(catalog)))
     by_url = {entry["record_url"]: entry for entry in catalog}
@@ -149,10 +162,11 @@ def compare(root, series, live, pending_stems=frozenset()):
 
 
 def choose_next(results, skip=()):
-    """The oldest publication that is neither waiting in a pull request nor skipped."""
+    """The first publication that is neither waiting in a pull request nor skipped."""
     candidates = [record for result in results.values() for record in result["missing"]
                   if not record["pending_pr"] and record["stem"] not in skip]
-    candidates.sort(key=lambda r: (r["release_date"], r["series"] != "sp800", r["stem"]))
+    candidates.sort(key=lambda r: (SERIES[r["series"]]["priority"], r["release_date"],
+                                   r["series"] != "sp800", r["stem"]))
     return candidates[0] if candidates else None
 
 
@@ -175,8 +189,9 @@ def register(root, record):
     if any(entry["record_url"] == record["record_url"] for entry in catalog["records"]):
         raise RuntimeError(record["stem"] + " is already in the catalog")
     if series == "sp800":
-        details.update(translation_status="not_started", translated_blocks=0, total_blocks=0,
-                       json_path="data/%s-trans.json" % record["stem"], html_path="html/%s.html" % record["stem"])
+        details.update(translation_status="not_started", translated_blocks=0, total_blocks=0)
+    if series != "ir":
+        details.update(json_path="data/%s-trans.json" % record["stem"], html_path="html/%s.html" % record["stem"])
     position = next((index for index, entry in enumerate(catalog["records"])
                      if iso_date(entry["release_date"]) <= record["release_date"]), len(catalog["records"]))
     catalog["records"].insert(position, details)
@@ -188,8 +203,8 @@ def register(root, record):
 def report_text(results, chosen):
     lines = []
     for series, result in results.items():
-        lines.append("%-5s CSRC %d / catalog %d / translated %d / excluded %d / missing %d" % (
-            SERIES[series]["label"], result["csrc"], result["catalog"], result["translated"],
+        lines.append("%-7s CSRC %d / catalog %d / translated %d / excluded %d / missing %d" % (
+            SERIES[series]["name"], result["csrc"], result["catalog"], result["translated"],
             len(result["excluded"]), len(result["missing"])))
         for record in result["missing"]:
             lines.append("  missing  %s  %s  %s%s" % (record["release_date"], record["stem"], record["title"],
