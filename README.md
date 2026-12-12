@@ -8,11 +8,11 @@ NIST（米国国立標準技術研究所）の Special Publication 800 シリー
 ## サイトでできること
 
 - **トップページ（`index.html`）**
-  - 収録している SP 800・FIPS・IR を 1 つの一覧で、刊行日の新しい順に表示します。
+  - 収録している SP 800・FIPS・IR（CSWP・SP 1800 は翻訳した資料から）を 1 つの一覧で、刊行日の新しい順に表示します。
   - 資料番号・英語タイトル・日本語タイトル・要約から探せます。
-  - 「すべて／SP 800／FIPS／IR」の切り替えと、廃止された資料の表示・非表示で絞り込めます。
+  - 「すべて／SP 800／FIPS／IR」（翻訳があれば CSWP・SP 1800 も）の切り替えと、廃止された資料の表示・非表示で絞り込めます。
   - 検索条件は URL に残ります（例: `index.html?q=800-53&series=sp800`）。
-- **資料ページ（`sp800-*.html`、`fips-*.html`、`ir-*.html`）**
+- **資料ページ（`sp800-*.html`、`fips-*.html`、`ir-*.html`、`cswp-*.html`、`sp1800-*.html`）**
   - 冒頭に資料の情報（番号、英語・日本語タイトル、公開日、原文 URL）と要約を示します。
   - 本文は、英文と日本語訳を段落ごとに左右に並べます。
   - 段落にマウスを乗せると、左に「リンク」（段落へのリンクをコピー）、「原文」（原本 PDF の該当ページ）、「報告」が出ます。「報告」を押すと、その段落の原文と訳を書き込んだ GitHub Issue の作成画面が開きます。
@@ -86,13 +86,19 @@ SP 800 の現行 Final 資料の一覧（`data/sp800-final-catalog.json`）は�
 python3 scripts/update_sp800_final_catalog.py
 ```
 
+CSRC に新しく載った Final の資料（SP 800・IR・FIPS・CSWP・SP 1800）は、次のコマンドで確認します。`--register <stem>` を付けると、その 1 件をカタログに登録し、`main.py` の `--document` で扱えるようになります（文書キーは、SP 800 は `sp800-` を除いた番号、ほかは `cswp-29` のような stem です）。
+
+```sh
+python3 scripts/check_nist_updates.py
+```
+
 ## データの形式
 
 | ファイル | 内容 |
 | --- | --- |
 | `data/<資料>-trans.json` | 正本。原文と訳文を段落（ブロック）ごとに持ちます。 |
 | `data/<資料>-summary.json` | 資料の要約（`{number, model, created_at, summary: [文, …], review}`）。ページ上部の「[要約]」と meta description、トップページの検索に使います。 |
-| `data/sp800-final-catalog.json`、`data/fips-final-catalog.json` | CSRC の資料一覧のスナップショット（公開日などに使います）。 |
+| `data/{sp800,ir,fips,cswp,sp1800}-final-catalog.json` | CSRC の資料一覧のスナップショット（公開日などに使います）。 |
 
 `-trans.json` の各ブロックは、次の値を持ちます。
 

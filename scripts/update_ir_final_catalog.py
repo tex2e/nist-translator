@@ -62,7 +62,11 @@ def record_details(record):
             pdf = urljoin(record["record_url"], href)
     if not pdf:
         # Some older records link nowhere, but the report's DOI still resolves to a PDF on nvlpubs.
-        series, number = ("IR", record["number"][3:]) if record["number"].startswith("IR ") else ("SP", record["number"])
+        series, number = "SP", record["number"]
+        if record["number"].startswith(("IR ", "CSWP ")):
+            series, number = record["number"].split(" ", 1)
+        elif "/pubs/fips/" in record["record_url"]:
+            series = "FIPS"
         candidate = doi or "https://doi.org/10.6028/NIST.%s.%s" % (series, number.replace(" Rev. ", "r"))
         try:
             with urllib.request.urlopen(urllib.request.Request(candidate, headers=AGENT), timeout=60) as reply:

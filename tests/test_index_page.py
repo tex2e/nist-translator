@@ -63,6 +63,18 @@ class IndexPageTests(unittest.TestCase):
         self.assertEqual([button["id"] for button in more.select("button")], ["more-next", "more-all"])
         self.assertIn("const PAGE = 50;", page)
 
+    def test_cswp_and_sp1800_get_a_button_once_they_have_a_page(self):
+        with tempfile.TemporaryDirectory() as temp:
+            extra = [dict(ENTRY, series=series, number=number, href=series + ".html")
+                     for series, number in (("cswp", "CSWP 29"), ("sp1800", "SP 1800-45"))]
+            with patch.object(index_page, "_entries", return_value=[ENTRY] + extra):
+                page = build_translation_index(Path(temp)).read_text()
+        soup = BeautifulSoup(page, "html.parser")
+        self.assertEqual([radio["value"] for radio in soup.select('input[name="series"]')],
+                         ["all", "sp800", "fips", "cswp", "sp1800"])
+        self.assertIn("CSWP・SP 1800", soup.title.get_text())
+        self.assertIn("https://csrc.nist.gov/publications/sp1800", [a.get("href") for a in soup.select("footer a")])
+
     def test_old_fips_index_forwards_to_the_filtered_list(self):
         with tempfile.TemporaryDirectory() as temp:
             page = build_fips_index(Path(temp)).read_text()

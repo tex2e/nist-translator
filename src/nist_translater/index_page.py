@@ -1,4 +1,4 @@
-"""Build the site's top page: one searchable list of the SP 800 and FIPS translations."""
+"""Build the site's top page: one searchable list of the translations."""
 
 import json
 import re
@@ -12,6 +12,8 @@ OUTPUT = Path("html/index.html")
 
 
 PAGE = Template((ROOT / "templates/index.html").read_text(encoding="utf-8"))
+# Series that join the list once they have a page: (series, label, CSRC list)
+OPTIONAL_SERIES = (("ir", "IR", "ir"), ("cswp", "CSWP", "cswp"), ("sp1800", "SP 1800", "sp1800"))
 
 
 def _format_number(value):
@@ -46,7 +48,7 @@ def _render_row(entry):
 
 
 def _entries(root):
-    """Every document with a page: SP 800 (current and withdrawn) and FIPS."""
+    """Every document with a page, withdrawn publications included."""
     from .cli import release_date
     from .documents import DOCUMENTS, document_paths
     entries = []
@@ -71,8 +73,9 @@ def _entries(root):
             "withdrawn": "廃止" in spec.get("series", ""),
             "href": paths["html"].name,
             "summary": summary,
-            # tie-break for equal dates: SP 800, FIPS, IR, then by number
-            "order": {"sp800": "1 ", "fips": "2 ", "ir": "3 "}.get(series, "4 ") + _natural(spec["number"]),
+            # tie-break for equal dates: SP 800, FIPS, IR, CSWP, SP 1800, then by number
+            "order": {"sp800": "1 ", "fips": "2 ", "ir": "3 ", "cswp": "4 ", "sp1800": "5 "}[series]
+            + _natural(spec["number"]),
         })
     # newest first; undated last
     entries.sort(key=lambda entry: entry["order"])
@@ -89,8 +92,10 @@ def build_translation_index(root=ROOT):
     entries = _entries(root)
     sp_total = sum(entry["series"] == "sp800" for entry in entries)
     fips_total = sum(entry["series"] == "fips" for entry in entries)
-    ir_total = sum(entry["series"] == "ir" for entry in entries)
-    names = "SP 800・FIPS・IR" if ir_total else "SP 800・FIPS"
+    optional = [(series, label, page, sum(entry["series"] == series for entry in entries))
+                for series, label, page in OPTIONAL_SERIES]
+    optional = [item for item in optional if item[3]]
+    names = "・".join(["SP 800", "FIPS"] + [label for _, label, _, _ in optional])
     html = PAGE.substitute(
         site_header=(Path(__file__).resolve().parents[2] / "templates" / "header.html").read_text(encoding="utf-8"),
         asset_version=_asset_version(),
@@ -100,9 +105,13 @@ def build_translation_index(root=ROOT):
         fips_total=_format_number(fips_total),
         series_names=names,
         series_names_long=names.replace("SP 800", "NIST SP 800"),
-        ir_button=('<input type="radio" name="series" id="series-ir" value="ir"><label for="series-ir">IR '
-                   '<span class="n">%s</span></label>' % _format_number(ir_total)) if ir_total else "",
-        ir_footer='・<a href="https://csrc.nist.gov/publications/ir">CSRC NIST IR</a>' if ir_total else "",
+        optional_buttons="".join(
+            '<input type="radio" name="series" id="series-%s" value="%s"><label for="series-%s">%s '
+            '<span class="n">%s</span></label>' % (series, series, series, label, _format_number(total))
+            for series, label, _, total in optional),
+        optional_footer="".join('・<a href="https://csrc.nist.gov/publications/%s">CSRC %s</a>'
+                                % (page, "NIST IR" if series == "ir" else label)
+                                for series, label, page, _ in optional),
         rows="\n".join(_render_row(entry) for entry in entries),
     )
     output_path = root / OUTPUT

@@ -3,11 +3,15 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_nist_updates as updates  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "src"))
+from nist_translater.series_documents import series_documents  # noqa: E402
 
 
 def row(series, number, status, date, path):
@@ -44,6 +48,46 @@ class CheckNistUpdatesTest(unittest.TestCase):
         records = updates.parse_list("sp800", raw)
         self.assertEqual([r["stem"] for r in records], ["sp800-221a"])
         self.assertEqual(records[0]["release_date"], "2026-11-02")
+
+    def test_parse_reads_cswp_sp1800_and_fips_rows(self):
+        def parse(series, *rows):
+            raw = "<table><tr><th>h</th></tr>" + "".join(rows) + "</table>"
+            return [(r["number"], r["stem"]) for r in updates.parse_list(series, raw)]
+
+        self.assertEqual(parse("cswp", row("CSWP", "36E", "Final", "3/19/2026", "/pubs/cswp/36/e/a-title/final"),
+                               row("CSWP", "39upd1", "Final", "6/29/2026", "/pubs/cswp/39/upd1/a-title/final"),
+                               row("CSWP", "60", "Draft", "6/29/2026", "/pubs/cswp/60/a-title/ipd")),
+                         [("CSWP 36E", "cswp-36e"), ("CSWP 39upd1", "cswp-39upd1")])
+        self.assertEqual(parse("sp1800", row("SP", "1800-45", "Final", "6/24/2026", "/pubs/sp/1800/45/final"),
+                               row("SP", "800-1", "Final", "6/24/2026", "/pubs/sp/800/1/final")),
+                         [("1800-45", "sp1800-45")])
+        self.assertEqual(parse("fips", row("FIPS", "180-4", "Final", "8/04/2015", "/pubs/fips/180-4/upd1/final")),
+                         [("180-4", "fips-180-4")])
+
+    def test_cswp_comes_before_sp1800_and_after_the_other_series(self):
+        def missing(series, stem, date):
+            return {"missing": [dict(live(series, stem, date, stem), pending_pr=False)]}
+        results = {"sp1800": missing("sp1800", "sp1800-1", "2018-07-27"),
+                   "cswp": missing("cswp", "cswp-52", "2026-04-15"),
+                   "ir": missing("ir", "ir-9000", "2026-12-01")}
+        self.assertEqual(updates.choose_next(results)["stem"], "ir-9000")
+        self.assertEqual(updates.choose_next(results, ["ir-9000"])["stem"], "cswp-52")
+        self.assertEqual(updates.choose_next(results, ["ir-9000", "cswp-52"])["stem"], "sp1800-1")
+
+    def test_an_empty_list_is_an_error_even_with_an_empty_catalog(self):
+        self.write_catalog("cswp", [])
+        with self.assertRaises(RuntimeError):
+            updates.compare(self.root, "cswp", [])
+
+    def test_a_registered_publication_becomes_a_document(self):
+        self.write_catalog("cswp", [])
+        record = dict(live("cswp", "cswp-36e", "2026-03-19", "https://csrc.nist.gov/pubs/cswp/36/e/t/final"),
+                      number="CSWP 36E")
+        details = dict(record, pdf_url="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36E.pdf")
+        with patch.object(updates, "record_details", return_value=details):
+            updates.register(self.root, record)
+        spec = series_documents(self.root)["cswp-36e"]
+        self.assertEqual((spec["number"], spec["family"], spec["file_stem"]), ("CSWP 36E", "cswp", "cswp-36e"))
 
     def test_compare_finds_missing_removed_changed_and_excluded(self):
         url = "https://csrc.nist.gov/pubs/ir/%s/final"
