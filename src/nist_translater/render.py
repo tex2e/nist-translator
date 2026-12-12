@@ -182,7 +182,6 @@ def build_site(document, meta, template_path, output_path):
     }
     content_by_id = {block["id"]: block for block in document["contents"]}
     visible = []
-    translated = 0
     stale = 0
     headings = []
     for block in document["contents"]:
@@ -220,8 +219,6 @@ def build_site(document, meta, template_path, output_path):
             if document.get("source_format") == "pdf":
                 item["source_page_url"] = document["source_url"] + "#page=%d" % pages[0]
             visible.append(item)
-            if item["html_ja"]:
-                translated += 1
             if item["extraction_status"] == "needs_review":
                 item["extraction_pending"] = True
             continue
@@ -295,9 +292,7 @@ def build_site(document, meta, template_path, output_path):
                 item["figure_max_width"] = width
         if document.get("source_format") == "pdf" and block.get("source_page"):
             item["source_page_url"] = document["source_url"] + "#page=%d" % block["source_page"]
-        if block["html_ja"] and block["status"] in {"draft", "reviewed"}:
-            translated += 1
-        elif block["status"] == "stale":
+        if block["status"] == "stale":
             item["html_ja"] = ""
             item["status"] = "stale"
             stale += 1
@@ -385,7 +380,7 @@ def build_site(document, meta, template_path, output_path):
                           block.get("status") != "reviewed")
                          for block in document["contents"]),
         fetched_at=fetched_at or "", headings=headings, toc=toc_entries(headings), asset_version=asset_version(),
-        blocks=visible, translated=translated, total=len(visible), stale=stale,
+        blocks=visible, stale=stale,
     )
     # 図は表示位置に近づいてから読み込む（図の多い資料で、開いた直後にすべての画像を取りに行かないように）
     page = re.sub(r"<img(?![^>]*\bloading=)", '<img loading="lazy" decoding="async"', page)
