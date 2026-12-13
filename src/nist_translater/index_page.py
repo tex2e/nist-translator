@@ -103,7 +103,6 @@ def build_translation_index(root=ROOT):
         all_total=_format_number(len(entries)),
         sp_total=_format_number(sp_total),
         fips_total=_format_number(fips_total),
-        series_names=names,
         series_names_long=names.replace("SP 800", "NIST SP 800"),
         optional_buttons="".join(
             '<input type="radio" name="series" id="series-%s" value="%s"><label for="series-%s">%s '

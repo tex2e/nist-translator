@@ -72,7 +72,8 @@ class IndexPageTests(unittest.TestCase):
         soup = BeautifulSoup(page, "html.parser")
         self.assertEqual([radio["value"] for radio in soup.select('input[name="series"]')],
                          ["all", "sp800", "fips", "cswp", "sp1800"])
-        self.assertIn("CSWP・SP 1800", soup.title.get_text())
+        self.assertEqual("NIST 日本語訳一覧 - NIST Trans", soup.title.get_text())
+        self.assertIn("CSWP・SP 1800", soup.select_one('meta[name="description"]')["content"])
         self.assertIn("https://csrc.nist.gov/publications/sp1800", [a.get("href") for a in soup.select("footer a")])
 
     def test_old_fips_index_forwards_to_the_filtered_list(self):
