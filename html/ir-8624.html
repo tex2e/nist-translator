@@ -1,0 +1,1878 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST IR 8624 は、共通プラットフォーム一覧（CPE）でのハードウェアの表現と、共通脆弱性評価システム（CVSS）のハードウェアへの適用をテーマに、2026年6月22日にオンラインで開かれた NIST のワークショップをまとめた報告書です。CPE 2.3 の限界と CPE 3.0 の方向性、ハードウェアの識別と照合の現状、ハードウェアの脆弱性の特定と深刻度スコアリングの課題について、講演とパネル討論の要点を紹介しています。主な要点として、意味やメタデータを埋め込まない不透明な識別子名への強い支持、新製品の CPE は提供開始の時点かそれ以前に作成する方が好ましいこと、ハードウェアの脆弱性管理がソフトウェアに大きく後れていること、CPE に役立つハードウェアの詳細の多くが企業の専有情報であることなどが挙げられています。NIST は、得られたフィードバックを CPE の変更計画に反映し、ハードウェアに関する考慮事項を FIRST の CVSS Special Interest Group に提示することを見込んでいます。">
+  <title>ハードウェアの CPE および CVSS の更新に関するワークショップ | NIST IR 8624 | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=7e577afe5e">
+  <link rel="stylesheet" href="header.css?v=7e577afe5e">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0003" title="Workshop on Hardware CPE and CVSS Updates" data-search="ハードウェアの cpe および cvss の更新に関するワークショップ workshop on hardware cpe and cvss updates">ハードウェアの CPE および CVSS の更新に関するワークショップ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0004" title="NIST Technical Series Policies" data-search="nist テクニカルシリーズのポリシー nist technical series policies">NIST テクニカルシリーズのポリシー</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0005" title="Publication History" data-search="刊行履歴 publication history">刊行履歴</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0006" title="How to Cite this NIST Technical Series Publication" data-search="この nist テクニカルシリーズ刊行物の引用方法 how to cite this nist technical series publication">この NIST テクニカルシリーズ刊行物の引用方法</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0007" title="Author ORCID iDs" data-search="著者の orcid id author orcid ids">著者の ORCID iD</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0008" title="Contact Information" data-search="連絡先情報 contact information">連絡先情報</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0010" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0001" title="Abstract" data-search="要旨 abstract">要旨</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0003" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0005" title="Reports on Computer Systems Technology" data-search="コンピューターシステム技術に関する報告書 reports on computer systems technology">コンピューターシステム技術に関する報告書</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0007" title="Audience" data-search="想定読者 audience">想定読者</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001" title="Patent Disclosure Notice" data-search="特許開示に関する通知 patent disclosure notice">特許開示に関する通知</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0001" title="Table of Contents" data-search="目次 table of contents">目次</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0001" title="Acknowledgments" data-search="謝辞 acknowledgments">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0001" title="1. Introduction" data-search="1. はじめに 1. introduction">1. はじめに</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0008-b0003" title="1.1. Background" data-search="1.1. 背景 1.1. background">1.1. 背景</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0009-b0002" title="1.2. About the Workshop" data-search="1.2. ワークショップについて 1.2. about the workshop">1.2. ワークショップについて</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0011-b0001" title="2. Speaker Summaries" data-search="2. 講演の概要 2. speaker summaries">2. 講演の概要</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0011-b0003" title="2.1. Welcome and Framing | Kevin Stine (NIST)" data-search="2.1. 開会の挨拶と論点の提示 | kevin stine （nist） 2.1. welcome and framing | kevin stine (nist)">2.1. 開会の挨拶と論点の提示 | Kevin Stine （NIST）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0011-b0006" title="2.2. Why CPE is Being Revised: What Works, What is Straining, and What We Need From You | Dragos Prisaca (NIST)" data-search="2.2. cpeを改訂する理由：うまく機能している点、限界が生じている点、皆様に求めること | dragos prisaca （nist） 2.2. why cpe is being revised: what works, what is straining, and what we need from you | dragos prisaca (nist)">2.2. CPEを改訂する理由：うまく機能している点、限界が生じている点、皆様に求めること | Dragos Prisaca （NIST）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0012-b0001" title="2.3. CPE 3.x Issues and Directions: What Does CPE Need to Do and How Do We Get There? | Harold Booth (NIST)" data-search="2.3. cpe 3.xの課題と方向性：cpeは何をする必要があり、どうすれば実現できるか | harold booth （nist） 2.3. cpe 3.x issues and directions: what does cpe need to do and how do we get there? | harold booth (nist)">2.3. CPE 3.xの課題と方向性：CPEは何をする必要があり、どうすれば実現できるか | Harold Booth （NIST）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0013-b0003" title="2.4. Identifying and Matching Hardware: What CPE Actually Does for Hardware in CVEs Today | Lexi Selldorff (Manifest Cyber)" data-search="2.4. ハードウェアの識別と照合：今日の cve において cpe がハードウェアに対して実際に果たしていること | lexi selldorff（manifest cyber） 2.4. identifying and matching hardware: what cpe actually does for hardware in cves today | lexi selldorff (manifest cyber)">2.4. ハードウェアの識別と照合：今日の CVE において CPE がハードウェアに対して実際に果たしていること | Lexi Selldorff（Manifest Cyber）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0014-b0003" title="2.5. Facilitated Morning Discussion | John Paul Chalpin (CyberESI)" data-search="2.5. 午前のファシリテーション付き討議 | john paul chalpin（cyberesi） 2.5. facilitated morning discussion | john paul chalpin (cyberesi)">2.5. 午前のファシリテーション付き討議 | John Paul Chalpin（CyberESI）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0015-b0002" title="2.6. Panel: Identify Hardware and Vulnerabilities in Practice | Moderator: Kostas Amberiadis (NIST), Daniel O’Loughlin (Qualcomm), Arun Kanuparthi (Intel), Ankur Srivastava (University of Maryland), Swarup Bhunia (University of Florida)" data-search="2.6. パネル：実務におけるハードウェアと脆弱性の識別 | モデレーター：kostas amberiadis（nist）、daniel o’loughlin（qualcomm）、arun kanuparthi（intel）、ankur srivastava（university of maryland）、swarup bhunia（university of florida） 2.6. panel: identify hardware and vulnerabilities in practice | moderator: kostas amberiadis (nist), daniel o’loughlin (qualcomm), arun kanuparthi (intel), ankur srivastava (university of maryland), swarup bhunia (university of florida)">2.6. パネル：実務におけるハードウェアと脆弱性の識別 | モデレーター：Kostas Amberiadis（NIST）、Daniel O’Loughlin（Qualcomm）、Arun Kanuparthi（Intel）、Ankur Srivastava（University of Maryland）、Swarup Bhunia（University of Florida）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0016-b0015" title="2.7. Panel: Severity Scoring and Hardware | Moderator: Kostas Amberiadis (NIST), Jonathan Spring (CISA), Jay Jacobs (Empirical Security), Michael Zuzak (Rochester Institute of Technology), Jeyavijayan Rajendran (Texas A&amp;M University)" data-search="2.7. パネル：深刻度スコアリングとハードウェア | モデレーター：kostas amberiadis（nist）、jonathan spring（cisa）、jay jacobs（empirical security）、michael zuzak（rochester institute of technology）、jeyavijayan rajendran（texas a&amp;m university） 2.7. panel: severity scoring and hardware | moderator: kostas amberiadis (nist), jonathan spring (cisa), jay jacobs (empirical security), michael zuzak (rochester institute of technology), jeyavijayan rajendran (texas a&amp;m university)">2.7. パネル：深刻度スコアリングとハードウェア | モデレーター：Kostas Amberiadis（NIST）、Jonathan Spring（CISA）、Jay Jacobs（Empirical Security）、Michael Zuzak（Rochester Institute of Technology）、Jeyavijayan Rajendran（Texas A&amp;M University）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0018-b0002" title="2.8. Closing and Next Steps | Dragos Prisaca (NIST)" data-search="2.8. 閉会と今後の進め方 | dragos prisaca（nist） 2.8. closing and next steps | dragos prisaca (nist)">2.8. 閉会と今後の進め方 | Dragos Prisaca（NIST）</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0019-b0001" title="3. Workshop Takeaways" data-search="3. ワークショップの主な要点 3. workshop takeaways">3. ワークショップの主な要点</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0019-b0003" title="3.1. Opaque Identifier Names" data-search="3.1. 不透明（opaque）な識別子名 3.1. opaque identifier names">3.1. 不透明（opaque）な識別子名</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0019-b0005" title="3.2. Dictionary Access" data-search="3.2. 辞書へのアクセス 3.2. dictionary access">3.2. 辞書へのアクセス</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0019-b0007" title="3.3. CPE Creation for New Products" data-search="3.3. 新製品に対するcpeの作成 3.3. cpe creation for new products">3.3. 新製品に対するCPEの作成</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0019-b0009" title="3.4. State of Hardware Vulnerability Management" data-search="3.4. ハードウェアの脆弱性管理の現状 3.4. state of hardware vulnerability management">3.4. ハードウェアの脆弱性管理の現状</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0019-b0011" title="3.5. Firmware" data-search="3.5. ファームウェア 3.5. firmware">3.5. ファームウェア</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0020-b0001" title="3.6. Proprietary Hardware Data" data-search="3.6. 専有のハードウェアデータ 3.6. proprietary hardware data">3.6. 専有のハードウェアデータ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0021-b0001" title="4. Conclusion and Next Steps" data-search="4. 結論と今後の進め方 4. conclusion and next steps">4. 結論と今後の進め方</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0022-b0001" title="References" data-search="参考文献 references">参考文献</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0023-b0001" title="Appendix A. List of Symbols, Abbreviations, and Acronyms" data-search="付録a. 記号、略語、頭字語の一覧 appendix a. list of symbols, abbreviations, and acronyms">付録A. 記号、略語、頭字語の一覧</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST IR 8624 日本語訳</span><span class="doc-panel-title" lang="en">Workshop on Hardware CPE and CVSS Updates</span></h1>
+<p class="doc-panel-title-ja">ハードウェアの CPE および CVSS の更新に関するワークショップ</p>          </div>
+<span class="doc-panel-item">公開日 : 2026-12-14</span><br>          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/ir/8624/final">https://csrc.nist.gov/pubs/ir/8624/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.IR.8624">https://doi.org/10.6028/NIST.IR.8624</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）。原文取得日 : 2026-12-14</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST IR 8624 は、共通プラットフォーム一覧（CPE）でのハードウェアの表現と、共通脆弱性評価システム（CVSS）のハードウェアへの適用をテーマに、2026年6月22日にオンラインで開かれた NIST のワークショップをまとめた報告書です。CPE 2.3 の限界と CPE 3.0 の方向性、ハードウェアの識別と照合の現状、ハードウェアの脆弱性の特定と深刻度スコアリングの課題について、講演とパネル討論の要点を紹介しています。主な要点として、意味やメタデータを埋め込まない不透明な識別子名への強い支持、新製品の CPE は提供開始の時点かそれ以前に作成する方が好ましいこと、ハードウェアの脆弱性管理がソフトウェアに大きく後れていること、CPE に役立つハードウェアの詳細の多くが企業の専有情報であることなどが挙げられています。NIST は、得られたフィードバックを CPE の変更計画に反映し、ハードウェアに関する考慮事項を FIRST の CVSS Special Interest Group に提示することを見込んでいます。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Interagency Report</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST 省庁間報告書</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST IR 8624</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST IR 8624</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Workshop on Hardware CPE and CVSS Updates</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+ハードウェアの CPE および CVSS の更新に関するワークショップ</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Dragos Prisaca<br>Harold Booth<br>Karen Kent<br>Robin Drake</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Dragos Prisaca<br>Harold Booth<br>Karen Kent<br>Robin Drake</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from:<br>https://doi.org/10.6028/NIST.IR.8624</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この刊行物は次の場所から無料で入手できます。<br>https://doi.org/10.6028/NIST.IR.8624</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Interagency Report</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST 省庁間報告書</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST IR 8624</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST IR 8624</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Workshop on Hardware CPE and CVSS Updates</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ハードウェアの CPE および CVSS の更新に関するワークショップ</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Dragos Prisaca<br>Harold Booth<br>Computer Security Division<br>Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Dragos Prisaca<br>Harold Booth<br>Computer Security Division<br>Information Technology Laboratory</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Karen Kent<br>Trusted Cyber Annex</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Karen Kent<br>Trusted Cyber Annex</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Robin Drake<br>CyberESI Consulting Group</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Robin Drake<br>CyberESI Consulting Group</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from:<br>https://doi.org/10.6028/NIST.IR.8624</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この刊行物は次の場所から無料で入手できます。<br>https://doi.org/10.6028/NIST.IR.8624</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>December 2026</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2026年12月</p>        </div>
+      </section>
+      <section class="row source-only pair figure" id="pdf-p0002-b0011" aria-label="図表の英日対訳">
+<div class="block-label col-12">図表</div>        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="withheld-mark">[U.S. Department of Commerce seal — not reproduced on this unofficial site]</span><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>［米国商務省の紋章。公的な標章のため、この非公式サイトには掲載していません。原本 PDF を参照してください。］</p>
+        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>U.S. Department of Commerce<br>Howard Lutnick, Secretary</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>U.S. Department of Commerce<br>Howard Lutnick, Secretary</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology<br>Arvind Raman, Under Secretary of Commerce for Standards and Technology and NIST Director</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology<br>Arvind Raman, Under Secretary of Commerce for Standards and Technology and NIST Director</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Certain equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such identification does not imply recommendation or endorsement of any product or service by NIST, nor does it imply that the materials or equipment identified are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本論文では、実験手順を適切に特定するために、市販または非市販の特定の機器、計器、ソフトウェア、または材料を挙げています。このような特定は、NIST がいかなる製品やサービスも推奨または保証することを意味せず、挙げた材料や機器がその目的にとって必ずしも最良であることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>There may be references in this publication to other publications currently under development by NIST in accordance with its assigned statutory responsibilities. The information in this publication, including concepts and methodologies, may be used by federal agencies even before the completion of such companion publications. Thus, until each publication is completed, current requirements, guidelines, and procedures, where they exist, remain operative. For planning and transition purposes, federal agencies may wish to closely follow the development of these new publications by NIST.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この刊行物には、NIST が割り当てられた法定責務に従って現在策定中の他の刊行物への言及が含まれる場合があります。この刊行物の情報（概念および方法論を含む）は、関連刊行物が完成する前であっても、連邦機関が使用してもよいです。したがって、各刊行物が完成するまでは、現行の要件、ガイドライン、および手順が存在する場合、それらが引き続き有効です。計画および移行のため、連邦機関は、NIST によるこれらの新しい刊行物の策定状況を注意深く追うことを検討してもよいです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Organizations are encouraged to review all draft publications during public comment periods and provide feedback to NIST. Many NIST cybersecurity publications, other than the ones noted above, are available at https://csrc.nist.gov/publications.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>組織は、パブリックコメント期間中にすべてのドラフト刊行物を確認し、NIST にフィードバックを提供することが推奨されます。上記以外の NIST のサイバーセキュリティ刊行物の多くは、https://csrc.nist.gov/publications で入手できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>NIST Technical Series Policies</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+NIST テクニカルシリーズのポリシー</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Copyright, Use, and Licensing Statements<br>NIST Technical Series Publication Identifier Syntax</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Copyright, Use, and Licensing Statements<br>NIST Technical Series Publication Identifier Syntax</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Publication History</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+刊行履歴</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Approved by the NIST Editorial Review Board on 2026-12-07.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2026-12-07 に NIST Editorial Review Board が承認</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How to Cite this NIST Technical Series Publication</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+この NIST テクニカルシリーズ刊行物の引用方法</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0006-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Prisaca D, Booth H, Kent K, Drake R (2026) Workshop on Hardware CPE and CVSS Updates. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency Report (IR) NIST IR 8624. https://doi.org/10.6028/NIST.IR.8624</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Prisaca D, Booth H, Kent K, Drake R (2026) Workshop on Hardware CPE and CVSS Updates. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency Report (IR) NIST IR 8624. https://doi.org/10.6028/NIST.IR.8624</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Author ORCID iDs</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+著者の ORCID iD</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Dragos Prisaca: 0009-0007-7361-8433<br>Harold Booth: 0000-0003-0373-6219<br>Karen Kent: 0000-0001-6334-9486</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Dragos Prisaca: 0009-0007-7361-8433<br>Harold Booth: 0000-0003-0373-6219<br>Karen Kent: 0000-0001-6334-9486</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Contact Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+連絡先情報</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0008-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>cpe-workshop@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>cpe-workshop@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology<br>Attn: Computer Security Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 8930) Gaithersburg, MD 20899-8930</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology<br>Attn: Computer Security Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 8930) Gaithersburg, MD 20899-8930</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Additional Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+追加情報</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0010-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additional information about this publication is available at https://csrc.nist.gov/pubs/ir/8624/final, including related content, potential updates, and document history.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この刊行物に関する追加情報（関連コンテンツ、更新の可能性、文書の履歴を含む）は、https://csrc.nist.gov/pubs/ir/8624/final で入手できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All comments are subject to release under the Freedom of Information Act (FOIA).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>すべてのコメントは、情報自由法（FOIA）に基づく公開の対象となります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+要旨</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This report summarizes the presentations, panels, and feedback from the “NIST Workshop on Hardware CPE and CVSS Updates” held virtually on June 22, 2026. The workshop was part of NIST’s CHIPS Metrology and Computer Security Division (CSD) effort to improve how hardware products are identified and how their vulnerabilities are scored. The purpose of the workshop was to discuss NIST’s plans and potential updates to Common Platform Enumeration (CPE) and the Common Vulnerability Scoring System (CVSS) and to gather community feedback from a variety of stakeholders across government and industry. NIST will use feedback collected from the workshop to inform proposed updates to CPE and CVSS.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本報告書は、2026年6月22日にオンラインで開催された「NIST Workshop on Hardware CPE and CVSS Updates」における発表、パネル討論、およびフィードバックをまとめたものです。このワークショップは、ハードウェア製品の識別方法と、その脆弱性のスコア付け方法を改善するための、NIST の CHIPS Metrology とコンピューターセキュリティ部門（CSD）による取り組みの一環です。ワークショップの目的は、共通プラットフォーム一覧（Common Platform Enumeration：CPE）と共通脆弱性評価システム（Common Vulnerability Scoring System：CVSS）に関する NIST の計画と更新の可能性について議論し、政府と産業界のさまざまな利害関係者からコミュニティのフィードバックを収集することでした。NIST は、ワークショップで収集したフィードバックを、CPE と CVSS の更新案の検討に活用します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Common Platform Enumeration (CPE); Common Vulnerability Scoring System (CVSS); hardware; hardware identification; hardware identifier; hardware vulnerability; vulnerability; vulnerability metrics; vulnerability scoring.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>共通プラットフォーム一覧（CPE）；共通脆弱性評価システム（CVSS）；ハードウェア；ハードウェアの識別；ハードウェア識別子；ハードウェアの脆弱性；脆弱性；脆弱性メトリクス；脆弱性のスコア付け。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Reports on Computer Systems Technology</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+コンピューターシステム技術に関する報告書</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The Information Technology Laboratory (ITL) at the National Institute of Standards and Technology (NIST) promotes the U.S. economy and public welfare by providing technical leadership for the Nation’s measurement and standards infrastructure. ITL develops tests, test methods, reference data, proof of concept implementations, and technical analyses to advance the development and productive use of information technology. ITL’s responsibilities include the development of management, administrative, technical, and physical standards and guidelines for the cost-effective security and privacy of other than national security-related information in federal information systems. The Special Publication 800-series reports on ITL’s research, guidelines, and outreach efforts in information system security, and its collaborative activities with industry, government, and academic organizations.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>国立標準技術研究所（NIST）の情報技術研究所（ITL）は、国の計測および標準のインフラに技術面でリーダーシップを発揮することで、米国の経済と公共の福祉を促進しています。ITL は、情報技術の発展と生産的な利用を進めるため、試験、試験方法、参照データ、概念実証の実装、および技術分析を開発しています。ITL の責務には、連邦情報システムにおける国家安全保障関連以外の情報について、費用対効果の高いセキュリティとプライバシーを実現するための、管理面、行政面、技術面、物理面の標準およびガイドラインの策定が含まれます。Special Publication 800 シリーズは、情報システムセキュリティにおける ITL の研究、ガイドライン、普及啓発活動、ならびに産業界、政府機関、学術機関との協力活動について報告するものです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Audience</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+想定読者</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The primary audience for this document is anyone interested in how hardware affects CPE and CVSS. This includes hardware manufacturers, software and security tool developers, vulnerability analysts, researchers, standards participants, and users of vulnerability data across government and industry.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本書の主な読者は、ハードウェアが CPE と CVSS にどのような影響を与えるかに関心のあるすべての人です。これには、ハードウェア製造者、ソフトウェアおよびセキュリティツールの開発者、脆弱性アナリスト、研究者、標準化の参加者、政府と産業界における脆弱性データの利用者が含まれます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Patent Disclosure Notice</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+特許開示に関する通知</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NOTICE: ITL has requested that holders of patent claims whose use may be required for compliance with the guidance or requirements of this publication disclose such patent claims to ITL. However, holders of patents are not obligated to respond to ITL calls for patents and ITL has not undertaken a patent search in order to identify which, if any, patents may apply to this publication.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>通知: ITL は、本刊行物のガイダンスまたは要件への準拠に使用が必要となる可能性のある特許クレームの保有者に対し、当該特許クレームを ITL に開示するよう要請しました。ただし、特許の保有者には ITL の特許に関する要請に応答する義務はなく、ITL も、どの特許が本刊行物に該当する可能性があるかを特定するための特許調査を行っていません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>As of the date of publication and following call(s) for the identification of patent claims whose use may be required for compliance with the guidance or requirements of this publication, no such patent claims have been identified to ITL.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>発行日の時点で、本刊行物のガイダンスまたは要件への準拠に使用が必要となる可能性のある特許クレームの特定を求めた後も、そのような特許クレームは ITL に対して特定されていません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>No representation is made or implied by ITL that licenses are not required to avoid patent infringement in the use of this publication.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物の利用にあたり特許侵害を避けるためにライセンスが不要であるという表明を、ITL は明示的にも黙示的にも行いません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Table of Contents</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+目次</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0008-b0001">1. Introduction</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0008-b0001">1. はじめに</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0006-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0011-b0001">2. Speaker Summaries</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0011-b0001">2. 講演の概要</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0006-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0019-b0001">3. Workshop Takeaways</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0019-b0001">3. ワークショップの主な要点</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0006-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0021-b0001">4. Conclusion and Next Steps</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0021-b0001">4. 結論と今後の進め方</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0006-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0022-b0001">References</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0022-b0001">参考文献</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0006-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0023-b0001">Appendix A. List of Symbols, Abbreviations, and Acronyms</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0023-b0001">付録A. 記号、略語、頭字語の一覧</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgments</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The authors wish to thank everyone who helped support the workshop, including all speakers and panelists named in Sec. 1, Kostas Amberiadis of NIST for moderating both panels, JP Chalpin and Matt Cifa of CyberESI for facilitating the morning discussion, the NCCoE audiovisual team, and NIST Conference Services. The authors also thank Alex Nelson, Barbara Cuthill, and Chris Turner of NIST for their technical review of this report.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著者らは、第 1 節に名前を挙げたすべての講演者とパネリスト、両パネルの司会を務めた NIST の Kostas Amberiadis、午前の議論の進行を担当した CyberESI の JP Chalpin と Matt Cifa、NCCoE の視聴覚チーム、NIST Conference Services をはじめ、ワークショップの支援に協力してくださったすべての方に感謝します。また、本報告書の技術レビューを行った NIST の Alex Nelson、Barbara Cuthill、Chris Turner にも感謝します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>1. Introduction</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+1. はじめに</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>On June 22, 2026, NIST hosted a one-day workshop on hardware representation in the Common Platform Enumeration (CPE) [1] and on how the Common Vulnerability Scoring System (CVSS) [2] applies to hardware. The workshop discussed NIST’s plans and potential updates in these areas and gathered community feedback from hardware vendors, vulnerability analysts, security tool developers, National Vulnerability Database (NVD) [3] users, and standards participants across government and industry. The workshop is part of NIST’s CHIPS Metrology and Computer Security Division (CSD) effort to improve how hardware products are identified and how their vulnerabilities are scored. NIST will use feedback collected from the workshop to inform proposed updates to CPE and CVSS.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2026年6月22日、NIST は、共通プラットフォーム一覧（CPE）[1] におけるハードウェアの表現と、共通脆弱性評価システム（CVSS）[2] のハードウェアへの適用方法に関する 1 日間のワークショップを開催しました。ワークショップでは、これらの分野における NIST の計画と更新の可能性について議論し、政府および産業界のハードウェアベンダー、脆弱性アナリスト、セキュリティツール開発者、National Vulnerability Database（NVD）[3] の利用者、標準化関係者からコミュニティのフィードバックを収集しました。このワークショップは、ハードウェア製品の識別方法と、その脆弱性のスコア付け方法を改善するための、NIST の CHIPS Metrology とコンピューターセキュリティ部門（CSD）による取り組みの一環です。NIST は、ワークショップで収集したフィードバックを、CPE と CVSS の更新案の検討に活用します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>1.1. Background</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+1.1. 背景</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST’s Hardware Security Program [4] focuses on identifying existing and emerging cybersecurity threats and developing mitigation techniques for semiconductors. This includes developing cybersecurity and supply chain standards, guidelines, and recommended practices in collaboration with the community. The program emphasizes the use of automated cybersecurity tools and techniques throughout the development life cycle of semiconductors and their components as well as maintaining the security of development and manufacturing environments. One of the program’s objectives is to develop vulnerability management data standardization to support hardware/silicon vulnerabilities.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST の Hardware Security Program [4] は、半導体に対する既存および新たなサイバーセキュリティの脅威を特定し、緩和手法を開発することに重点を置いています。これには、コミュニティと協力して、サイバーセキュリティとサプライチェーンの標準、ガイドライン、推奨プラクティスを策定することが含まれます。このプログラムは、半導体とそのコンポーネントの開発ライフサイクル全体を通じて自動化されたサイバーセキュリティのツールと手法を使用すること、ならびに開発環境と製造環境のセキュリティを維持することを重視しています。プログラムの目標の 1 つは、ハードウェア／シリコンの脆弱性に対応するための脆弱性管理データの標準化を進めることです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For over two decades, the NIST National Vulnerability Database (NVD) [3] has served as the U.S. government repository for standards-based vulnerability management data and as a foundational resource for cybersecurity risk analysis, vulnerability management, compliance automation, and software security. For vulnerabilities documented in the NVD, the database includes impact metrics (e.g., CVSS) and applicability statements (as CPE) as well as other pertinent metadata. Each vulnerability is identified by its Common Vulnerabilities and Exposures (CVE) identifier [5], and NVD records classify the underlying weakness using the Common Weakness Enumeration (CWE) [6].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>20年以上にわたり、NIST National Vulnerability Database（NVD）[3] は、標準に基づく脆弱性管理データの米国政府のリポジトリとして、また、サイバーセキュリティのリスク分析、脆弱性管理、コンプライアンスの自動化、ソフトウェアセキュリティの基盤となる情報源として役割を果たしてきました。NVDに記載された脆弱性について、このデータベースには、影響の評価指標（CVSSなど）と適用性ステートメント（CPEとして）のほか、その他の関連するメタデータが含まれています。各脆弱性は共通脆弱性識別子（CVE：Common Vulnerabilities and Exposures）[5] によって識別され、NVDのレコードは、共通脆弱性タイプ一覧（CWE：Common Weakness Enumeration）[6] を使用して根本にある弱点を分類しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The NVD uses CVSS to supply a qualitative measure of severity. CVSS is not a measure of risk. CVSS v4.0 [7] consists of Base, Threat, Environmental, and Supplemental metric groups. Metrics result in a numerical score that ranges from 0 to 10. A CVSS assessment is also represented as a vector string — a compressed textual representation of the values used to derive the score. CVSS is commonly used to calculate the severity of vulnerabilities discovered on a system and as a factor in prioritizing vulnerability remediation activities. The CVSS specifications are owned and managed by FIRST.Org, Inc. (FIRST), which is a U.S.-based non-profit organization whose mission is to help computer security incident response teams across the world. The official CVSS documentation can be found at the FIRST CVSS site [2].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NVDは、深刻度の定性的な尺度を提供するためにCVSSを使用しています。CVSSはリスクの尺度ではありません。CVSS v4.0 [7] は、基本（Base）、脅威（Threat）、環境（Environmental）、補足（Supplemental）の各評価指標グループで構成されています。評価指標からは、0から10までの範囲の数値スコアが得られます。CVSSの評価は、ベクトル文字列（スコアの導出に使用した値を圧縮したテキスト表現）としても表されます。CVSSは一般に、システムで発見された脆弱性の深刻度を算出するために、また、脆弱性の是正活動に優先順位を付ける際の一要素として使用されています。CVSSの仕様はFIRST.Org, Inc.（FIRST）が所有し、管理しています。FIRSTは米国に拠点を置く非営利団体で、世界中のコンピューターセキュリティインシデント対応チームを支援することを使命としています。CVSSの公式文書は、FIRSTのCVSSサイト [2] で参照できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The NVD currently uses the CPE 2.3 specifications [1] to identify products affected by any given vulnerability. Each CPE name identifies a class of IT products [1]. This mapping allows consumers of NVD data to check for known issues for products they may currently have in their environment using the associated product identifier. CPE is a structured naming scheme for information technology systems, software, and packages. Based on the generic syntax for Uniform Resource Identifiers (URIs), CPE includes a formal name format, a method for checking names against a system, and a description format for binding text and tests to a name. NVD enrichment team members assign applicability statements that consist of CPE match strings to CVE records during the enrichment process. These match strings are intended to correlate with CPEs that are present in the official CPE Dictionary [8]. If a needed CPE does not exist in the CPE Dictionary, NVD staff will add a new entry.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NVDは現在、特定の脆弱性の影響を受ける製品を識別するためにCPE 2.3仕様 [1] を使用しています。各CPE名は、IT製品のクラスを識別します [1]。この対応付けにより、NVDデータの利用者は、自らの環境に現在存在する可能性のある製品について、関連付けられた製品識別子を使用して既知の問題を確認できます。CPEは、情報技術のシステム、ソフトウェア、パッケージを対象とする構造化された命名方式です。CPEは、統一資源識別子（URI：Uniform Resource Identifier）の汎用構文に基づいており、正式な名前の形式、名前をシステムと照合する方法、およびテキストとテストを名前に結び付けるための記述形式を含んでいます。NVDのエンリッチメントチームのメンバーは、エンリッチメントの過程で、CPE照合文字列からなる適用性ステートメントをCVEレコードに割り当てます。これらの照合文字列は、公式のCPE辞書（CPE Dictionary）[8] に存在するCPEと対応することを意図しています。必要なCPEがCPE辞書に存在しない場合、NVDの職員が新しいエントリを追加します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>1.2. About the Workshop</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+1.2. ワークショップについて</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>At its core, managing cybersecurity risks requires consistently identifying which products are affected by a vulnerability and communicating the severity of that vulnerability in a way that informs risk decisions. These are foundational capabilities that enable everything from vulnerability discovery and reporting to asset management, risk assessment, and remediation prioritization.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>サイバーセキュリティリスクの管理には、その核心において、どの製品が脆弱性の影響を受けるかを一貫して識別し、リスクに関する意思決定に役立つ形でその脆弱性の深刻度を伝えることが必要です。これらは、脆弱性の発見と報告から、資産管理、リスク評価、是正の優先順位付けに至るまで、あらゆる活動を可能にする基盤となる能力です。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>As hardware becomes increasingly complex, interconnected, and critical to the Nation’s security and economic prosperity, new challenges are emerging that cannot be addressed by existing approaches. Hardware products, semiconductor components, firmware, and complex supply chains often do not fit neatly into current identification and scoring models. As a result, vulnerabilities that involve hardware can be difficult to represent, track, analyze, and prioritize consistently. Addressing these challenges is important for hardware manufacturers, researchers, and the broader community that relies on high-quality vulnerability data. NVD serves as a key resource for organizations across government and industry, and the quality of that data depends on having effective ways to identify affected products and communicate vulnerability information accurately and consistently.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ハードウェアがますます複雑になり、相互に接続され、国の安全保障と経済的繁栄にとって重要になるにつれて、既存のアプローチでは対処できない新たな課題が生じています。ハードウェア製品、半導体部品、ファームウェア、複雑なサプライチェーンは、現在の識別モデルやスコアリングモデルにうまく当てはまらないことが少なくありません。その結果、ハードウェアが関係する脆弱性は、一貫した形で表現、追跡、分析し、優先順位を付けることが困難になる場合があります。これらの課題への対処は、ハードウェア製造者、研究者、そして高品質な脆弱性データに依存する幅広いコミュニティにとって重要です。NVDは政府と産業界の組織にとって重要な情報源であり、そのデータの品質は、影響を受ける製品を識別し、脆弱性情報を正確かつ一貫して伝える有効な手段があるかどうかにかかっています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This workshop discussed and gathered feedback on how to strengthen that foundation. The work is still in its early stages, and the success of any future updates depends on input from the communities that create, use, analyze, and rely upon this data every day. This workshop was intended to improve understanding of where current approaches work well, where they fall short, and what capabilities the community will need moving forward.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このワークショップでは、その基盤を強化する方法について議論し、フィードバックを収集しました。この取り組みはまだ初期段階にあり、今後の更新の成否は、このデータを日々作成し、利用し、分析し、頼りにしているコミュニティからの意見にかかっています。このワークショップの目的は、現在のアプローチがうまく機能している点、不十分な点、およびコミュニティが今後必要とする能力についての理解を深めることでした。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Table 1 shows the workshop agenda, including the names and affiliations of all speakers.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>表1に、全講演者の氏名と所属を含むワークショップの議事日程を示します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Table 1. Workshop agenda<sup class="fnref"><a href="#pdf-p0009-b0024" data-fn="pdf-p0009-b0024" aria-label="脚注 1">1</a></sup></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>表1. ワークショップの議事日程<sup class="fnref"><a href="#pdf-p0009-b0024" data-fn="pdf-p0009-b0024" aria-label="脚注 1">1</a></sup></p>        </div>
+      </section>
+      <section class="row pair table" id="pdf-p0009-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<table><thead><tr><th>Time (ET)</th><th>Session</th><th>Speakers</th></tr></thead><tbody><tr><td>10:00 – 10:15 am</td><td>Welcome and Framing</td><td>Kevin Stine (NIST)</td></tr><tr><td>10:15 – 10:45 am</td><td>Why CPE is Being Revised</td><td>Dragos Prisaca (NIST)</td></tr><tr><td>10:45 – 11:15 am</td><td>CPE 3.x Issues and Directions</td><td>Harold Booth (NIST)</td></tr><tr><td>11:15 – 11:30 am</td><td>Break</td><td>—</td></tr><tr><td>11:30 am – 12:00 pm</td><td>Identifying and Matching Hardware</td><td>Lexi Selldorff (Manifest Cyber)</td></tr><tr><td>12:00 – 1:00 pm</td><td>Facilitated Morning Discussion</td><td>Facilitator: John Paul Chalpin (CyberESI)</td></tr><tr><td>1:00 – 2:00 pm</td><td>Lunch</td><td>—</td></tr><tr><td>2:00 – 2:45 pm</td><td>Panel: Identify Hardware and Vulnerabilities in Practice</td><td>Moderator: Kostas Amberiadis (NIST), Daniel O’Loughlin (Qualcomm), Arun Kanuparthi (Intel), Ankur Srivastava (University of Maryland), Swarup Bhunia (University of Florida)</td></tr><tr><td>2:45 – 3:00 pm</td><td>Break</td><td>—</td></tr><tr><td>3:00 – 3:45 pm</td><td>Panel: Severity Scoring and Hardware</td><td>Moderator: Kostas Amberiadis (NIST), Jonathan Spring (CISA), Jay Jacobs (Empirical Security), Michael Zuzak (Rochester Institute of Technology), Jeyavijayan Rajendran (Texas A&amp;M University)</td></tr><tr><td>3:45 – 4:00 p.m.</td><td>Closing and Next Steps</td><td>Dragos Prisaca (NIST)</td></tr></tbody></table>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<table><thead><tr><th>時刻（ET）</th><th>セッション</th><th>講演者</th></tr></thead><tbody><tr><td>10:00 – 10:15 am</td><td>開会の挨拶と論点の提示</td><td>Kevin Stine (NIST)</td></tr><tr><td>10:15 – 10:45 am</td><td>CPEを改訂する理由</td><td>Dragos Prisaca (NIST)</td></tr><tr><td>10:45 – 11:15 am</td><td>CPE 3.xの課題と方向性</td><td>Harold Booth (NIST)</td></tr><tr><td>11:15 – 11:30 am</td><td>休憩</td><td>—</td></tr><tr><td>11:30 am – 12:00 pm</td><td>ハードウェアの識別と照合</td><td>Lexi Selldorff (Manifest Cyber)</td></tr><tr><td>12:00 – 1:00 pm</td><td>午前のファシリテーション付き討議</td><td>ファシリテーター：John Paul Chalpin (CyberESI)</td></tr><tr><td>1:00 – 2:00 pm</td><td>昼食</td><td>—</td></tr><tr><td>2:00 – 2:45 pm</td><td>パネル：実務におけるハードウェアと脆弱性の識別</td><td>モデレーター：Kostas Amberiadis (NIST), Daniel O’Loughlin (Qualcomm), Arun Kanuparthi (Intel), Ankur Srivastava (University of Maryland), Swarup Bhunia (University of Florida)</td></tr><tr><td>2:45 – 3:00 pm</td><td>休憩</td><td>—</td></tr><tr><td>3:00 – 3:45 pm</td><td>パネル：深刻度スコアリングとハードウェア</td><td>モデレーター：Kostas Amberiadis (NIST), Jonathan Spring (CISA), Jay Jacobs (Empirical Security), Michael Zuzak (Rochester Institute of Technology), Jeyavijayan Rajendran (Texas A&amp;M University)</td></tr><tr><td>3:45 – 4:00 p.m.</td><td>閉会と今後の進め方</td><td>Dragos Prisaca (NIST)</td></tr></tbody></table>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0025">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Videos for the first four talks are available at the workshop event page [9]. Videos of the remaining sessions will not be posted. The facilitated discussion was held under a no-attribution ground rule set by NIST and announced by the facilitator. Summaries of key points from each of the sessions are provided in the next section. For the facilitated discussion and panels, no statement in those summaries is attributed to any individual.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最初の4件の講演の動画は、ワークショップのイベントページ [9] で視聴できます。残りのセッションの動画は掲載されません。ファシリテーション付き討議は、発言者を特定しないという、NISTが定めファシリテーターが告知した基本ルールの下で行われました。各セッションの要点のまとめは、次の節に示します。ファシリテーション付き討議とパネルについては、まとめの中のいかなる発言も特定の個人に帰属させていません。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0024" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">1</span>Any mention of commercial products or reference to commercial organizations is for information only. It does not imply a recommendation or endorsement by NIST, nor does it imply that the products mentioned are necessarily the best available for the purpose.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">1</span>商用製品への言及や商業組織の参照は、いずれも情報提供のみを目的としています。これは、NISTによる推奨または保証を意味するものではなく、言及した製品がその目的にとって必ずしも最良であることを意味するものでもありません。<div class="fn-backrefs"><a href="#pdf-p0009-b0007" aria-label="脚注 1 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>2. Speaker Summaries</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+2. 講演の概要</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This section summarizes important topics and points from each session.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この節では、各セッションの重要な話題と要点をまとめます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.1. Welcome and Framing | Kevin Stine (NIST)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.1. 開会の挨拶と論点の提示 | Kevin Stine （NIST）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Kevin Stine, Director of the Information Technology Laboratory (ITL) at NIST, explained the importance of the workshop and the topics to be discussed. Hardware products and components do not fit well into the current models for identifying vulnerable products and communicating the severity of those vulnerabilities.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NISTの情報技術研究所（ITL）の所長であるKevin Stineは、ワークショップの重要性と議論する話題について説明しました。ハードウェアの製品や部品は、脆弱な製品を識別し、その脆弱性の深刻度を伝えるための現行のモデルにうまく当てはまりません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Stine encouraged members of the community to share their real-world use cases, operational challenges, implementation concerns, and priorities. This will help shape future requirements and inform the direction of the work.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Stineは、コミュニティの参加者に対し、実際のユースケース、運用上の課題、実装に関する懸念、優先事項を共有するよう呼びかけました。これは、今後の要件の形成に役立ち、この取り組みの方向性を定める参考になります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.2. Why CPE is Being Revised: What Works, What is Straining, and What We Need From You | Dragos Prisaca (NIST)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.2. CPEを改訂する理由：うまく機能している点、限界が生じている点、皆様に求めること | Dragos Prisaca （NIST）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Dragos Prisaca, technical lead for the CPE specifications, explained what CPE is at a high level, what it still does well, and why it needs a major revision.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CPE仕様の技術リーダーであるDragos Prisacaは、CPEとは何かの概要、現在もうまく果たしている役割、そして大幅な改訂が必要な理由を説明しました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Prisaca provided an example of a CPE name and illustrated the current weaknesses of CPE through additional real-world examples, including:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Prisacaは、CPE名の例を示し、次のような追加の実例を通じてCPEの現在の弱点を説明しました。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0011-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">CPE 2.3 cannot specify a range of version numbers for a product. To provide this capability, NVD built a separate, supplemental “match string” system. The match string data is housed by NVD and is not part of CPE itself.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">CPE 2.3では、製品のバージョン番号の範囲を指定できません。この機能を提供するために、NVDは別個の補足的な「照合文字列」システムを構築しました。照合文字列のデータはNVDが保持しており、CPE自体の一部ではありません。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0011-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">CPE 2.3 names only support three types of parts: applications, operating systems, and hardware. These are too broad and do not include firmware, cloud services, library modules, and container images. Additionally, while there is a hardware part, there are no substantial hardware fields.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">CPE 2.3の名前がサポートする構成要素の種類（part）は、アプリケーション、オペレーティングシステム、ハードウェアの3つだけです。これらは範囲が広すぎるうえ、ファームウェア、クラウドサービス、ライブラリモジュール、コンテナーイメージが含まれていません。さらに、ハードウェアという種類はあるものの、ハードウェア向けの実質的なフィールドはありません。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0011-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">In the real world, a vendor is often known by multiple names. CPE 2.3 does not provide a way of linking those names.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">現実の世界では、ベンダーが複数の名称で知られていることがよくあります。CPE 2.3には、それらの名称を関連付ける方法がありません。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0011-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Searching for a product and receiving an empty result does not indicate whether the product has no known vulnerabilities, the product was never issued a CPE name, or some other condition is true.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">製品を検索して結果が空であった場合、その製品に既知の脆弱性がないのか、その製品にCPE名が一度も発行されていないのか、それとも他の何らかの状況に該当するのかは分かりません。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Prisaca indicated that the structural nature of these problems means that a major revision to CPE is likely necessary. While other CPE decisions are still unsettled, NIST’s working assumption is that a 3.0 version with a one-way translation path forward represents the best course of action.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Prisacaは、これらの問題が構造的な性質のものであることから、CPEの大幅な改訂がおそらく必要であると述べました。CPEに関するほかの決定事項はまだ固まっていませんが、NISTは当面の前提として、一方向の変換による移行経路を備えたバージョン3.0が最善の進め方であると考えています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.3. CPE 3.x Issues and Directions: What Does CPE Need to Do and How Do We Get There? | Harold Booth (NIST)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.3. CPE 3.xの課題と方向性：CPEは何をする必要があり、どうすれば実現できるか | Harold Booth （NIST）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Harold Booth examined possible directions for CPE 3.0, emphasizing that ultimately, version 3.0 will largely depend on the feedback received during the process. Given the information received thus far, it is very likely that a major revision of CPE is needed and will cause a break with backward compatibility, the severity of which is yet to be determined. The expectation is to have a one-way translation from 2.x to 3.0.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Harold Booth は CPE 3.0 の考えられる方向性を検討し、最終的にバージョン 3.0 は、その過程で寄せられるフィードバックに大きく左右されることを強調しました。これまでに得られた情報からすると、CPE の大幅な改訂が必要であり、それによって後方互換性が損なわれる可能性が非常に高いですが、その深刻さの程度はまだ決まっていません。2.x から 3.0 への一方向の変換を用意することが想定されています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>CPE 3.0 should have two general roles: product identification (i.e., a shared name for one product) and product applicability (i.e., a grouping of products). CPE 3.0 should be machine-interpretable, interoperable, and scalable so that there is not a single issuer or maintainer of CPE names.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CPE 3.0 は、製品の識別（すなわち、1 つの製品に対する共有の名称）と製品の適用性（すなわち、製品のグループ化）という 2 つの全般的な役割を持つべきです。CPE 3.0 は、CPE 名の発行者や維持管理者が単一にならないように、機械で解釈可能で、相互運用性があり、拡張可能であるべきです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Booth discussed the following proposals for CPE 3.0:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Booth は、CPE 3.0 に関する次の提案を論じました。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Make the CPE ID opaque. This means that CPE 3.0 IDs would no longer contain embedded meaning or metadata, and each ID would remain stable over time while its separate metadata is updated as needed. The actual format of the ID could be determined based on the assigner. Future discussion will be needed to decide how the actual ID will look and behave.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">CPE ID を不透明（opaque）なものにします。これは、CPE 3.0 の ID が意味やメタデータを内部に含まなくなり、各 ID は長期にわたって安定して変わらず、切り離されたメタデータの方が必要に応じて更新されることを意味します。ID の実際の形式は、割り当て者に基づいて決めることも考えられます。実際の ID の見た目や振る舞いを決めるには、今後の議論が必要です。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Metadata will reside in a registry. The actual fields within the registry will need to be determined, and each field will need to be defined with types, if possible. Being able to specify the order of versions would be useful. Additionally, the number of required metadata fields should be minimized so that individual items can be described in their own terms as opposed to strictly following a general model.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">メタデータはレジストリに格納します。レジストリ内の実際のフィールドを決める必要があり、可能であれば各フィールドを型とともに定義する必要があります。バージョンの順序を指定できると有用です。さらに、個々の項目を、一般的なモデルに厳密に従うのではなく、それぞれ固有の言葉で記述できるように、必須のメタデータフィールドの数は最小限にすべきです。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Booth also discussed a proposal to restructure the CPE specifications. In CPE 2.3, there are four specifications: naming, matching, dictionary, and applicability. In CPE 3.0, there could be three specifications:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Booth は、CPE の仕様群を再構成する提案も論じました。CPE 2.3 には、命名、照合、辞書、適用性の 4 つの仕様があります。CPE 3.0 では、次の 3 つの仕様とすることが考えられます。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">1)</span><span class="list-body">Identifiers and metadata</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">1)</span><span class="list-body">識別子とメタデータ</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">2)</span><span class="list-body">Matching and applicability</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">2)</span><span class="list-body">照合と適用性</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">3)</span><span class="list-body">Dictionary and thesaurus to hold mappings and aliases</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">3)</span><span class="list-body">対応関係と別名を保持する辞書とシソーラス</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This structure recognizes applicability as the central reason for this work. The 3.0 dictionary would hold CPE IDs with their metadata, likely in attribute-value pairs, and no entry’s metadata would be a subset of another entry’s, which is a rule carried forward from CPE 2.3. There could also be an extra attribute-value pair for use with matching and applicability rules. When a metadata value has to change, the thesaurus records that one combination of attribute-value pairs now means another, so applicability and matching statements that are already in use will continue to work without being rewritten. It would also allow metadata to be associated with a matching statement so that a group of products can share information.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この構成は、適用性をこの取り組みの中心的な目的と位置付けるものです。3.0 の辞書は CPE ID とそのメタデータを、おそらく属性と値のペアの形で保持し、どのエントリのメタデータも別のエントリのメタデータの部分集合にはなりません。これは CPE 2.3 から引き継がれる規則です。また、照合と適用性の規則で使うための追加の属性と値のペアを設けることも考えられます。メタデータの値を変更する必要がある場合は、属性と値のペアのある組み合わせが今後は別の組み合わせを意味することをシソーラスに記録するため、すでに使用されている適用性ステートメントや照合ステートメントは、書き直さなくても引き続き機能します。さらに、照合ステートメントにメタデータを関連付けることで、製品のグループが情報を共有できるようにもなります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Another idea is to have well-defined API access as the primary method of access. REST is probably the starting point for these discussions. File export would be a secondary method of access. If CPE is federated, an online or federated mechanism and a central registry may also be needed (e.g., with applicability statements that can be associated with a URL or other location). Each entity could maintain its own information semi-independently, while all of the dictionaries could be aggregated in one place. This raises namespace questions that will need to be answered.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>もう 1 つの案は、明確に定義された API によるアクセスを主要なアクセス方法とすることです。こうした議論の出発点は、おそらく REST になります。ファイルのエクスポートは、副次的なアクセス方法となります。CPE をフェデレーション型にする場合は、オンラインまたはフェデレーション型の仕組みと、中央レジストリも必要になる可能性があります（たとえば、URL やその他の場所に関連付けることができる適用性ステートメントを用いる場合）。各主体はそれぞれの情報を半ば独立して維持管理し、一方で、すべての辞書を 1 か所に集約することが考えられます。これは名前空間に関する問題を提起するもので、答えを出す必要があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The goal is to translate 2.3 to 3.0 without losing 15 years of CPE 2.3 data. However, backward compatibility will be broken, and some cleanup may be needed for translations.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>目標は、15 年分の CPE 2.3 データを失うことなく 2.3 を 3.0 に変換することです。ただし、後方互換性は損なわれることになり、変換のために一部データの整理が必要になる可能性があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.4. Identifying and Matching Hardware: What CPE Actually Does for Hardware in CVEs Today | Lexi Selldorff (Manifest Cyber)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.4. ハードウェアの識別と照合：今日の CVE において CPE がハードウェアに対して実際に果たしていること | Lexi Selldorff（Manifest Cyber）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Lexi Selldorff discussed identifying and matching hardware as it relates to vulnerabilities. This includes hardware design flaws, hardware that needs to be updated or fixed to mitigate a vulnerability, firmware flaws that are closely coupled with hardware, physical fault injection, and software bugs that are hardware-triggered. Around 90 % of CVEs linked to hardware CPEs are actually related to software or firmware bugs. Only about 5 % are actual silicon flaws.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Lexi Selldorff は、脆弱性に関連するハードウェアの識別と照合について論じました。これには、ハードウェアの設計上の欠陥、脆弱性を緩和するために更新または修正が必要なハードウェア、ハードウェアと密に結合したファームウェアの欠陥、物理的な故障注入、ハードウェアが引き金となるソフトウェアのバグが含まれます。ハードウェアの CPE に紐付けられた CVE の約 90 % は、実際にはソフトウェアまたはファームウェアのバグに関するものです。実際のシリコンの欠陥は約 5 % にすぎません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>A few CPE 2.3 fields are most relevant for hardware: the part attribute, which indicates that the product is hardware; the vendor and product, which further identify a hardware product; and the version field, which only 8.2 % of hardware CPEs specify. Other fields like target hardware do not make a lot of sense for hardware.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CPE 2.3 のフィールドのうち、ハードウェアに最も関係するのは少数です。すなわち、製品がハードウェアであることを示す part 属性、ハードウェア製品をさらに特定する vendor と product、そして version フィールドです。ただし、version フィールドを指定しているのはハードウェアの CPE の 8.2 % にすぎません。target hardware のようなその他のフィールドは、ハードウェアにはあまり意味をなしません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>An identifier is a single product, while a configuration can be multiple products. It is important to understand which component in a configuration contains the vulnerability. For example, if a configuration includes hardware and software, and the vulnerability is contained within the software, then the software needs to be patched.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>識別子が表すのは単一の製品ですが、構成は複数の製品である場合があります。構成内のどのコンポーネントに脆弱性が含まれるかを理解することが重要です。たとえば、構成がハードウェアとソフトウェアを含み、脆弱性がソフトウェア内にある場合は、ソフトウェアにパッチを適用する必要があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Hardware is not versionless. Hardware can sometimes be revised to fix vulnerabilities, so hardware revisions are important to know. Precisely understanding the nature of revisions is important because hardware vulnerabilities are often more easily repaired in the firmware rather than the hardware. Currently, NVD data on hardware revisions is inconsistent.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ハードウェアにバージョンがないわけではありません。ハードウェアは脆弱性を修正するために改版されることがあるため、ハードウェアのリビジョンを知ることは重要です。ハードウェアの脆弱性は、ハードウェアよりもファームウェアで修復する方が容易な場合が多いため、リビジョンの性質を正確に理解することが重要です。現在、ハードウェアのリビジョンに関する NVD のデータには一貫性がありません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For a particular CVE, the only way to actually know whether a vulnerability is present is by identifying the chip that is installed, which is often several layers deep in the hardware. However, specifically identifying every product and product configuration that has a vulnerable version of that chip may be impossible to complete and maintain.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>特定の CVE について、脆弱性が存在するかどうかを実際に知る唯一の方法は、搭載されているチップを特定することですが、そのチップはハードウェアの何層も奥にあることが多くあります。しかし、そのチップの脆弱なバージョンを持つすべての製品と製品構成を具体的に特定する作業は、完了させることも維持管理することも不可能である可能性があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>When modeling for vulnerable software, there may be downstream packages built from that vulnerable software whose information appears in the software bill of materials (SBOM). When an SBOM is generated, that mapping is created. However, the mapping information is put in different places by each SBOM generator. A hardware bill of materials (HBOM) may not fully model dependencies or show each piece in the system.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>脆弱なソフトウェアをモデル化する場合、その脆弱なソフトウェアから構築された下流のパッケージが存在することがあり、その情報はソフトウェア部品表（SBOM）に現れます。SBOM が生成されるときに、その対応関係が作成されます。しかし、対応関係の情報は、SBOM 生成ツールごとに異なる場所に記載されます。ハードウェア部品表（HBOM）は、依存関係を完全にはモデル化していなかったり、システム内の各部品を示していなかったりする場合があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Package URL (PURL) has no hardware type, which Selldorff described as deliberate. PURL locates a package within a package-manager namespace, and hardware has none, so a hardware identifier forced into that form is rejected. In Selldorff’s view, CPEs describe hardware better than they describe software. PURLs are used for locators. PURLs can model CPE-style configurations through distribution qualifiers, but they are not specifications for what these qualifiers should contain. There is a source qualifier that indicates the architecture but not the actual hardware. You could model configurations in the PURL spec for software, which would allow an SBOM to specify what piece of hardware the software is deployed on.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Package URL（PURL）にはハードウェアの型（type）がありませんが、Selldorff はこれを意図的なものだと説明しました。PURL はパッケージマネージャーの名前空間内でパッケージの所在を示すものですが、ハードウェアにはそのような名前空間がないため、ハードウェア識別子を無理にその形式に当てはめると拒否されます。Selldorff の見解では、CPE はソフトウェアよりもハードウェアをうまく記述します。PURL はロケーターとして使われます。PURL はディストリビューションの修飾子（qualifier）を通じて CPE 形式の構成をモデル化できますが、これらの修飾子に何を含めるべきかを定めた仕様ではありません。アーキテクチャを示すソース修飾子はありますが、実際のハードウェアを示すものではありません。ソフトウェアについては PURL 仕様で構成をモデル化することができ、そうすれば、ソフトウェアがどのハードウェア上に展開されるかを SBOM で指定できるようになります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This type of matching is not easily doable today. Scanners do not support hardware; there is no good way to automatically generate HBOMs; and there are no PURLs for hardware. In the real world, HBOMs are spreadsheets that do not include CPEs. How do we map that information to the CPE that represents it?</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この種の照合は、現状では容易に実行できません。スキャナーはハードウェアに対応しておらず、HBOM を自動生成する優れた方法はなく、ハードウェア向けの PURL もありません。現実の世界では、HBOM は CPE を含まないスプレッドシートです。その情報を、それを表す CPE にどのように対応付ければよいのでしょうか。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0014-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.5. Facilitated Morning Discussion | John Paul Chalpin (CyberESI)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.5. 午前のファシリテーション付き討議 | John Paul Chalpin（CyberESI）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This session was a discussion under a no-attribution ground rule and was open to all workshop participants. Contributions to this discussion were noted and taken into consideration when developing the key takeaways documented in Sec. 3.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このセッションは、発言者を特定しないという基本ルールの下で行われた討議で、ワークショップの全参加者が参加できました。この討議で出された意見は記録され、第 3 節に記載する主な要点を作成する際に考慮されました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Participants described silicon intellectual property (IP) as having no place in CPE today. A processor design licensed to many integrators — together with the memory subsystems, interfaces, and physical implementation built around it — carries security consequences that CPE cannot name. Participants observed that the same problem appears in software when one source is compiled and redistributed by many suppliers and asked whether relating a distribution to the source it derives from is a problem that CPE should solve.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>参加者は、シリコン知的財産（IP）には今日の CPE の中に居場所がないと述べました。多くのインテグレーターにライセンス供与されるプロセッサー設計は、その周囲に構築されるメモリサブシステム、インターフェース、物理実装とともに、CPE では名指しできないセキュリティ上の影響を伴います。参加者は、1 つのソースが多くの供給者によってコンパイルされ再配布される場合に、ソフトウェアでも同じ問題が現れることを指摘し、ディストリビューションをその派生元のソースに関連付けることは、CPE が解決すべき問題なのかを問いかけました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Participants from federal agencies described being unable to create a CPE when a product is approved or purchased. Discovery tools, purchasing systems, configuration advisory repositories, and configuration management databases rarely allow a consumer to register a new identifier, so the same product is recorded several different ways, and automated matching is not reliable enough to serve as the system of record. Participants asked for CPEs to exist when a product is installed rather than when a vulnerability is found in it so that an asset inventory can be built first and vulnerability data associated with it afterward.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>連邦機関からの参加者は、製品が承認または購入されるときに CPE を作成できないことを述べました。検出ツール、購買システム、構成アドバイザリのリポジトリ、構成管理データベースでは、利用者が新しい識別子を登録できることはまれであるため、同じ製品がいくつもの異なる形で記録され、自動照合は正式な記録システムとして使えるほどの信頼性がありません。参加者は、まず資産インベントリを構築し、その後で脆弱性データを関連付けられるように、製品に脆弱性が見つかったときではなく、製品が導入されるときに CPE が存在するようにしてほしいと求めました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>On dictionary access, participants favored JSON with a REST API, and several asked that eXtensible Markup Language (XML) be avoided. One participant proposed Systems Modeling Language (SysML) as an alternative. Two qualifications were raised: flat-file export remains a requirement for air-gapped environments, and an online dictionary would need signed content and authenticated sources so that consumers can verify what they retrieve.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>辞書へのアクセスについて、参加者は REST API を備えた JSON を支持し、数人は拡張可能マークアップ言語（XML）を避けるよう求めました。1 人の参加者は、代替案としてシステムモデリング言語（SysML）を提案しました。2 つの留保条件が提起されました。エアギャップ環境では引き続きフラットファイルのエクスポートが要件であること、そしてオンライン辞書では、利用者が取得した内容を検証できるように、署名されたコンテンツと認証されたソースが必要になることです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Views on federation were not unanimous. Most participants supported vendors maintaining identifiers for their own products with the results aggregated centrally. One participant argued that a single authoritative source is essential if CPE is to serve as a common product name outside of vulnerability data and considered its absence a significant loss.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>フェデレーションに関する見解は全員一致ではありませんでした。参加者の大半は、ベンダーが自社製品の識別子を維持管理し、その結果を中央で集約する方式を支持しました。1 人の参加者は、CPE が脆弱性データ以外の場でも共通の製品名として機能するためには、単一の権威ある情報源が不可欠であると主張し、それがないことは大きな損失だと考えていました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Participants pointed to identifier and disclosure requirements that already exist in regulated sectors. For medical devices, the Unique Device Identification device identifier (UDI-DI) is an important identifier, and the Food and Drug Administration requires that a software bill of materials be available to users.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>参加者は、規制対象分野にすでに存在する識別子と開示の要件を指摘しました。医療機器では、Unique Device Identification の機器識別子（UDI-DI）が重要な識別子であり、食品医薬品局（Food and Drug Administration）はソフトウェア部品表をユーザーが入手できるようにすることを要求しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Participants also asked how long a reported identifier would take to reach the official dictionary, whether trusted authorities could collectively add vendors and products, and whether the Domain Name System (DNS) was a suitable basis for namespaces. The session closed on two open questions: which hardware data would be important to include in CPE 3.0 but difficult to obtain from hardware manufacturers, and which fields should manufacturers reasonably be expected to supply.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>参加者はまた、報告した識別子が公式辞書に反映されるまでにどのくらいかかるのか、信頼された機関が共同でベンダーや製品を追加できるのか、ドメインネームシステム（DNS）は名前空間の基盤として適しているのか、という質問を投げかけました。このセッションは、2 つの未解決の問いを残して終了しました。CPE 3.0 に含めることが重要でありながらハードウェア製造者から入手することが困難なハードウェアのデータはどれか、そして、どのフィールドであれば製造者に提供を期待することが妥当か、という問いです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0015-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.6. Panel: Identify Hardware and Vulnerabilities in Practice | Moderator: Kostas Amberiadis (NIST), Daniel O’Loughlin (Qualcomm), Arun Kanuparthi (Intel), Ankur Srivastava (University of Maryland), Swarup Bhunia (University of Florida)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.6. パネル：実務におけるハードウェアと脆弱性の識別 | モデレーター：Kostas Amberiadis（NIST）、Daniel O’Loughlin（Qualcomm）、Arun Kanuparthi（Intel）、Ankur Srivastava（University of Maryland）、Swarup Bhunia（University of Florida）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This panel discussed real-world challenges with identifying hardware and hardware vulnerabilities as well as possible improvements from CPE 2.3 to 3.X that would help address those challenges.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このパネルでは、ハードウェアおよびハードウェアの脆弱性の識別に関する現実の課題と、それらの課題への対処に役立つと考えられる、CPE 2.3 から 3.X への改善点について議論しました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Panelists reported that current industry usage of CPEs for identifying products is inconsistent, as are the results of CPE use. CPE 2.3 does not support all of the capabilities that vendors need for documenting and communicating vulnerabilities with regard to hardware components and firmware. In practice, CPE 2.3 is most likely to be used for external communication with the public and others. Panelists also reported real-world issues with the lack of differentiation between firmware and software and a lack of semantics with the CPE 2.3 hardware qualifier.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>パネリストは、製品を識別するための CPE の現在の業界での使い方には一貫性がなく、CPE を使った結果も同様に一貫していないと報告しました。CPE 2.3 は、ハードウェアコンポーネントやファームウェアに関する脆弱性を文書化して伝達するためにベンダーが必要とする能力のすべてには対応していません。実際には、CPE 2.3 の用途として最も可能性が高いのは、一般の人々などとの対外的なコミュニケーションです。パネリストは、ファームウェアとソフトウェアが区別されていないこと、および CPE 2.3 のハードウェア修飾子にセマンティクスが欠けていることに伴う現実の問題も報告しました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Panelists also named a limit on what any hardware identifier can carry. Much of the detail that CPE would want about a large system on a chip is treated as highly proprietary by the company that makes it, and panelists expected pushback from the semiconductor industry against any identity scheme that could expose it. Two other panelists agreed; company practices for specifying and enumerating hardware are themselves proprietary, and a hardware specification captured in CPE may stay incomplete for that reason. One panelist asked for “the minimum viable representation needed to uniquely identify a semiconductor device,” simple enough to scale and free of the fields that would put a vendor in a disclosure conflict.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>パネリストは、どのようなハードウェア識別子であっても、盛り込める内容には限界があることも指摘しました。大規模なシステムオンチップについて CPE で必要になると考えられる詳細の多くは、製造する企業において高度な専有情報として扱われており、パネリストは、そうした情報を露出させるおそれのある識別方式には半導体業界から反発があると予想しました。ほかの 2 人のパネリストも同意しました。ハードウェアを仕様化して列挙する企業の手法はそれ自体が専有のものであるため、CPE に取り込んだハードウェア仕様は不完全なままになる可能性があります。あるパネリストは、「半導体デバイスを一意に識別するために必要な、実用最小限の表現」を求めました。それは、規模の拡大に対応できるほど単純で、ベンダーを情報開示をめぐる板挟みに陥らせるようなフィールドを含まないものです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>With regard to motivators for adopting CPE 3.x, panelists cited the importance of supporting agentic AI and machine readability. Determining how to address the complexity of hardware (e.g., associating a product with the SKU numbers of all of its chips or chiplets and identifying the interconnections between those chips and chiplets) could be a significant improvement in the power of CPE for applicability purposes.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CPE 3.x の採用を促す要因について、パネリストは、エージェント型 AI と機械可読性に対応することの重要性を挙げました。ハードウェアの複雑さに対処する方法（たとえば、製品を、そのすべてのチップまたはチップレットの SKU 番号に関連付け、それらのチップとチップレットの間の相互接続を特定すること）を見いだせれば、適用性の判断という目的において CPE の能力が大きく向上する可能性があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This panel also discussed the most significant challenges in identifying vulnerabilities in modern hardware platforms, including:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このパネルでは、現代のハードウェアプラットフォームの脆弱性を特定するうえで最も重大な課題についても議論しました。その課題には次のものがあります。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0015-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">The complexity of package systems and platforms (e.g., cross-layer vulnerabilities across software, firmware, hardware, and data) plus supply chain considerations make vulnerability identification challenging but also particularly important.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">パッケージシステムとプラットフォームの複雑さ（たとえば、ソフトウェア、ファームウェア、ハードウェア、データの層をまたぐ脆弱性）に加え、サプライチェーンに関する考慮事項があるため、脆弱性の特定は難しい一方で、特に重要でもあります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0015-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Heterogeneous integration and three-dimensional packaging create vulnerabilities that do not exist in the individual components, so a system that is assembled entirely from parts with no known vulnerabilities cannot be assumed to have none. Techniques for analyzing these systems do not yet exist.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ヘテロジニアスインテグレーション（異種統合）と 3 次元パッケージングは、個々のコンポーネントには存在しない脆弱性を生み出すため、既知の脆弱性がない部品だけで組み立てたシステムであっても、脆弱性がないと想定することはできません。こうしたシステムを分析する技法はまだ存在しません。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">There are no vulnerability scanning tools for hardware like there are for software. Equivalent tool capabilities (e.g., functional verification, simulation, emulation) are needed to aid in vulnerability detection. Defect management processes used by semiconductor companies could be leveraged.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ハードウェアには、ソフトウェア向けのような脆弱性スキャンツールがありません。脆弱性の検知を支援するには、同等のツール能力（たとえば、機能検証、シミュレーション、エミュレーション）が必要です。半導体企業が使用している欠陥管理プロセスを活用できる可能性があります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Thought should be given to the possible impacts of hardware vulnerabilities and whether threat models cover the most recent vulnerabilities. Analysis and triage are generally complex and time-consuming; they need to happen more quickly to reduce risks.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ハードウェアの脆弱性が及ぼし得る影響と、脅威モデルが最新の脆弱性を対象にしているかどうかを検討すべきです。分析とトリアージは一般に複雑で時間がかかります。リスクを低減するには、これらをより迅速に行う必要があります。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The panel considered how organizations should prioritize mitigation strategies and residual risk acceptance for hardware flaws that cannot be fully addressed after deployment. Options cited by the panelists included:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>パネルは、配備後には完全に対処できないハードウェアの欠陥について、組織が緩和戦略と残存リスクの受容をどのように優先順位付けすべきかを検討しました。パネリストが挙げた選択肢には次のものがあります。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Making changes to firmware that address hardware vulnerabilities; in most cases, hardware vulnerabilities are patchable in firmware</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ハードウェアの脆弱性に対処する変更をファームウェアに加えること。ほとんどの場合、ハードウェアの脆弱性はファームウェアでパッチを適用できます</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Monitoring security issues at runtime (e.g., detecting incorrect hardware performance)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">実行時にセキュリティ上の問題を監視すること（たとえば、ハードウェアの誤った動作の検知）</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Utilizing survivability features</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">サバイバビリティ（生存性）機能を活用すること</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Recalling vulnerable chips that cannot be corrected</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">修正できない脆弱なチップを回収すること</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The final topic discussed by the panel considered changes that could be implemented today to improve hardware vulnerability management across the ecosystem. Suggestions included:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>パネルが最後に議論した話題は、エコシステム全体でハードウェアの脆弱性管理を改善するために、今日から実施できる変更でした。提案には次のものがあります。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">The ability to identify all technologies related to a vulnerable component</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">脆弱なコンポーネントに関連するすべての技術を特定する能力</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">More information and details in CVEs and better tagging of CWE entries for hardware issues</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">CVE の情報と詳細の充実、およびハードウェアの問題に対する CWE エントリのタグ付けの改善</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Improved capture of hardware specifications by CPEs, enabling correlation to CVEs and CWEs</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">CPE によるハードウェア仕様の取り込みを改善し、CVE および CWE との対応付けを可能にすること</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Standards for product identification, vulnerability severity scoring, and HBOMs</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">製品識別、脆弱性の深刻度スコアリング、HBOM に関する標準</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">New metrics, such as time to attack and resources needed to attack</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">攻撃までの時間や攻撃に必要なリソースなどの新しいメトリクス</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0016-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Building CPE into academic coursework (e.g., a CPE-based design effort)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">CPE を大学などの授業科目に組み込むこと（たとえば、CPE に基づく設計の取り組み）</span></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0016-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.7. Panel: Severity Scoring and Hardware | Moderator: Kostas Amberiadis (NIST), Jonathan Spring (CISA), Jay Jacobs (Empirical Security), Michael Zuzak (Rochester Institute of Technology), Jeyavijayan Rajendran (Texas A&amp;M University)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.7. パネル：深刻度スコアリングとハードウェア | モデレーター：Kostas Amberiadis（NIST）、Jonathan Spring（CISA）、Jay Jacobs（Empirical Security）、Michael Zuzak（Rochester Institute of Technology）、Jeyavijayan Rajendran（Texas A&amp;M University）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This panel discussed challenges with vulnerability severity scoring related to hardware.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このパネルでは、ハードウェアに関連する脆弱性の深刻度スコアリングの課題について議論しました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The first topic considered where CPE and severity scoring should focus with respect to hardware. Panelists reiterated the importance of having more information for measuring severity and risk. In particular, what the hardware is being used for may be particularly important, such as operational technology assets that govern industrial processes versus IT assets that govern business processes, or a commodity microprocessor that is used in a wide variety of environments and use cases. The complexity of hardware, where there are many layers that might have vulnerabilities, makes analysis more difficult.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最初の話題では、ハードウェアに関してCPEと深刻度スコアリングがどこに重点を置くべきかを検討しました。パネリストは、深刻度とリスクを測定するために、より多くの情報が必要であることを改めて強調しました。特に、ハードウェアが何に使われているかが重要になる場合があります。たとえば、産業プロセスを管理する運用技術資産なのか、ビジネスプロセスを管理するIT資産なのか、あるいは幅広い環境やユースケースで使われる汎用マイクロプロセッサーなのか、といった点です。脆弱性を持ち得る層が数多くあるハードウェアの複雑さは、分析をより困難にします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The next topic was what severity should capture for hardware vulnerabilities that it does not already capture. Panelists disagreed about whether severity is useful to discuss apart from risk. One held that the two should be kept distinct and was wary of conflating them. Another said that treating severity as a goal in itself is too limiting because the decisions being made are risk decisions. Severity should take into consideration the cost of the action that would need to be taken. However, severity depends on having sufficient, accurate information from vendors on the nature of the vulnerability and its remediation. The types and scope of the data that needs to be collected for hardware severity still needs to be determined.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>次の話題は、ハードウェアの脆弱性について、深刻度がまだ捉えていないもののうち何を捉えるべきか、というものでした。深刻度をリスクと切り離して議論することが有用かどうかについては、パネリストの意見が分かれました。あるパネリストは、両者は区別しておくべきだとし、両者を混同することに慎重でした。別のパネリストは、行われている意思決定はリスクに関する意思決定であるため、深刻度そのものを目的として扱うのは限定的すぎると述べました。深刻度は、取る必要がある措置のコストを考慮すべきです。しかし、深刻度は、脆弱性の性質とその是正に関する十分かつ正確な情報がベンダーから得られることに依存します。ハードウェアの深刻度のために収集する必要があるデータの種類と範囲は、今後決定する必要があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Panelists had differing opinions on whether extending CVSS is the best path for scoring hardware vulnerabilities. All agreed that there are issues with the existing CVSS 4.0 capabilities, which do not work well for certain types of hardware vulnerabilities. Some felt that CVSS 4.0 is a good starting point, while others thought it should be abandoned altogether. Possible alternatives to CVSS 4.0 included using CVSS extensions to calculate a hardware-specific score unrelated to the existing CVSS base score, skipping scoring until there is better understanding of what is happening inside systems, or focusing on SBOMs, HBOMs, and Vulnerability Exploitability eXchange (VEX) statements that aid decision-making instead of pursuing scoring.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ハードウェアの脆弱性のスコアリングにとってCVSSの拡張が最善の道かどうかについて、パネリストの意見はさまざまでした。既存のCVSS 4.0の能力には問題があり、特定の種類のハードウェア脆弱性ではうまく機能しないという点には全員が同意しました。CVSS 4.0はよい出発点だと考える人もいれば、完全に放棄すべきだと考える人もいました。CVSS 4.0に代わる可能性のある案には、CVSSの拡張を使って既存のCVSS基本スコアとは無関係なハードウェア固有のスコアを算出すること、システム内部で何が起きているかの理解が深まるまでスコアリングを見送ること、スコアリングを追求する代わりに、意思決定を支援するSBOM、HBOM、Vulnerability Exploitability eXchange（VEX）ステートメントに重点を置くことなどがありました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The next topic discussed was what a hardware-aware Stakeholder-Specific Vulnerability Categorization (SSVC) decision might look like, and what stakeholder-specific categorization can do for hardware that a base score cannot. Panelists mentioned earlier discussion of making severity stakeholder-relevant and the need to follow a stakeholder-aware approach. One concern is the open-source community, which has many open-source hardware developers who may lack the time and resources to analyze what is reported to them and disclose related information.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>次に議論した話題は、ハードウェアを考慮した Stakeholder-Specific Vulnerability Categorization（SSVC）の判断がどのようなものになり得るか、そして、利害関係者固有の分類がハードウェアに対して、基本スコアではできない何をできるのか、というものでした。パネリストは、深刻度を利害関係者にとって関連性のあるものにすることと、利害関係者を考慮したアプローチに従う必要性に関する先の議論に触れました。懸念の 1 つはオープンソースコミュニティです。そこには多くのオープンソースハードウェア開発者がいますが、自分に報告された内容を分析し、関連情報を開示するための時間とリソースが不足している可能性があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Next, the panelists discussed whether the exploitation of hardware vulnerabilities looks like software exploitation in the data and what that means for prediction-based scoring. Modeling may be possible if more data on hardware exploitation is collected. It is assumed that the exploitation of network-facing Internet of Things (IoT) devices will look nearly identical to the exploitation of software, so attack type categories may be more useful. Physical attacks (e.g., side-channel attacks) were described as different in kind because the way they are launched may produce no observable data at all. A panelist described a catch-22 in how hardware vulnerabilities reach the data at all. Most hardware vulnerabilities that receive a CVE are accompanied by code that exploits the vulnerability, so in practice, a hardware problem needs a software exploit before it can get a CVE. Changing the definition could allow hardware vulnerabilities that do not require software exploitation to be recorded.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>次にパネリストは、ハードウェア脆弱性の悪用がデータ上でソフトウェアの悪用と同じように見えるかどうか、また、それが予測に基づくスコアリングにとって何を意味するかを議論しました。ハードウェア脆弱性の悪用に関するデータがより多く収集されれば、モデル化が可能になるかもしれません。ネットワークに接続されたモノのインターネット（IoT）機器の悪用は、ソフトウェアの悪用とほぼ同じように見えると想定されるため、攻撃の種類による分類の方が有用である可能性があります。物理的な攻撃（たとえば、サイドチャネル攻撃）は、その実行方法によって観測可能なデータがまったく生じない場合があることから、性質が異なると説明されました。あるパネリストは、ハードウェア脆弱性がそもそもデータに記録されるまでの過程にあるジレンマを説明しました。CVEが付与されるハードウェア脆弱性のほとんどには、その脆弱性を悪用するコードが伴っているため、実際には、ハードウェアの問題がCVEを取得するには、その前にソフトウェアのエクスプロイトが必要になります。定義を変更すれば、ソフトウェアによる悪用を必要としないハードウェア脆弱性も記録できるようになる可能性があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Finally, the panel discussed whether the goal is a severity matrix used in the NVD that accounts for hardware, the shortest credible path to that, and what NIST should put in front of the CVSS Special Interest Group (SIG). Panelists expressed concerns about prerequisites like identifying and enumerating the hardware itself in order to determine whether a particular vulnerability is applicable. Another concern was that changing CVSS would be less helpful than adding VEX to the NVD. Yet another panelist felt that CVSS updates should not be proposed, and instead, more work should be put into recording the conditions that must be true in order for exploitation to be possible.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最後にパネルは、目標はハードウェアを考慮した深刻度マトリクスをNVDで使用することなのか、そのための最短の信頼できる道筋は何か、そしてNISTはCVSS Special Interest Group（SIG）に何を提示すべきかを議論しました。パネリストは、特定の脆弱性が該当するかどうかを判断するために、ハードウェアそのものを識別して列挙することなどの前提条件に懸念を示しました。別の懸念として、CVSSを変更するよりも、NVDにVEXを追加する方が有用だという意見がありました。さらに別のパネリストは、CVSSの更新を提案すべきではなく、その代わりに、悪用が可能となるために満たされていなければならない条件の記録に、より多くの作業を費やすべきだと考えていました。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0018-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.8. Closing and Next Steps | Dragos Prisaca (NIST)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.8. 閉会と今後の進め方 | Dragos Prisaca（NIST）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Prisaca closed the workshop by outlining what comes next. NIST will synthesize the day’s input into a written summary of the problems raised and then turn those problems into requirements grounded in real NVD usage. CPE 3.0 is intended as a major version and a clean break from CPE 2.x, and the architecture is still open. The cpe-dev@list.nist.gov mailing list remains available for continued input, and the morning presentations will be posted publicly.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Prisacaは、今後の進め方の概要を示してワークショップを締めくくりました。NISTは、この日に寄せられた意見を、提起された問題をまとめた文書に取りまとめ、次に、それらの問題を、実際のNVDの利用状況に根ざした要件に落とし込みます。CPE 3.0は、メジャーバージョンであり、かつCPE 2.xから完全に決別するものとすることが意図されており、アーキテクチャはまだ確定していません。引き続きcpe-dev@list.nist.govのメーリングリストで意見を寄せることができ、午前の発表資料は一般に公開されます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0019-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>3. Workshop Takeaways</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+3. ワークショップの主な要点</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This section documents several key takeaways from the workshop, all collected from the speaker sessions, panels, facilitated discussion, and participant comments. Their inclusion does not imply any commitment from NIST.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この節では、ワークショップから得られたいくつかの主な要点を記載します。これらはすべて、講演者のセッション、パネル、ファシリテーション付き討議、および参加者のコメントから収集したものです。ここに記載されていることは、NISTによる何らかの約束を意味するものではありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0019-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.1. Opaque Identifier Names</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.1. 不透明（opaque）な識別子名</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>There was strong support for having an “opaque” identifier name (see Sec. 2.3) and keeping versions and other metadata separate from it. Metadata would be associated with the identifier name but not embedded within it.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>「不透明（opaque）」な識別子名を持ち（第2.3節参照）、バージョンやその他のメタデータを識別子名とは切り離して保持することに、強い支持がありました。メタデータは識別子名に関連付けられますが、その中に埋め込まれることはありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0019-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.2. Dictionary Access</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.2. 辞書へのアクセス</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Many attendees recommended adopting JavaScript Object Notation (JSON) + Representational State Transfer Application Programming Interface (REST API) as the primary method of access to dictionaries in CPE 3.0. Several also specifically mentioned avoiding the use of XML.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>多くの出席者が、CPE 3.0における辞書への主要なアクセス方法として、JavaScript Object Notation（JSON）+ Representational State Transfer Application Programming Interface（REST API）を採用することを推奨しました。数名は、XMLの使用を避けることにも具体的に言及しました。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0019-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.3. CPE Creation for New Products</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.3. 新製品に対するCPEの作成</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>There have been ongoing problems regarding who creates CPEs for new products and when the CPEs are created. Creating CPEs for new products at or before each new product becomes available was preferable to creating a CPE only after vulnerabilities are discovered in a new product. Vendors are also better equipped to create CPEs for their own products than third parties. A federated model would help enable each vendor to take care of their own CPEs while still being able to bring all CPEs together in one location.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>新製品のCPEを誰が作成するのか、またいつ作成するのかについては、以前から問題が続いています。新製品のCPEは、新製品で脆弱性が発見された後に初めて作成するよりも、各新製品が入手可能になる時点またはそれ以前に作成する方が好ましいとされました。また、ベンダーは第三者よりも、自社製品のCPEを作成するのに適しています。フェデレーション型モデルであれば、各ベンダーが自社のCPEを管理しながら、すべてのCPEを1か所に集められます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0019-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.4. State of Hardware Vulnerability Management</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.4. ハードウェアの脆弱性管理の現状</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The current state of hardware vulnerability management is believed to be far behind the state of software vulnerability management. For example, there is a lack of capabilities today to automatically generate HBOMs and scan hardware for vulnerabilities. Stronger linkages are also needed, such as tying firmware to the hardware it runs on and connecting hardware to stock-keeping units (SKUs) and SBOMs.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ハードウェアの脆弱性管理の現状は、ソフトウェアの脆弱性管理の現状に大きく後れを取っていると考えられています。たとえば、現在は、HBOMを自動生成し、ハードウェアの脆弱性をスキャンする能力が欠けています。ファームウェアをそれが動作するハードウェアに紐付けることや、ハードウェアを在庫管理単位（SKU）およびSBOMに結び付けることなど、より強固な関連付けも必要です。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0019-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.5. Firmware</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.5. ファームウェア</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Speakers and panelists described firmware as a separate type of software. They said that firmware is different from the hardware that it operates on and from application software. CPE 2.3 does not have a part type for firmware (see Sec. 2.2). The NVD CPE Dictionary usually puts firmware in part “o”. Panelists asked for a firmware type and a firmware version in CPE. The reason is that a firmware update can usually mitigate a hardware vulnerability (see Sec. 2.6). No speaker or panelist gave a definition of firmware.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>講演者とパネリストは、ファームウェアを別個の種類のソフトウェアとして説明しました。彼らは、ファームウェアは、それが動作するハードウェアとも、アプリケーションソフトウェアとも異なると述べました。CPE 2.3には、ファームウェア用のpartの種類がありません（第2.2節参照）。NVD CPE Dictionaryでは、通常、ファームウェアをpart「o」に分類しています。パネリストは、CPEにファームウェアの種類とファームウェアのversionを設けることを求めました。その理由は、通常、ファームウェアの更新によってハードウェアの脆弱性を緩和できることです（第2.6節参照）。ファームウェアの定義を示した講演者やパネリストはいませんでした。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0020-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.6. Proprietary Hardware Data</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=20">原本 PDF p.20</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.6. 専有のハードウェアデータ</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0020-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Much of the detail that would make CPE useful for hardware is treated as proprietary by the companies that make it (see Sec. 2.6). This covers the internal composition of a large system on a chip, company-specific practices for specifying and enumerating hardware, and earlier designs that never reach the market but remain in use. Participants expected pushback from the semiconductor industry against any identifier that exposes such data. Instead, they asked for the minimum viable representation needed to identify a semiconductor product: simple enough to scale, and free of the fields that would put a vendor in a disclosure conflict. This bears on the other takeaways, which assume that more hardware detail can be captured than vendors may be willing to publish.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=20">原本 PDF p.20</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CPEをハードウェアに役立つものにする詳細情報の多くは、それを作る企業によって専有情報として扱われています（第2.6節参照）。これには、大規模なシステムオンチップの内部構成、ハードウェアの仕様化と列挙に関する企業固有の慣行、そして市場に出ることはなかったものの使われ続けている以前の設計が含まれます。参加者は、そのようなデータを露出させる識別子には半導体業界から反発があると予想しました。その代わりに参加者は、半導体製品の識別に必要な実用最小限の表現を求めました。それは、規模の拡大に対応できるほど単純で、ベンダーを情報開示をめぐる板挟みに陥らせるようなフィールドを含まない表現です。この点は他の要点にも関係します。他の要点は、ベンダーが公開に応じ得る範囲を超えて、より多くのハードウェアの詳細を取得できることを前提としているためです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0021-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>4. Conclusion and Next Steps</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+4. 結論と今後の進め方</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0021-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Managing cybersecurity risks requires being able to consistently identify hardware affected by a vulnerability and to communicate the severity of the vulnerability to support risk-based decision-making. This is becoming even more important as the complexity and importance of hardware continue to increase. A variety of stakeholders are asking for improvements in how vulnerabilities involving hardware are represented, tracked, analyzed, and prioritized. As a public source of high-quality vulnerability data, NVD is a key resource for many.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>サイバーセキュリティリスクを管理するには、脆弱性の影響を受けるハードウェアを一貫して識別できること、およびリスクに基づく意思決定を支援するために脆弱性の深刻度を伝達できることが必要です。ハードウェアの複雑さと重要性が増し続けるにつれて、このことはさらに重要になっています。さまざまな利害関係者が、ハードウェアに関わる脆弱性の表現、追跡、分析、および優先順位付けの方法の改善を求めています。高品質な脆弱性データの公開情報源として、NVDは多くの人々にとって重要な情報資源です。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0021-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST will incorporate feedback received during the workshop and from other sources into its planning for changes to CPE. NIST currently expects to make proposed changes available for public comment. NIST also expects to bring hardware-related considerations to the CVSS Special Interest Group at FIRST.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NISTは、ワークショップで受け取ったフィードバックや他の情報源からのフィードバックを、CPEの変更に向けた計画に取り入れます。NISTは現在、変更案を公開し、パブリックコメントを受け付ける見込みです。また、NISTは、ハードウェアに関連する考慮事項をFIRSTのCVSS Special Interest Groupに提示することも見込んでいます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0022-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] Cheikes BA, Waltermire D, Scarfone K (2011) Common Platform Enumeration: Naming Specification Version 2.3. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) 7695. https://doi.org/10.6028/NIST.IR.7695</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] Cheikes BA, Waltermire D, Scarfone K (2011) Common Platform Enumeration: Naming Specification Version 2.3. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) 7695. https://doi.org/10.6028/NIST.IR.7695</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] Forum of Incident Response and Security Teams (2026) Common Vulnerability Scoring System. Available at https://www.first.org/cvss/</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] Forum of Incident Response and Security Teams (2026) Common Vulnerability Scoring System. 入手先: https://www.first.org/cvss/</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] National Institute of Standards and Technology (2026) National Vulnerability Database. Available at https://nvd.nist.gov/</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] National Institute of Standards and Technology (2026) National Vulnerability Database. 入手先: https://nvd.nist.gov/</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] National Institute of Standards and Technology (2026) NIST Hardware Security Program. Available at https://csrc.nist.gov/Projects/hardware-security</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] National Institute of Standards and Technology (2026) NIST Hardware Security Program. 入手先: https://csrc.nist.gov/Projects/hardware-security</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[5] The MITRE Corporation (2026) Common Vulnerabilities and Exposures (CVE) Program. Available at https://www.cve.org/</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[5] The MITRE Corporation (2026) Common Vulnerabilities and Exposures (CVE) Program. 入手先: https://www.cve.org/</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s5">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[6] The MITRE Corporation (2026) Common Weakness Enumeration. Available at https://cwe.mitre.org/</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[6] The MITRE Corporation (2026) Common Weakness Enumeration. 入手先: https://cwe.mitre.org/</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s6">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[7] Forum of Incident Response and Security Teams (2023) Common Vulnerability Scoring System Version 4.0: Specification Document. Available at https://www.first.org/cvss/v4-0/specification-document</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[7] Forum of Incident Response and Security Teams (2023) Common Vulnerability Scoring System Version 4.0: Specification Document. 入手先: https://www.first.org/cvss/v4-0/specification-document</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s7">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[8] National Institute of Standards and Technology (2026) Official Common Platform Enumeration (CPE) Dictionary. Available at https://nvd.nist.gov/products/cpe</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[8] National Institute of Standards and Technology (2026) Official Common Platform Enumeration (CPE) Dictionary. 入手先: https://nvd.nist.gov/products/cpe</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s8">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[9] National Institute of Standards and Technology (2026) NIST Workshop on Hardware CPE and CVSS Updates. Available at https://www.nist.gov/news-events/events/2026/06/nist-workshop-hardware-cpe-and-cvss-updates</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[9] National Institute of Standards and Technology (2026) NIST Workshop on Hardware CPE and CVSS Updates. 入手先: https://www.nist.gov/news-events/events/2026/06/nist-workshop-hardware-cpe-and-cvss-updates</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0023-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Appendix A. List of Symbols, Abbreviations, and Acronyms</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+付録A. 記号、略語、頭字語の一覧</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>AI</dfn> Artificial Intelligence</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>AI</dfn> 人工知能（Artificial Intelligence）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>API</dfn> Application Programming Interface</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>API</dfn> アプリケーションプログラミングインターフェース（Application Programming Interface）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>CHIPS</dfn> Creating Helpful Incentives to Produce Semiconductors</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>CHIPS</dfn> 半導体の生産に向けた有益なインセンティブの創出（Creating Helpful Incentives to Produce Semiconductors）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>CISA</dfn> Cybersecurity and Infrastructure Security Agency</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>CISA</dfn> サイバーセキュリティ・インフラストラクチャセキュリティ庁（Cybersecurity and Infrastructure Security Agency）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>CPE</dfn> Common Platform Enumeration</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>CPE</dfn> 共通プラットフォーム一覧（Common Platform Enumeration）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>CSD</dfn> Computer Security Division</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>CSD</dfn> コンピューターセキュリティ部門（Computer Security Division）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>CVE</dfn> Common Vulnerabilities and Exposures</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>CVE</dfn> 共通脆弱性識別子（Common Vulnerabilities and Exposures）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>CVSS</dfn> Common Vulnerability Scoring System</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>CVSS</dfn> 共通脆弱性評価システム（Common Vulnerability Scoring System）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>CWE</dfn> Common Weakness Enumeration</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>CWE</dfn> 共通脆弱性タイプ一覧（Common Weakness Enumeration）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>DNS</dfn> Domain Name System</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>DNS</dfn> ドメインネームシステム（Domain Name System）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>ET</dfn> Eastern Time</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>ET</dfn> 米国東部時間（Eastern Time）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>FIRST</dfn> Forum of Incident Response and Security Teams</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>FIRST</dfn> インシデント対応およびセキュリティチームのフォーラム（Forum of Incident Response and Security Teams）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>HBOM</dfn> hardware bill of materials</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>HBOM</dfn> ハードウェア部品表（hardware bill of materials）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>IoT</dfn> Internet of Things</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>IoT</dfn> モノのインターネット（Internet of Things）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>IP</dfn> Intellectual Property</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>IP</dfn> 知的財産（Intellectual Property）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>IT</dfn> Information Technology</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>IT</dfn> 情報技術（Information Technology）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>ITL</dfn> Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>ITL</dfn> 情報技術研究所（Information Technology Laboratory）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>JSON</dfn> JavaScript Object Notation</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>JSON</dfn> JavaScriptオブジェクト記法（JavaScript Object Notation）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>NCCoE</dfn> National Cybersecurity Center of Excellence</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>NCCoE</dfn> 国立サイバーセキュリティセンターオブエクセレンス（National Cybersecurity Center of Excellence）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>NIST</dfn> National Institute of Standards and Technology</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>NIST</dfn> 米国国立標準技術研究所（National Institute of Standards and Technology）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>NVD</dfn> National Vulnerability Database</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>NVD</dfn> 国家脆弱性データベース（National Vulnerability Database）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>PURL</dfn> Package URL</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>PURL</dfn> パッケージURL（Package URL）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>REST</dfn> Representational State Transfer</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>REST</dfn> 表現状態転送（Representational State Transfer）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>SBOM</dfn> Software Bill of Materials</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>SBOM</dfn> ソフトウェア部品表（Software Bill of Materials）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>SCAP</dfn> Security Content Automation Protocol</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>SCAP</dfn> セキュリティ設定共通化手順（Security Content Automation Protocol）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>SIG</dfn> Special Interest Group</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>SIG</dfn> 特別関心グループ（Special Interest Group）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>SKU</dfn> Stock-Keeping Unit</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>SKU</dfn> 在庫管理単位（Stock-Keeping Unit）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>SSVC</dfn> Stakeholder-Specific Vulnerability Categorization</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>SSVC</dfn> 利害関係者固有の脆弱性分類（Stakeholder-Specific Vulnerability Categorization）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>SysML</dfn> Systems Modeling Language</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>SysML</dfn> システムモデリング言語（Systems Modeling Language）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>URI</dfn> Uniform Resource Identifier</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>URI</dfn> 統一資源識別子（Uniform Resource Identifier）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>URL</dfn> Uniform Resource Locator</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>URL</dfn> 統一資源位置指定子（Uniform Resource Locator）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>VEX</dfn> Vulnerability Exploitability eXchange</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>VEX</dfn> 脆弱性悪用可能性交換（Vulnerability Exploitability eXchange）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0024-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>XML</dfn> eXtensible Markup Language</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf#page=24">原本 PDF p.24</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>XML</dfn> 拡張可能マークアップ言語（eXtensible Markup Language）</p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8624.pdf">National Institute of Standards and Technology, IR 8624</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "IR 8624";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
