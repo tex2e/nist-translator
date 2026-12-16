@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 5は、ファームウェア、OS、モバイルアプリケーション、コンテナーイメージなどのコードを偽造や改ざんから守るためのコード署名の要点を説明する、2018年1月公開のホワイトペーパーです。コード署名が与えるデータ完全性と出所認証を整理し、コード署名システム（CSS）、認証局（CA）、タイムスタンプ局（TSA）、検証者、トラストアンカーという構成要素の役割を示しています。ファームウェア署名、ドライバー署名、信頼されたアプリケーションストア、アプリケーションソフトウェア署名の各ユースケースを取り上げ、CSS への脅威とその対策としての推奨事項を述べています。">
+  <title>コード署名のセキュリティ上の考慮事項 | NIST CSWP 5 | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0002" title="Security Considerations for Code Signing" data-search="コード署名のセキュリティ上の考慮事項 security considerations for code signing">コード署名のセキュリティ上の考慮事項</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0001" title="Abstract" data-search="概要 abstract">概要</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0003" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0005" title="Acknowledgements" data-search="謝辞 acknowledgements">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0007" title="Disclaimer" data-search="免責事項 disclaimer">免責事項</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0009" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0011" title="Feedback" data-search="フィードバック feedback">フィードバック</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="1 Introduction" data-search="1 はじめに 1 introduction">1 はじめに</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0001" title="2 The Basics of Code Signing" data-search="2 コード署名の基礎 2 the basics of code signing">2 コード署名の基礎</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001" title="3 Architectural Components" data-search="3 アーキテクチャのコンポーネント 3 architectural components">3 アーキテクチャのコンポーネント</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0005-b0021" title="3.1 Code Signing System (CSS)" data-search="3.1 コード署名システム（css） 3.1 code signing system (css)">3.1 コード署名システム（CSS）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0005-b0023" title="3.2 Certification Authority (CA)" data-search="3.2 認証局（ca） 3.2 certification authority (ca)">3.2 認証局（CA）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0006-b0001" title="3.3 Time Stamp Authority (TSA)" data-search="3.3 タイムスタンプ局（tsa） 3.3 time stamp authority (tsa)">3.3 タイムスタンプ局（TSA）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0006-b0003" title="3.4 Verifiers" data-search="3.4 検証者 3.4 verifiers">3.4 検証者</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0006-b0005" title="3.5 Trust Anchors" data-search="3.5 トラストアンカー 3.5 trust anchors">3.5 トラストアンカー</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0001" title="4 Code Signing Use Cases" data-search="4 コード署名のユースケース 4 code signing use cases">4 コード署名のユースケース</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0007-b0003" title="4.1 Firmware Signing" data-search="4.1 ファームウェア署名 4.1 firmware signing">4.1 ファームウェア署名</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0007-b0006" title="4.2 Driver Signing" data-search="4.2 ドライバー署名 4.2 driver signing">4.2 ドライバー署名</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0008-b0001" title="4.3 Trusted Application Stores" data-search="4.3 信頼できるアプリケーションストア 4.3 trusted application stores">4.3 信頼できるアプリケーションストア</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0008-b0003" title="4.4 Application Software Signing" data-search="4.4 アプリケーションソフトウェア署名 4.4 application software signing">4.4 アプリケーションソフトウェア署名</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0009-b0001" title="5 Threats to the CSS" data-search="5 cssへの脅威 5 threats to the css">5 CSSへの脅威</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0010-b0001" title="6 Recommendations" data-search="6 推奨事項 6 recommendations">6 推奨事項</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0012-b0001" title="7 Conclusion" data-search="7 結論 7 conclusion">7 結論</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0013-b0001" title="Appendix A—References" data-search="付録 a—参考文献 appendix a—references">付録 A—参考文献</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2018-01-26</span><span>原文取得日 : 2026-12-15</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 5 日本語訳</span><span class="doc-panel-title" lang="en">Security Considerations for Code Signing</span></h1>
+<p class="doc-panel-title-ja">コード署名のセキュリティ上の考慮事項</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/5/security-considerations-for-code-signing/final">https://csrc.nist.gov/pubs/cswp/5/security-considerations-for-code-signing/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.5">https://doi.org/10.6028/NIST.CSWP.5</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 5は、ファームウェア、OS、モバイルアプリケーション、コンテナーイメージなどのコードを偽造や改ざんから守るためのコード署名の要点を説明する、2018年1月公開のホワイトペーパーです。コード署名が与えるデータ完全性と出所認証を整理し、コード署名システム（CSS）、認証局（CA）、タイムスタンプ局（TSA）、検証者、トラストアンカーという構成要素の役割を示しています。ファームウェア署名、ドライバー署名、信頼されたアプリケーションストア、アプリケーションソフトウェア署名の各ユースケースを取り上げ、CSS への脅威とその対策としての推奨事項を述べています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Cybersecurity White Paper csrc.nist.gov</p><details class="source-image"><summary>原本PDFの抜粋画像</summary><img loading="lazy" decoding="async" src="assets/cswp-5/p0001-table-01.png" alt="原本 PDF p.1 の画像抜粋" width="953" height="27"></details><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティホワイトペーパー csrc.nist.gov</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Security Considerations for Code Signing</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+コード署名のセキュリティ上の考慮事項</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>David Cooper Andrew Regenscheid Murugiah Souppaya Computer Security Division Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>David Cooper Andrew Regenscheid Murugiah Souppaya コンピューターセキュリティ部門 情報技術研究所</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Christopher Bean Mike Boyle Dorothy Cooley Michael Jenkins National Security Agency Ft. George G. Meade, Maryland</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Christopher Bean Mike Boyle Dorothy Cooley Michael Jenkins 国家安全保障局 メリーランド州フォートミード</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>January 26, 2018</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2018年1月26日</p>        </div>
+      </section>
+      <section class="row source-only pair figure" id="pdf-p0001-b0006" aria-label="図表の英日対訳">
+<div class="block-label col-12">図表</div>        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="withheld-mark">[NIST logo — not reproduced on this unofficial site]</span><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=1">原本 PDF p.1</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>［NIST のロゴ。公的な標章のため、この非公式サイトには掲載していません。原本 PDF を参照してください。］</p>
+        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+概要</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>A wide range of software products (also known as code)—including firmware, operating systems, mobile applications, and application container images—must be distributed and updated in a secure and automatic way to prevent forgery and tampering. Digitally signing code provides both data integrity to prove that the code was not modified, and source authentication to identify who signed the code. This paper describes features and architectural relationships of typical code signing solutions that are widely deployed today. It defines code signing use cases and identifies some security problems that can arise when applying code signing solutions to those use cases. Finally, it provides recommendations for avoiding those problems and resources for more information.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ファームウェア、オペレーティングシステム、モバイルアプリケーション、アプリケーションコンテナーイメージなど、幅広いソフトウェア製品（コードとも呼ばれます）は、偽造や改ざんを防ぐために、安全かつ自動的な方法で配布・更新しなければなりません。コードにデジタル署名を行うと、コードが変更されていないことを証明するデータ完全性と、誰がコードに署名したかを識別する出所認証の両方が得られます。本書は、現在広く導入されている典型的なコード署名ソリューションの特徴とアーキテクチャ上の関係を説明します。また、コード署名のユースケースを定義し、コード署名ソリューションをそれらのユースケースに適用するときに生じうるセキュリティ上の問題をいくつか特定します。最後に、それらの問題を回避するための推奨事項と、詳細情報のための資料を示します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>application container; code signing; digital signature; firmware; mobile application; operating system; software update</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>アプリケーションコンテナー、コード署名、デジタル署名、ファームウェア、モバイルアプリケーション、オペレーティングシステム、ソフトウェア更新</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgements</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The authors wish to thank their colleagues who reviewed drafts of this document and contributed to its technical content during its development. In particular, we wish to thank Docker, HP Inc., Intel Corporation and Microsoft for providing feedback, which was incorporated in this whitepaper.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著者らは、本書の草案をレビューし、作成過程で技術的内容に貢献してくださった同僚の方々に感謝します。とくに、本ホワイトペーパーに取り入れたフィードバックを提供してくださった Docker、HP Inc.、Intel Corporation、Microsoft に感謝します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Disclaimer</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+免責事項</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Any mention of commercial products or reference to commercial organizations is for information only; it does not imply recommendation or endorsement by NIST, nor does it imply that the products mentioned are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>商用製品への言及や商用組織への参照は情報提供のみを目的としており、NIST による推奨や支持を意味するものではなく、言及された製品がその目的に利用できる最良のものであることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Additional Information</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+追加情報</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For additional information on NIST’s Cybersecurity programs, projects and publications, visit the Computer Security Resource Center, csrc.nist.gov. Information on other efforts at NIST and in the Information Technology Laboratory (ITL) is available at www.nist.gov and www.nist.gov/itl.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST のサイバーセキュリティに関するプログラム、プロジェクト、刊行物の追加情報については、コンピューターセキュリティリソースセンター（csrc.nist.gov）をご覧ください。NIST および情報技術研究所（ITL）におけるその他の取り組みに関する情報は、www.nist.gov および www.nist.gov/itl で入手できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Feedback</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+フィードバック</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Feedback on this publication is welcome, and can be sent to: code-signing@nist.gov.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物に対するフィードバックを歓迎します。code-signing@nist.gov まで送ってください。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>1 Introduction</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+1 はじめに</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Recent security-related incidents indicate the need for a secure software supply chain to protect software products (also referred to as code) during the development, build, distribution, and maintenance phases. Of particular concern is provisioning and updating software that plays a critical role in platform security. A wide range of software products, including firmware, operating systems, mobile applications, and application container images must be distributed and updated in a secure and automatic way to prevent forgery and tampering.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最近のセキュリティ関連インシデントは、開発・ビルド・配布・保守の各フェーズでソフトウェア製品（コードとも呼ばれます）を保護するために、安全なソフトウェアサプライチェーンが必要であることを示しています。とくに懸念されるのは、プラットフォームのセキュリティで重要な役割を果たすソフトウェアの提供と更新です。ファームウェア、オペレーティングシステム、モバイルアプリケーション、アプリケーションコンテナーイメージなど、幅広いソフトウェア製品は、偽造や改ざんを防ぐために、安全かつ自動的な方法で配布・更新しなければなりません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>An effective and common method of protecting software is to apply a digital signature to the code. Digitally signing code provides both data integrity to prove that the code was not modified, and source authentication to identify who was in control of the code at the time it was signed. When the recipient verifies the signature, he is assured that the code came from the source that signed it, and that it has not been modified in transit.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ソフトウェアを保護する効果的で一般的な方法は、コードにデジタル署名を適用することです。コードにデジタル署名を行うと、コードが変更されていないことを証明するデータ完全性と、署名時にコードを管理していたのが誰かを識別する出所認証の両方が得られます。受信者が署名を検証すると、そのコードが署名した出所から来たものであり、転送中に変更されていないことが保証されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This white paper targets software developers and product vendors who are implementing a code signing system or reviewing the security of an existing system, with the goal of achieving improved security and customer confidence in code authenticity and integrity. System integrators and administrators who are concerned about the trustworthiness of the applications that are installed and run on their systems will learn the properties they should expect from a code signing solution to protect their software supply chain.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本ホワイトペーパーは、コード署名システムを実装している、または既存のシステムのセキュリティをレビューしているソフトウェア開発者と製品ベンダーを対象としています。その目的は、セキュリティを向上させ、コードの真正性と完全性に対する顧客の信頼を高めることです。自らのシステムにインストールされ実行されるアプリケーションの信頼性を懸念するシステムインテグレーターや管理者は、ソフトウェアサプライチェーンを保護するためにコード署名ソリューションに期待すべき特性を学べます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This white paper describes features and architectural relationships of typical code signing solutions that are widely deployed today. It defines code signing use cases and identifies some security problems that can arise when applying code signing solutions to those use cases. Finally, it provides recommendations for avoiding those problems, and resources for more information. Properly applied, these recommendations will help to ensure that the software supply chain is resistant to attack.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本ホワイトペーパーは、現在広く導入されている典型的なコード署名ソリューションの特徴とアーキテクチャ上の関係を説明します。また、コード署名のユースケースを定義し、コード署名ソリューションをそれらのユースケースに適用するときに生じうるセキュリティ上の問題をいくつか特定します。最後に、それらの問題を回避するための推奨事項と、詳細情報のための資料を示します。これらの推奨事項を適切に適用すれば、ソフトウェアサプライチェーンを攻撃に強いものにするのに役立ちます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST plans to develop further guidance to help organizations evaluating, deploying or managing code signing systems. The high-level recommendations described in this document are expected to form the basis for more detailed recommended practices for code signing.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST は、コード署名システムの評価・導入・管理を行う組織を支援するため、さらなるガイダンスを策定する予定です。本書に記載した高レベルの推奨事項は、コード署名に関するより詳細な推奨プラクティスの基礎になると見込まれます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>2 The Basics of Code Signing</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+2 コード署名の基礎</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This section provides high-level technical details about how this process works. There are multiple roles in the process: developer, signer, and verifier.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本節では、このプロセスがどのように機能するかについて、高レベルの技術的詳細を示します。プロセスには、開発者、署名者、検証者という複数の役割があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The developer is the entity responsible for writing, building, and/or submitting the code that will be signed. This entity maintains a secure development environment, including the source code repository, and will submit code to the signer after it has completed the organization’s software development and testing processes.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>開発者は、署名されるコードの作成、ビルド、および／または提出に責任を負うエンティティです。このエンティティは、ソースコードリポジトリを含む安全な開発環境を維持し、組織のソフトウェア開発およびテストのプロセスが完了した後に、署名者へコードを提出します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The signer is the entity responsible for managing the keys used to sign software. This role may be performed by the same organization that developed or built the software, or by an independent party in a position to vouch for the source of the code. The signer generates the code signing private/public key pair on a device that is sufficiently protected, as the security of this process relies upon the protection of the private key. In many cases, the signer then provides the public key to a certification authority (CA) through a certificate signing request. The CA will confirm the signer’s identity and provides a signed certificate that ties the signer to the provided public key. Anyone can use the public key associated with this certificate to validate the authenticity and integrity of code signed with this key pair. If no CA is used, the public key must instead be distributed using a trusted, out-of-band mechanism.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>署名者は、ソフトウェアへの署名に使用する鍵を管理するエンティティです。この役割は、ソフトウェアを開発またはビルドした組織が担う場合もあれば、コードの出所を保証できる立場にある独立した第三者が担う場合もあります。署名者は、このプロセスのセキュリティが秘密鍵の保護に依存しているため、十分に保護されたデバイス上でコード署名用の秘密鍵と公開鍵のペアを生成します。多くの場合、署名者はその後、証明書署名要求を通じて公開鍵を認証局（CA）に提供します。CA は署名者の身元を確認し、署名者と提供された公開鍵を結び付ける署名付き証明書を提供します。この証明書に関連付けられた公開鍵は、誰でも使用して、その鍵ペアで署名されたコードの真正性と完全性を検証できます。CA を使用しない場合は、代わりに、信頼できる帯域外の仕組みを使用して公開鍵を配布しなければなりません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The signer ensures through technical and procedural controls that only authorized code is signed. When code is submitted by developers for signing, the signer verifies their identities and their authority to request a signature. The signer may also take additional steps to verify the code is trustworthy. Ultimately, two or more trusted agents of the code signing system may be needed to approve the request and generate a digital signature. In some cases, the signed code may also be provided to a time stamp authority to indicate when the code was signed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>署名者は、技術的および手続き的な管理策により、認可されたコードだけが署名されるようにします。開発者から署名のためにコードが提出されたとき、署名者は、開発者の身元と、署名を要求する権限を検証します。署名者は、コードが信頼できることを確認するために、追加の手順を講じる場合もあります。最終的に、要求を承認してデジタル署名を生成するには、コード署名システムの信頼されたエージェントが 2 人以上必要になる場合があります。場合によっては、コードがいつ署名されたかを示すために、署名済みコードがタイムスタンプ局に渡されることもあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The verifier is responsible for validating signatures on signed code. The verifier may be a software component provided by the same developer as the signed code (e.g., for a signed firmware update), or it may be a shared component provided by the platform (e.g., the operating system).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>検証者は、署名済みコードの署名を検証する責任を負います。検証者は、署名済みコードと同じ開発者が提供するソフトウェアコンポーネント（たとえば、署名付きファームウェア更新の場合）である場合もあれば、プラットフォーム（たとえば、オペレーティングシステム）が提供する共有コンポーネントである場合もあります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>3 Architectural Components</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+3 アーキテクチャのコンポーネント</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The code signing architecture is composed of a set of logical components that are responsible for different aspects of the code signing process. The code signing/verifying architecture represented in Figure 1 potentially has four distinct components: the code signing system (CSS), the certification authority (CA), the time stamp authority (TSA), and the verifier(s).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>コード署名アーキテクチャは、コード署名プロセスのさまざまな側面を担う論理コンポーネントの集合で構成されます。図 1 に示すコード署名／検証アーキテクチャには、コード署名システム（CSS）、認証局（CA）、タイムスタンプ局（TSA）、検証者という、4 つの異なるコンポーネントが存在する可能性があります。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0005-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 656px"><img loading="lazy" decoding="async" src="assets/cswp-5/p0005-drawing-01.png" alt="PDF原本のp.5にある図" width="984" height="501"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=5">原本 PDF p.5</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 1: Code Signing Architecture</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1: コード署名アーキテクチャ</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.1 Code Signing System (CSS)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.1 コード署名システム（CSS）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0022">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The first component, the CSS, receives code submitted for signing, authenticates and authorizes the submitter, and generates the signature. To generate these signatures the CSS has one or more private signing keys, which need to be carefully protected from extraction or unauthorized use.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最初のコンポーネントである CSS は、署名のために提出されたコードを受け取り、提出者を認証して認可し、署名を生成します。これらの署名を生成するために、CSS は 1 つ以上の署名用秘密鍵を持ちます。この鍵は、抽出や不正な使用から慎重に保護する必要があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0023">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.2 Certification Authority (CA)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.2 認証局（CA）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0024">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Typically, a CSS utilizes a CA to enable authenticating the identities of signers. CAs issue certificates to signers in accordance with certificate policies, which specify the security controls and practices the CA follows when issuing certificates, and impose requirements on the subjects of the certificates. NIST Interagency Report 7924 [1] is a reference certificate policy that specifies most of the requirements for a CA that issues code signing certificates. There are also industry groups, such as the CA/Browser Forum [3] and the CA Security Council [4], that have published requirements documents for the issuance of code signing certificates.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>通常、CSS は、署名者の身元を認証できるようにするために CA を利用します。CA は、証明書ポリシーに従って署名者に証明書を発行します。証明書ポリシーは、CA が証明書を発行する際に従うセキュリティ管理策とプラクティスを規定し、証明書のサブジェクトに対する要件を課します。NIST Interagency Report 7924 [1] は、コード署名証明書を発行する CA に対する要件の大部分を規定する、参照用の証明書ポリシーです。CA/Browser Forum [3] や CA Security Council [4] などの業界団体も、コード署名証明書の発行に関する要件文書を公開しています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.3 Time Stamp Authority (TSA)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.3 タイムスタンプ局（TSA）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Some code signing architectures use a TSA to demonstrate when a particular piece of code was signed. When a TSA is used, signatures are sent to the TSA, which applies its own signature and signing time to the package. The TSA operates independently from the CSS and keeps its clock synchronized to an authoritative time source. This allows an entity verifying code to accept the signature on the code as valid if the signing key was valid at the time the code was signed, even if the key has already expired at the time of verification or the key was compromised sometime after the code was signed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>コード署名アーキテクチャによっては、特定のコードがいつ署名されたかを示すために TSA を使用します。TSA を使用する場合、署名は TSA に送られ、TSA は独自の署名と署名時刻をパッケージに付与します。TSA は CSS から独立して運用され、時計を権威ある時刻源と同期させています。これにより、コードを検証するエンティティは、コードが署名された時点で署名鍵が有効であれば、検証時にはその鍵がすでに有効期限切れになっていても、あるいはコード署名後のある時点で鍵が危殆化していても、コード上の署名を有効なものとして受け入れることができます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.4 Verifiers</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.4 検証者</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Verifiers are responsible for validating the signature and any certificates and time stamps used by the signers. The verifiers also manage any trust anchors that are used to validate certificates. Either the signer or an independent party may be responsible for the verification component.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>検証者は、署名、および署名者が使用する証明書とタイムスタンプを検証する責任を負います。検証者は、証明書の検証に使用するトラストアンカーも管理します。検証コンポーネントについては、署名者または独立した第三者のいずれかが責任を負う場合があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.5 Trust Anchors</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.5 トラストアンカー</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>A critical aspect of managing the verification component is the management of trust anchors that are used to validate signatures, usually by verifying code signing certificates. Trust anchors are data objects, generally public keys, that are installed and securely stored on the verifying platform. The trustworthiness of a trust anchor is based on the method of its installation, storage and management.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>検証コンポーネントの管理で重要なのは、署名の検証に使用するトラストアンカーの管理です。通常は、コード署名証明書を検証することで署名を検証します。トラストアンカーは、検証を行うプラットフォームにインストールされ、安全に保管されるデータオブジェクトであり、一般には公開鍵です。トラストアンカーの信頼性は、そのインストール、保管、管理の方法によって決まります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Trust anchors are generally not used to verify code directly, but are typically public keys of root CAs that sign over certificates of code-signing-CAs. This provides a means to recover from incidents resulting in the theft of loss of a private key owned by individual code-signing-CAs or code signers. While trust anchors must be stored in a protected manner, it is not advisable that trust anchors be permanent - if the corresponding private key were compromised, this would render the platform vulnerable without a means to remediate that vulnerability.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>トラストアンカーは、一般にコードを直接検証するために使用されるものではなく、通常は、コード署名CAの証明書に署名するルートCAの公開鍵です。これにより、個々のコード署名CAまたはコード署名者が所有する秘密鍵の窃取または紛失に起因するインシデントから復旧する手段が得られます。トラストアンカーは保護された方法で保管する必要がありますが、永続的なものにすることは推奨されません。対応する秘密鍵が危殆化した場合、プラットフォームが脆弱になり、その脆弱性を是正する手段がなくなるためです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>4 Code Signing Use Cases</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+4 コード署名のユースケース</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The organization establishes a policy that defines the developer(s) authorized to submit code to be signed by the CSS at particular stages of development. The implementation of the system is dependent on the use case for the CSS. This section describes four example use cases: firmware signing, driver signing, trusted application stores, and application software signing. Please note that these examples are for illustrative purposes; they neither reflect all instantiations of each use case nor are they comprehensive of all code signing use cases.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>組織は、開発の特定の段階でCSSによる署名の対象となるコードを提出することを認められた開発者を定める方針を策定します。システムの実装は、CSSのユースケースによって異なります。本節では、ファームウェア署名、ドライバー署名、信頼できるアプリケーションストア、アプリケーションソフトウェア署名という4つのユースケースの例を説明します。これらの例は説明のためのものであり、各ユースケースのあらゆる実装形態を反映するものではなく、コード署名のすべてのユースケースを網羅するものでもないことに留意してください。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>4.1 Firmware Signing</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+4.1 ファームウェア署名</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Secure distribution of firmware is an example of a software supply chain where all aspects of the code signing activity—software development, authorization of the code to be signed, administration of the CSS, and development of the verifier—are typically under the control of a single organization. A typical work flow includes a team of developers who track contributions to the project in a version control system before the code is passed along to a build system. During development, the CSS might sign non-production versions with development or test keys. These signatures would be used in testing but would not be used for verifying code in fielded products.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ファームウェアの安全な配布は、ソフトウェアサプライチェーンの一例です。ソフトウェア開発、署名対象コードの認可、CSSの管理、検証者の開発といったコード署名活動のあらゆる側面が、通常は単一の組織の管理下にあります。典型的なワークフローでは、開発者のチームがバージョン管理システムでプロジェクトへの貢献を追跡したうえで、コードをビルドシステムに引き渡します。開発中、CSSは、開発用またはテスト用の鍵で非本番バージョンに署名することがあります。これらの署名はテストで使用されますが、実際に出荷された製品でコードを検証するためには使用されません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>When the code is ready to be shipped, the developers submit it for signing. An authorized approver (or multiple approvers) examine the code per organization policy and submit the code, along with an approval. The CSS inspects the package (code, approvals, and metadata) to determine whether all requirements are met. The package is then signed with a production key. This key can be unique per project. All production keys are centrally held, likely in a hardware security module (HSM). Each corresponding public key is securely installed in the verifier component on the platform for which the firmware is intended.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>コードを出荷する準備が整うと、開発者は署名のためにコードを提出します。認可された承認者（複数の場合もあります）が、組織の方針に従ってコードを確認し、承認とともにコードを提出します。CSSは、パッケージ（コード、承認、メタデータ）を検査し、すべての要件が満たされているかどうかを判断します。その後、パッケージは本番用の鍵で署名されます。この鍵はプロジェクトごとに固有のものにできます。すべての本番用の鍵は、おそらくハードウェアセキュリティモジュール（HSM）で、一元的に保持されます。対応する各公開鍵は、そのファームウェアの対象となるプラットフォームの検証者コンポーネントに、安全にインストールされます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>4.2 Driver Signing</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+4.2 ドライバー署名</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Device drivers are privileged processes that run close to a computer&#x27;s system kernel, controlling and communicating with hardware components. A typical personal computer will have several hardware devices with associated drivers. While drivers are typically developed by the associated hardware vendor, all other aspects of the code signing activity are still typically controlled by a central authority. While details vary from platform to platform, device drivers often are signed by a central, preconfigured trusted authority. For operating system (OS) drivers, the approval and signing process is often performed by the OS vendor. Firmware-level drivers (e.g., Unified Extensible Firmware Interface (UEFI) drivers) often rely on a central, third-party signing service, with the trust anchor managed by the original equipment manufacturer (OEM).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>デバイスドライバーは、コンピューターのシステムカーネルの近くで動作し、ハードウェアコンポーネントを制御して通信する特権プロセスです。一般的なパーソナルコンピューターには、ドライバーが対応付けられた複数のハードウェアデバイスがあります。ドライバーは通常、対応するハードウェアベンダーが開発しますが、コード署名活動のそれ以外の側面は、通常はやはり中央の機関が管理します。詳細はプラットフォームごとに異なりますが、デバイスドライバーは、あらかじめ設定された中央の信頼できる機関によって署名されることがよくあります。オペレーティングシステム（OS）のドライバーでは、承認と署名の処理をOSベンダーが行うことがよくあります。ファームウェアレベルのドライバー（たとえば、Unified Extensible Firmware Interface（UEFI）ドライバー）は、中央の第三者署名サービスに依存することが多く、トラストアンカーは相手先ブランド製造業者（OEM）が管理します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In this example, the driver developers do not obtain their own code signing keys and certificates. Instead, they submit their code to the central trusted authority (e.g., the OS vendor or OEM), who verifies the identity of the developer and provides a signature for the submitted driver. If a driver is later discovered to be untrustworthy or malicious, the trusted authority has mechanisms to revoke the particular signature or signatures issued to that developer.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この例では、ドライバーの開発者は、自身のコード署名用の鍵と証明書を取得しません。代わりに、中央の信頼できる機関（たとえば、OSベンダーまたはOEM）にコードを提出します。この機関が開発者の身元を検証し、提出されたドライバーに署名を提供します。ドライバーが後に信頼できない、または悪意のあるものであると判明した場合、信頼できる機関は、その開発者に対して発行した特定の署名を失効させる仕組みを備えています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>4.3 Trusted Application Stores</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+4.3 信頼できるアプリケーションストア</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Modern computing devices use application stores to distribute signed applications (apps) to users, including software developed by third parties. Different platforms perform code signing in different ways, but in most cases, application stores are operated by the OS or platform vendor to distribute only those applications that have undergone some level of vetting based on a defined policy (see NIST Special Publication (SP) 800-163 [2]). While individual developers may have their own signing keys, either for development purposes or to authenticate to the store, the private keys used to sign applications are under the control of the store, which serves at the CSS. Developers submit their applications to the store, and their identities are verified before the apps undergo vetting. If everything is in order, the store signs the app and publishes it, making it available for download. Devices can be configured to only install apps that have been signed by a key controlled by the application store.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>現代のコンピューティングデバイスは、アプリケーションストアを使用して、サードパーティが開発したソフトウェアを含む署名済みアプリケーション（アプリ）をユーザーに配布します。コード署名の方法はプラットフォームによって異なりますが、ほとんどの場合、アプリケーションストアはOSまたはプラットフォームのベンダーが運営し、定められた方針に基づいて何らかのレベルの審査を受けたアプリケーションのみを配布します（NIST Special Publication（SP）800-163 [2] を参照してください）。個々の開発者は、開発目的で、またはストアへの認証のために、独自の署名用の鍵を持つ場合がありますが、アプリケーションへの署名に使用する秘密鍵はストアの管理下にあり、ストアがCSSの役割を担います。開発者はアプリケーションをストアに提出し、アプリが審査を受ける前に開発者の身元が検証されます。問題がなければ、ストアがアプリに署名して公開し、ダウンロードできるようにします。デバイスは、アプリケーションストアが管理する鍵で署名されたアプリのみをインストールするように構成できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>4.4 Application Software Signing</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+4.4 アプリケーションソフトウェア署名</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Operating systems generally include support for applications developed and distributed by independent vendors. Depending on the configuration of the system, a valid code signature may be a prerequisite to installation, or the OS may grant access to protected system resources only to signed applications. For these signatures to be accepted by the OS, application developers must obtain a code signing certificate from a CA that is trusted by the OS vendor. The OS vendor may operate a CA for this purpose, or it may partner with commercial CAs to provide this service. The developer generates a code signing key pair, and requests a public-key certificate from the CA. The CA verifies the identity of the developer before issuing the certificate.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>オペレーティングシステムは一般に、独立したベンダーが開発・配布するアプリケーションをサポートしています。システムの構成によっては、有効なコード署名がインストールの前提条件となる場合や、OSが保護されたシステムリソースへのアクセスを署名済みのアプリケーションにのみ許可する場合があります。これらの署名がOSに受け入れられるためには、アプリケーション開発者は、OSベンダーが信頼するCAからコード署名証明書を取得しなければなりません。OSベンダーがこの目的でCAを運営する場合もあれば、商用CAと提携してこのサービスを提供する場合もあります。開発者はコード署名用の鍵ペアを生成し、CAに公開鍵証明書を要求します。CAは、証明書を発行する前に開発者の身元を検証します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The developer uses its private key to sign any applications it develops for that OS. These signatures establish the identity of the developer, and allow the OS to verify that the application has not been tampered with. The developer may also obtain time stamps from a TSA so that the OS will be able to verify the signatures even after the corresponding certificate has expired. The platform OS can determine the provenance of the application. The system administrator or user may be asked to decide whether to trust code from the developer, since the OS vendor does not vet the application. The trusted CA(s) may, however, aid the user by refusing to issue certificates to developers who are known to have signed malicious code in the past.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>開発者は、そのOS向けに開発したアプリケーションに、自身の秘密鍵で署名します。これらの署名は開発者の身元を証明し、アプリケーションが改ざんされていないことをOSが検証できるようにします。開発者は、TSAからタイムスタンプを取得することもできます。これにより、対応する証明書の有効期限が切れた後でも、OSは署名を検証できます。プラットフォームのOSは、アプリケーションの来歴を判断できます。OSベンダーはアプリケーションを審査しないため、その開発者のコードを信頼するかどうかの判断を、システム管理者またはユーザーが求められる場合があります。ただし、信頼されたCAは、過去に悪意のあるコードに署名したことが知られている開発者への証明書の発行を拒否することで、ユーザーを支援できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>5 Threats to the CSS</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+5 CSSへの脅威</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This section enumerates some potential threats to the CSS.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本節では、CSSに対する潜在的な脅威のいくつかを列挙します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Theft of private signing key: Private signing keys that are not properly protected are at risk of theft, allowing a successful attacker to sign arbitrary code. Limited revocation mechanisms in some systems that rely on code signing exacerbate this threat.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>署名用秘密鍵の窃取: 適切に保護されていない署名用秘密鍵は窃取されるおそれがあり、攻撃に成功した者が任意のコードに署名できるようになります。コード署名に依存する一部のシステムでは失効の仕組みが限られているため、この脅威はさらに深刻になります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Issuance of unauthorized code signing certificates: Weak protections on CA private keys used to issue code signing certificates, or weak vetting procedures used to issue those certificates, could allow an attacker to obtain one or more unauthorized code signing certificates.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>未承認のコード署名証明書の発行: コード署名証明書の発行に使用するCAの秘密鍵の保護が弱い場合、またはそれらの証明書を発行する際の審査手順が弱い場合、攻撃者が未承認のコード署名証明書を1つ以上取得できる可能性があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Misplaced trust in certificates or keys: Verifiers could trust certificates or keys for code signing that were never intended to be used for code signing or that otherwise should not be trusted to sign code from a particular source. In some cases, verifiers may allow users to extend trust to untrustworthy certificates or signers.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>証明書または鍵に対する誤った信頼: 検証者が、コード署名に使用することを意図していない証明書や鍵、または特定の出所のコードに署名することを信頼すべきではない証明書や鍵を、コード署名用として信頼してしまう可能性があります。場合によっては、検証者が、信頼できない証明書や署名者にまでユーザーが信頼を広げることを許可することがあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Signing of unauthorized or malicious code: Code signing procedures could allow malicious or unauthorized code to be inadvertently signed, either as the result of a legitimate mistake, poor governance controls, an insider attack or a successful intrusion into software/firmware development or code signing systems. Similarly, intrusions into development systems or the code signing infrastructure itself, could result in malicious code being signed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>未承認または悪意のあるコードへの署名: コード署名の手順によって、正当な誤り、不十分なガバナンス統制、内部者による攻撃、またはソフトウェア／ファームウェアの開発システムもしくはコード署名システムへの侵入の成功の結果として、悪意のあるコードまたは未承認のコードに誤って署名してしまう可能性があります。同様に、開発システムやコード署名インフラストラクチャ自体への侵入によって、悪意のあるコードに署名されてしまう可能性があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Use of insecure cryptography: Use of weak or insecure cryptographic algorithms or key generation methods could allow cryptanalytic or brute-force attacks to recover private keys or obtain fraudulent certificates. Future developments, such as new cryptanalysis, implementation vulnerabilities, or the development of a cryptographically-significant quantum computer, could render a previously-deployed system insecure.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>安全でない暗号技術の使用: 脆弱または安全でない暗号アルゴリズムや鍵生成方法を使用すると、暗号解読攻撃や総当たり攻撃によって秘密鍵を復元されたり、不正な証明書を入手されたりする可能性があります。新たな暗号解読、実装上の脆弱性、暗号上重要な量子コンピューターの開発といった将来の進展によって、すでに展開されたシステムが安全でなくなる可能性があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0010-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>6 Recommendations</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+6 推奨事項</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This section presents recommendations for improving the security of the software supply chain by protecting the code during the development, build, distribution, and maintenance phases.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本節では、開発、ビルド、配布、保守の各フェーズでコードを保護することにより、ソフトウェアサプライチェーンのセキュリティを向上させるための推奨事項を示します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Identify and authenticate (I&amp;A) trusted users: Implement an I&amp;A scheme that adequately identifies the users who have the ability to sign code or submit code to be signed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるユーザーの識別と認証（I&amp;A）：コードに署名する、または署名対象のコードを提出する権限を持つユーザーを適切に識別できる I&amp;A の仕組みを導入します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Authorize trusted users: Determine who has authorization to submit code for signature. Maintain and regularly review/audit a list that specifies who can submit code and what code they can submit (e.g., for what projects they can submit). Consider requiring two people to approve code for signing and/or the use of multi-factor authentication.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるユーザーへの認可：署名対象のコードを提出する権限を持つ者を定めます。コードを提出できる者と、提出できるコード（たとえば、提出できるプロジェクト）を明記した一覧を維持し、定期的にレビューまたは監査します。署名するコードの承認に 2 人を必要とすること、または多要素認証の使用、あるいはその両方を検討します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Separate roles within the CSS: Separate critical roles for running the CSS and assign them to different people. In particular, separate the administration role of the CSS from the role of authorized submitter of code.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CSS 内の役割の分離：CSS を運用するうえで重要な役割を分離し、それぞれ別の担当者に割り当てます。特に、CSS の管理者の役割と、コードを提出する認可された提出者の役割を分離します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Establish policies and procedures for reviewing, vetting and approving code: Signed code reflects an organization’s acceptance of that firmware or software. Prior to signing code, organizations should review and vet code to ensure it is trustworthy. Organization’s existing secure software development and build processes should support these procedures.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>コードのレビュー、審査、承認に関する方針と手順の確立：署名されたコードは、そのファームウェアまたはソフトウェアを組織が受け入れたことを表します。組織は、コードに署名する前に、そのコードが信頼できることを確認するため、レビューと審査をすべきです。組織の既存のセキュアなソフトウェア開発プロセスおよびビルドプロセスは、これらの手順を支えるべきです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Use strong cryptography: Use a well-designed, tested, and maintained cryptographic library, and choose NIST-approved algorithms for hashing and signing.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>強力な暗号技術の使用：十分に設計、テスト、保守された暗号ライブラリを使用し、ハッシュと署名には NIST が承認したアルゴリズムを選択します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Protect the signing keys: The secrecy of the signing keys must be maintained. They should be isolated on a machine that has minimal applications and connectivity. If possible, the keys should be stored in an HSM with minimal functionality (e.g., signing).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>署名鍵の保護：署名鍵の秘密性を維持しなければなりません。署名鍵は、アプリケーションと接続性を最小限にしたマシン上に隔離しておくべきです。可能であれば、署名鍵は機能を最小限（たとえば署名のみ）にした HSM に格納すべきです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Use a separate CSS for development: If code needs to be signed regularly as part of development, create a physically or logically distinct CSS that will be used during development and not used for signing production code. As part of this separation, development keys should not chain back to the same root keys that the production keys do.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>開発用に別の CSS を使用：開発の一環として定期的にコードに署名する必要がある場合は、物理的または論理的に区別した CSS を作成し、開発中に使用して、本番コードの署名には使用しません。この分離の一環として、開発用の鍵は、本番用の鍵と同じルート鍵に連なるべきではありません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Isolate and protect the CSS: The CSS is a foundational security system and should be protected as a critical asset. To the greatest extent possible, isolate the CSS from the production network (as well as any external networks).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CSS の隔離と保護：CSS は基盤となるセキュリティシステムであり、重要な資産として保護すべきです。可能な限り、CSS を本番ネットワーク（および外部ネットワーク）から隔離します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Utilize auditing and periodically review logs: Audit the use of signing keys. Review the logs regularly for anomalous usage of keys. Protect the logs so that a breach of the CSS does not allow past entries of the log to be overwritten.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>監査の活用とログの定期的なレビュー：署名鍵の使用を監査します。ログを定期的にレビューし、鍵の異常な使用がないかを確認します。CSS が侵害されても、ログの過去のエントリが上書きされないよう、ログを保護します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Utilize a reputable<sup class="fnref"><a href="#pdf-p0011-b0009" data-fn="pdf-p0011-b0009" aria-label="脚注 1">1</a></sup> CA: If a CA is being utilized to establish trust in the binding of the signer and the public key, then either operate a secure CA or purchase certificates from a reputable CA. If a CA is not being utilized, then trust is established by possession of the private signing key alone. In this case, protection of the signing key is paramount as it cannot be easily updated later.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できる<sup class="fnref"><a href="#pdf-p0011-b0009" data-fn="pdf-p0011-b0009" aria-label="脚注 1">1</a></sup> CA の利用：署名者と公開鍵の結び付きに対する信頼を確立するために CA を利用する場合は、セキュアな CA を運用するか、信頼できる CA から証明書を購入します。CA を利用しない場合、信頼は署名用秘密鍵を所持していることだけで確立されます。この場合、署名鍵は後から容易に更新できないため、署名鍵の保護が最も重要になります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Utilize a reputable time stamp server: If a time stamp server is being utilized to ensure the integrity of the time of code signing, then either operate a secure time stamp server or use the services of a reputable time stamp server.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるタイムスタンプサーバーの利用：コード署名の時刻の完全性を確保するためにタイムスタンプサーバーを利用する場合は、セキュアなタイムスタンプサーバーを運用するか、信頼できるタイムスタンプサーバーのサービスを利用します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Manage trust anchors: In many cases, the trust anchor can be updated. If this is the case, care should be taken that the trust anchor only changes when properly authorized. It needs to be stored in such a way that it cannot be changed outside of a well-defined update process.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>トラストアンカーの管理：多くの場合、トラストアンカーは更新できます。その場合、トラストアンカーは適切に認可されたときにのみ変更されるよう注意を払うべきです。トラストアンカーは、明確に定義された更新プロセス以外では変更できない形で保管する必要があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Manage code versions: If protection against rollbacks is desired, the version of the code should be signed as part of the metadata in the package, and verified by the verifier during a software update process. The update should proceed only if the supplied code is newer than what is already present on the system.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>コードのバージョンの管理：ロールバックに対する保護が望まれる場合は、コードのバージョンをパッケージ内のメタデータの一部として署名し、ソフトウェア更新プロセスの際に検証者が検証すべきです。更新は、提供されたコードがシステム上にすでにあるものより新しい場合にのみ進めるべきです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Validate certificates: If a CA is utilized, the verifier must be able to determine that the certificate containing the public signature verification key is valid. It should check that the signature on the certificate is valid and from an authorized CA. Critical fields including the validity period and key usage fields should also be checked.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>証明書の検証：CA を利用する場合、検証者は、署名検証用の公開鍵を含む証明書が有効であると判断できなければなりません。検証者は、証明書の署名が有効で、認可された CA によるものであることを確認すべきです。有効期間や鍵用途の各フィールドなどの重要なフィールドも確認すべきです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Validate time stamps: If the signed code includes a time stamp, the verifier must be able to determine that the time stamp was signed by a TSA that it trusts, particularly if the signature on the code was valid at the time specified in the time stamp but is no longer valid at the time of verification.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>タイムスタンプの検証：署名されたコードにタイムスタンプが含まれている場合、検証者は、そのタイムスタンプが自らの信頼する TSA によって署名されたものであると判断できなければなりません。これは特に、コードの署名がタイムスタンプに示された時刻には有効だったが、検証時には有効でなくなっている場合に当てはまります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Validate signatures: The verifier must be able to validate the signature and determine that the public key associated with the signature can be chained back to an authorized signer. Note that in some cases, there will be no CA, and the public key determines authorization.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>署名の検証：検証者は、署名を検証でき、その署名に関連付けられた公開鍵のチェーンを認可された署名者までたどれると判断できなければなりません。なお、場合によっては CA が存在せず、公開鍵によって認可が決まります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Check certificate revocation: Sometimes certificates need to be revoked before the end of their validity period. The verifier should either be able to check revocation or have a secure mechanism for updating the trust anchors.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>証明書の失効の確認：証明書は、有効期間の終了前に失効させる必要が生じることがあります。検証者は、失効を確認できるか、トラストアンカーを更新するためのセキュアなメカニズムを備えているべきです。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0011-b0009" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">1</span>Reputable service providers operate under documented policies and practices that have been designed to ensure secure operations and undergo periodic audits by independent auditors to demonstrate that they are operating in compliance with their policies. For instance, audit schemes such as WebTrust are designed to ensure that a CA&#x27;s documented policies and practices are appropriate and that its audits are performed by a qualified auditor.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=11">原本 PDF p.11</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">1</span>信頼できるサービスプロバイダーは、セキュアな運用を確保するよう設計された文書化済みの方針およびプラクティスに従って運用し、独立した監査人による定期的な監査を受けて、自らの方針に準拠して運用していることを示します。たとえば、WebTrust などの監査スキームは、CA の文書化された方針およびプラクティスが適切であり、監査が適格な監査人によって実施されることを確保するよう設計されています。<div class="fn-backrefs"><a href="#pdf-p0011-b0001" aria-label="脚注 1 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>7 Conclusion</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+7 結論</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This white paper describes the security considerations for a code signing solution to protect the software supply chain. Code signing provides assurance that the software is authentic and has not been tampered with during the development, build, distribution, and maintenance phases, and the verifier can validate these properties at runtime. The use cases dictate the deployment model but the core components of the solution include the CA, the TSA, the CSS, and the verifier.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本ホワイトペーパーでは、ソフトウェアサプライチェーンを保護するコード署名ソリューションのセキュリティ上の考慮事項を説明しました。コード署名は、ソフトウェアが真正であり、開発、ビルド、配布、保守の各フェーズで改ざんされていないという保証を提供し、検証者は実行時にこれらの性質を検証できます。ユースケースによって展開モデルが決まりますが、ソリューションの中核となる構成要素は、CA、TSA、CSS、検証者です。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Appendix A—References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+付録 A—参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] H. Booth and A. Regenscheid, NIST Internal Report (IR) 7924, Reference Certificate Policy, Second Draft, National Institute of Standards and Technology, Gaithersburg, Maryland, May 2014, 94pp. https://csrc.nist.gov/publications/detail/nistir/7924/draft</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] H. Booth and A. Regenscheid, NIST Internal Report (IR) 7924, Reference Certificate Policy, Second Draft, National Institute of Standards and Technology, Gaithersburg, Maryland, May 2014, 94pp. https://csrc.nist.gov/publications/detail/nistir/7924/draft</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] S. Quirolgico, J. Voas, T. Karygiannis, C. Michael, and K. Scarfone, NIST Special Publication (SP) 800-163, Vetting the Security of Mobile Applications, National Institute of Standards and Technology, Gaithersburg, Maryland, January 2015, 44pp. https://doi.org/10.6028/NIST.SP.800-163</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] S. Quirolgico, J. Voas, T. Karygiannis, C. Michael, and K. Scarfone, NIST Special Publication (SP) 800-163, Vetting the Security of Mobile Applications, National Institute of Standards and Technology, Gaithersburg, Maryland, January 2015, 44pp. https://doi.org/10.6028/NIST.SP.800-163</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] Guidelines for the Issuance and Management of Extended Validation Code Signing Certificates, Version 1.4, CA/Browser Forum, July 2016, 15pp. https://cabforum.org/wp-content/uploads/EV-Code-Signing-v.1.4.pdf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] Guidelines for the Issuance and Management of Extended Validation Code Signing Certificates, Version 1.4, CA/Browser Forum, July 2016, 15pp. https://cabforum.org/wp-content/uploads/EV-Code-Signing-v.1.4.pdf</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] Code Signing Whitepaper, CA Security Council, December 2016, 16pp. https://casecurity.org/wp-content/uploads/2016/12/CASC-Code-Signing.pdf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] Code Signing Whitepaper, CA Security Council, December 2016, 16pp. https://casecurity.org/wp-content/uploads/2016/12/CASC-Code-Signing.pdf</p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01262018.pdf">National Institute of Standards and Technology, CSWP 5</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 5";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
