@@ -37,7 +37,7 @@ FIPS_DOCUMENTS = dict([
     _fips("140-2", "Security Requirements for Cryptographic Modules",
           "暗号モジュールのセキュリティ要件（旧版）",
           "暗号モジュールに求める4段階のセキュリティ要件を定めた旧版の規格です。現在は FIPS 140-3 に置き換えられています。",
-          "NIST.FIPS.140-2.pdf", "140-2/upd2/final", release_date="2001-05-25", superseded_by="FIPS 140-3"),
+          "NIST.FIPS.140-2.pdf", "140-2/upd2/final", release_date="2002-12-03", superseded_by="FIPS 140-3"),
     _fips("180-4", "Secure Hash Standard (SHS)",
           "セキュアハッシュ標準（SHS）",
           "SHA-1 と SHA-2 系列（SHA-224、SHA-256、SHA-384、SHA-512 など）のハッシュアルゴリズムを定めます。",
