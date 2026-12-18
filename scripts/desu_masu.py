@@ -45,8 +45,6 @@ def masu_stem(surface, ctype):
     if ctype.startswith("カ行変格"):
         return surface[:-2] + "き" if surface.endswith("くる") else surface[:-2] + "来"
     if ctype.startswith(("上一段", "下一段")):
-        if surface in ("うる", "得る"):   # 得る: the masu-stem is え (ありえます), not う
-            return "え" if surface == "うる" else "得"
         return surface[:-1] if surface.endswith("る") else None
     if ctype.startswith("五段"):
         last = surface[-1]
@@ -137,6 +135,15 @@ def convert_predicate(text):
         return head + "ありません"
     if pos == "助動詞" and ctype.startswith(("助動詞-レル", "助動詞-ラレル", "助動詞-セル", "助動詞-サセル")):
         return text[:-1] + "ます" if text.endswith("る") else None
+    if pos == "動詞" and last.surface in ("うる", "得る") and prev is not None and prev.feature.pos1 in ("動詞", "助動詞"):
+        # 〜しうる → 〜することがあります（「〜しえます」は硬く読みにくい）。ありうる → あり得ます
+        start = len(text) - len(last.surface) - len(prev.surface)
+        if prev.surface == "あり":
+            return text[:start] + "あり得ます"
+        base = verb_dictionary_form(prev) if prev.feature.pos1 == "動詞" else prev.surface + "る"
+        if base is None:
+            return None
+        return text[:start] + base + "ことがあります"
     if pos == "動詞":
         stem = masu_stem(last.surface, ctype)
         return head + stem + "ます" if stem else None

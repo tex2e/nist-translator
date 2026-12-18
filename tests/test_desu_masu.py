@@ -12,11 +12,12 @@ import desu_masu  # noqa: E402
 
 
 class DesuMasuTest(unittest.TestCase):
-    def test_uru_becomes_emasu(self):
-        # 得る (〜うる) has the masu-stem え: 含まれうる → 含まれえます, not 含まれうます (issue #36)
-        for plain, polite in [("機器が含まれうる", "機器が含まれえます"),
-                              ("影響を及ぼしうる", "影響を及ぼしえます"),
-                              ("リスクとなり得る", "リスクとなり得ます")]:
+    def test_uru_becomes_koto_ga_arimasu(self):
+        # 〜うる は「〜することがあります」に直す: 含まれうる → 含まれることがあります（issue #36）
+        for plain, polite in [("機器が含まれうる", "機器が含まれることがあります"),
+                              ("影響を及ぼしうる", "影響を及ぼすことがあります"),
+                              ("配備されうる", "配備されることがあります"),
+                              ("構成がありうる", "構成があり得ます")]:
             self.assertEqual(desu_masu.convert_predicate(plain), polite)
 
     def test_no_uumasu_in_translations(self):
