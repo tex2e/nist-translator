@@ -45,6 +45,8 @@ def masu_stem(surface, ctype):
     if ctype.startswith("カ行変格"):
         return surface[:-2] + "き" if surface.endswith("くる") else surface[:-2] + "来"
     if ctype.startswith(("上一段", "下一段")):
+        if surface in ("うる", "得る"):   # 得る: the masu-stem is え (ありえます), not う
+            return "え" if surface == "うる" else "得"
         return surface[:-1] if surface.endswith("る") else None
     if ctype.startswith("五段"):
         last = surface[-1]
