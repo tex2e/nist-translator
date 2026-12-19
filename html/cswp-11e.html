@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 11E『サイバーサプライチェーンリスク管理におけるケーススタディ：Palo Alto Networks, Inc.』は、2020年に公開された、サイバーセキュリティ製品を提供する Palo Alto Networks がサイバーサプライチェーンリスクをどう管理しているかを紹介するケーススタディです。注目すべきプラクティスとして、エンドツーエンドのリスク管理、継続的改善、官民パートナーシップ、契約製造業者の活用を挙げ、組織的アプローチ、サプライヤーとの関係管理、サプライヤーリスクの測定、品質管理と継続的改善、インシデント対応と復旧を説明しています。同社が得た教訓として、製品ライフサイクル全体を対象とするエンドツーエンドのプログラム、多層防御、動的な優先順位づけ、セキュリティ意識の高い文化を基本原則に挙げ、プログラム設計の早い段階から部門横断的な上級リーダーを関与させることを推奨しています。">
+  <title>サイバーサプライチェーンリスク管理におけるケーススタディ：Palo Alto Networks, Inc. | NIST CSWP 11E | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0001" title="CASE STUDIES IN CYBER SUPPLY CHAIN RISK MANAGEMENT" data-search="サイバーサプライチェーンリスク管理におけるケーススタディ case studies in cyber supply chain risk management">サイバーサプライチェーンリスク管理におけるケーススタディ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0001" title="SERIES DESCRIPTION" data-search="シリーズの説明 series description">シリーズの説明</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0009" title="DISCLAIMER" data-search="免責事項 disclaimer">免責事項</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0014" title="Contents" data-search="目次 contents">目次</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Company Overview" data-search="企業概要 company overview">企業概要</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0002" title="Risk Profile" data-search="リスクプロファイル risk profile">リスクプロファイル</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0003" title="Highlighted Practices in Cyber Supply Chain Management" data-search="サイバーサプライチェーン管理における注目すべきプラクティス highlighted practices in cyber supply chain management">サイバーサプライチェーン管理における注目すべきプラクティス</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0001" title="Organizational Approach to Supply Chain Risk and Cybersecurity" data-search="サプライチェーンリスクとサイバーセキュリティに対する組織的アプローチ organizational approach to supply chain risk and cybersecurity">サプライチェーンリスクとサイバーセキュリティに対する組織的アプローチ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001" title="Supplier Management" data-search="サプライヤー管理 supplier management">サプライヤー管理</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001-s1" title="Key Aspects of Managing Supplier Relationships" data-search="サプライヤーとの関係管理の主な側面 key aspects of managing supplier relationships">サプライヤーとの関係管理の主な側面</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0002" title="Measuring Supplier Risk" data-search="サプライヤーリスクの測定 measuring supplier risk">サプライヤーリスクの測定</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0004" title="Quality Management and Continuous Improvement" data-search="品質管理と継続的改善 quality management and continuous improvement">品質管理と継続的改善</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0004" title="Incident Response and Recovery" data-search="インシデント対応と復旧 incident response and recovery">インシデント対応と復旧</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0002" title="Lessons Learned and Improvement Opportunities" data-search="得られた教訓と改善の機会 lessons learned and improvement opportunities">得られた教訓と改善の機会</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0009-b0001" title="References" data-search="参考文献 references">参考文献</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2020-02-04</span><span>原文取得日 : 2026-12-19</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 11E 日本語訳</span><span class="doc-panel-title" lang="en">Case Studies in Cyber Supply Chain Risk Management: Palo Alto Networks, Inc.</span></h1>
+<p class="doc-panel-title-ja">サイバーサプライチェーンリスク管理におけるケーススタディ：Palo Alto Networks, Inc.</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/11/e/case-studies-in-cyber-scrm-palo-alto-networks-inc/final">https://csrc.nist.gov/pubs/cswp/11/e/case-studies-in-cyber-scrm-palo-alto-networks-inc/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.11E">https://doi.org/10.6028/NIST.CSWP.11E</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 11E『サイバーサプライチェーンリスク管理におけるケーススタディ：Palo Alto Networks, Inc.』は、2020年に公開された、サイバーセキュリティ製品を提供する Palo Alto Networks がサイバーサプライチェーンリスクをどう管理しているかを紹介するケーススタディです。注目すべきプラクティスとして、エンドツーエンドのリスク管理、継続的改善、官民パートナーシップ、契約製造業者の活用を挙げ、組織的アプローチ、サプライヤーとの関係管理、サプライヤーリスクの測定、品質管理と継続的改善、インシデント対応と復旧を説明しています。同社が得た教訓として、製品ライフサイクル全体を対象とするエンドツーエンドのプログラム、多層防御、動的な優先順位づけ、セキュリティ意識の高い文化を基本原則に挙げ、プログラム設計の早い段階から部門横断的な上級リーダーを関与させることを推奨しています。</p></div>
+      </div>
+
+      <section class="row pair heading" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>CASE STUDIES IN CYBER SUPPLY CHAIN RISK MANAGEMENT</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+サイバーサプライチェーンリスク管理におけるケーススタディ</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0001-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Observations from Industry</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>産業界からの知見</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks, Inc.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks, Inc.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>INTERVIEWEES:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>インタビュー対象者：</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Jason Ledgerwood - VP Supply Chain Operations and Procurement Brian Riggs - Sr. Director, Supply Base Management Jim Sugg - Sr. Product Manager Shae Trautwein - Supply Chain Risk and Compliance Manager</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Jason Ledgerwood - VP Supply Chain Operations and Procurement Brian Riggs - Sr. Director, Supply Base Management Jim Sugg - Sr. Product Manager Shae Trautwein - Supply Chain Risk and Compliance Manager</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>February 4, 2020</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2020年2月4日</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from: https://doi.org/10.6028/NIST.CSWP.02042020-6</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この刊行物は次の場所から無料で入手できます：https://doi.org/10.6028/NIST.CSWP.02042020-6</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Jon Boyens Celia Paulsen</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Jon Boyens Celia Paulsen</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Computer Security Division Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Computer Security Division Information Technology Laboratory</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Nadya Bartol Kris Winkler James Gimbi Boston Consulting Group</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Nadya Bartol Kris Winkler James Gimbi Boston Consulting Group</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>SERIES DESCRIPTION</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+シリーズの説明</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The <em>Case Studies in Cyber Supply Chain Risk Management</em> series engaged with several companies that are mature in managing cyber supply chain risk. These case studies build on the Best Practices in Cyber Supply Chain Risk Management case studies originally published in 2015 with the goals of covering new organizations in new industries and bringing to light any changes in cyber supply chain risk management practices.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>「<em>サイバーサプライチェーンリスク管理におけるケーススタディ</em>」シリーズでは、サイバーサプライチェーンリスクの管理に成熟した複数の企業に協力を得ました。これらのケーススタディは、2015年に公開された「サイバーサプライチェーンリスク管理におけるベストプラクティス」のケーススタディを土台とし、新しい業界の新たな組織を取り上げるとともに、サイバーサプライチェーンリスク管理の実務における変化を明らかにすることを目的としています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For information on NIST’s Cyber Supply Chain Risk Management project, see https://csrc.nist.gov/projects/cyber-supply-chain-risk-management.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST のサイバーサプライチェーンリスク管理プロジェクトについては、https://csrc.nist.gov/projects/cyber-supply-chain-risk-management を参照してください。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>DISCLAIMER</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+免責事項</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Any mention of commercial products or organizations is for informational purposes only; it is not intended to imply recommendation or endorsement by the National Institute of Standards and Technology, nor is it intended to imply that the products identified are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>商用製品または組織への言及は情報提供のみを目的としたものであり、米国国立標準技術研究所（NIST）による推奨や支持を意味するものではなく、また、特定された製品がその目的に最適であると必ずしも意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Contents</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+目次</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0003-b0001">Company Overview</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0003-b0001">企業概要</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0003-b0002">Risk Profile</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0003-b0002">リスクプロファイル</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0003-b0003">Highlighted Practices in Cyber Supply Chain Management</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0003-b0003">サイバーサプライチェーン管理における注目すべきプラクティス</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0004-b0001">Organizational Approach to Supply Chain Risk and Cybersecurity</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0004-b0001">サプライチェーンリスクとサイバーセキュリティに対する組織的アプローチ</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0005-b0001">Supplier Management</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0005-b0001">サプライヤー管理</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0005-b0001-s1">Key Aspects of Managing Supplier Relationships</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0005-b0001-s1">サプライヤーとの関係管理の主な側面</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0006-b0002">Measuring Supplier Risk</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0006-b0002">サプライヤーリスクの測定</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0022">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0006-b0004">Quality Management and Continuous Improvement</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0006-b0004">品質管理と継続的改善</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0023">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0007-b0004">Incident Response and Recovery</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0007-b0004">インシデント対応と復旧</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0024">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0008-b0002">Lessons Learned and Improvement Opportunities</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0008-b0002">得られた教訓と改善の機会</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0002-b0025">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0009-b0001">References</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0009-b0001">参考文献</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Company Overview</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+企業概要</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0001-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks, Inc. (commonly known as Palo Alto Networks) is an American multinational cybersecurity company headquartered in Santa Clara, California. Palo Alto Networks is one of the world’s leading producers of cybersecurity products, including next generation firewalls (NGFW), cloud-based security services, advanced endpoint protection, and threat intelligence. Cybersecurity products are an important enabler for public and private organizations, and Palo Alto Networks’ offerings have been adopted by over 60,000 enterprise organizations in 150 countries.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks, Inc.（一般には Palo Alto Networks として知られています）は、カリフォルニア州サンタクララに本社を置く、米国の多国籍サイバーセキュリティ企業です。Palo Alto Networks は、次世代ファイアウォール（NGFW）、クラウドベースのセキュリティサービス、高度なエンドポイント保護、脅威インテリジェンスなど、サイバーセキュリティ製品の世界有数の提供企業の一つです。サイバーセキュリティ製品は官民の組織にとって重要な基盤であり、Palo Alto Networks の製品は150か国の6万を超える企業組織で採用されています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Risk Profile</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+リスクプロファイル</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Security and data protection are inseparable from Palo Alto Networks’ role as a cybersecurity product provider. Thousands of companies and governments around the world rely on these products to protect highly sensitive information. For Palo Alto Networks, cybersecurity and product integrity are an implicit corporate mandate.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>セキュリティとデータ保護は、サイバーセキュリティ製品の提供企業としての Palo Alto Networks の役割と切り離せません。世界中の何千もの企業や政府が、極めて機微な情報を保護するためにこれらの製品に依存しています。Palo Alto Networks にとって、サイバーセキュリティと製品の完全性は、暗黙の企業使命です。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Highlighted Practices in Cyber Supply Chain Management</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+サイバーサプライチェーン管理における注目すべきプラクティス</h4>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>End-to-end risk management.</strong> All products are subject to Palo Alto Networks’ end-to-end product security framework, which was designed to provide defense in depth for each stage of the product lifecycle.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>エンドツーエンドのリスク管理。</strong>すべての製品は、Palo Alto Networks のエンドツーエンドの製品セキュリティフレームワークの対象となります。このフレームワークは、製品ライフサイクルの各段階で多層防御を提供するよう設計されています。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>Continuous improvement.</strong> Cyber Supply Chain Risk Management (C-SCRM) processes must rapidly adapt to changes in the threat landscape. Palo Alto Networks’ cross-functional security council rebalances the C-SCRM program’s security priorities every six months.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>継続的改善。</strong>サイバーサプライチェーンリスク管理（C-SCRM）のプロセスは、脅威の状況の変化に迅速に適応しなければなりません。Palo Alto Networks の部門横断的なセキュリティ評議会は、6か月ごとに C-SCRM プログラムのセキュリティ上の優先事項を調整し直しています。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>Public-private partnerships</strong>. Palo Alto Networks participates in multiple voluntary public-private partnerships, including the Department of Homeland Security’s Information and Communications Technology Supply Chain Risk Management Task Force and the U.S. Customs and Border Protection&#x27;s Customs-Trade Partnership Against Terrorism. These programs encourage Palo Alto Networks’ suppliers and the broader security community to develop robust supply chain and cybersecurity practices.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>官民パートナーシップ</strong>。Palo Alto Networks は、国土安全保障省（Department of Homeland Security）の情報通信技術サプライチェーンリスク管理タスクフォース（Information and Communications Technology Supply Chain Risk Management Task Force）や、米国税関・国境警備局（U.S. Customs and Border Protection）の関税・貿易テロ対策パートナーシップ（Customs-Trade Partnership Against Terrorism）など、複数の任意の官民パートナーシップに参加しています。これらのプログラムは、Palo Alto Networks のサプライヤーやより広範なセキュリティコミュニティが、堅牢なサプライチェーンとサイバーセキュリティのプラクティスを築くことを促しています。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>Contract manufacturers simplify cyber supply chain risk management.</strong> Managing thousands of supplier relationships is challenging for organizations at every maturity level. Palo Alto Networks leverages established contract manufacturers with demonstrably diligent cybersecurity and supplier risk management programs.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>契約製造業者はサイバーサプライチェーンリスク管理を簡素化します。</strong>数千にのぼるサプライヤーとの関係を管理することは、成熟度を問わずあらゆる組織にとって困難です。Palo Alto Networks は、サイバーセキュリティとサプライヤーのリスク管理のプログラムを入念に整備していることが実証されている、実績のある契約製造業者を活用しています。</span></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Organizational Approach to Supply Chain Risk and Cybersecurity</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+サプライチェーンリスクとサイバーセキュリティに対する組織的アプローチ</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0001-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Given Palo Alto Networks’ role as a cybersecurity vendor, the company is subject to intense scrutiny from potential customers and is a target for a variety of threat actors. Recognizing that a product security incident could have an enormous impact on customers, Palo Alto Networks considers cybersecurity and product integrity an implicit corporate mandate. All products are subject to the company’s end-to-end product security framework (E2E Framework). The framework is designed to provide defense in depth for each stage of the product lifecycle— design, sourcing, manufacturing, fulfilment, and service. Each stage is independently evaluated to determine security risks, and domain experts select relevant public standards and best practices to target those risks. Selected standards include the Federal Information Processing Standards (FIPS)<sup>i</sup>, Common Criteria<sup>ii</sup>, and the United Kingdom’s Commercial Product Assurance (CPA)<sup>iii</sup>.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>サイバーセキュリティベンダーという立場上、Palo Alto Networks は見込み顧客から厳しい目で見られ、さまざまな脅威アクターの標的にもなっています。製品のセキュリティインシデントが顧客に甚大な影響を及ぼしうることを認識して、Palo Alto Networks はサイバーセキュリティと製品の完全性を暗黙の企業使命と位置づけています。すべての製品は、同社のエンドツーエンドの製品セキュリティフレームワーク（E2E フレームワーク）の対象となります。このフレームワークは、製品ライフサイクルの各段階（設計、調達、製造、出荷、サービス）で多層防御を提供するよう設計されています。各段階は個別に評価されてセキュリティリスクが判定され、ドメインの専門家が、それらのリスクを対象とする関連の公開標準とベストプラクティスを選定します。選定される標準には、連邦情報処理標準（FIPS）<sup>i</sup>、コモンクライテリア<sup>ii</sup>、英国の商用製品保証（CPA）<sup>iii</sup>などがあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The E2E Framework is governed by the security council, which is composed of cross-functional senior management from product engineering, product line management, information security, product security, supply chain risk and compliance (SCRC), facility safety and security, and legal. Quarterly security council meetings direct the implementation schedule for individual contributors from each function. While framework-based planning is a cross-functional exercise, the resulting controls are ultimately owned and operated by each function.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>E2E フレームワークは、セキュリティ評議会が統括しています。評議会は、製品エンジニアリング、製品ライン管理、情報セキュリティ、製品セキュリティ、サプライチェーンリスクおよびコンプライアンス（SCRC）、施設の安全とセキュリティ、法務の各部門の上級管理職で構成される部門横断的な組織です。四半期ごとのセキュリティ評議会の会合で、各部門の担当者向けの実施スケジュールを定めます。フレームワークに基づく計画立案は部門横断的な取り組みですが、そこから導かれる管理策は、最終的には各部門が所有し運用します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The E2E Framework relies on strong control over each stage of the production process. Palo Alto Networks consolidates all product assembly, manufacturing, and shipping to a single contract manufacturer (CM) based in California to secure this control. Relationships with the CM, CM sub-suppliers, and other direct Palo Alto Networks suppliers are centrally managed by the SCRC team.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>E2E フレームワークは、製造工程の各段階を強力に管理できることを前提としています。Palo Alto Networks は、この管理を確保するために、製品の組み立て、製造、出荷のすべてを、カリフォルニア州にある単一の契約製造業者（CM）に集約しています。CM、CM の二次サプライヤー、および Palo Alto Networks のその他の直接のサプライヤーとの関係は、SCRC チームが一元的に管理しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks is an active participant in the broader C-SCRM community. The company sponsors cybersecurity and SCRM industry conferences and is a member of the Information and Communications Technology (ICT) Supply Chain Risk Management Task Force<sup>iv</sup>. The Task Force is a public-private partnership facilitated by the Department of Homeland Security, designed to examine the global ICT supply chain ecosystem and develop recommendations for industry and government.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks は、より広範な C-SCRM コミュニティに積極的に参加しています。同社は、サイバーセキュリティおよび SCRM 業界のカンファレンスを後援しており、情報通信技術（ICT）サプライチェーンリスク管理タスクフォース<sup>iv</sup>の一員でもあります。このタスクフォースは国土安全保障省が運営する官民パートナーシップで、世界の ICT サプライチェーンのエコシステムを調査し、産業界と政府に向けた提言を策定することを目的としています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Internally, Palo Alto Networks fosters a strong security culture. Role-based physical and logical controls ensure that only authorized individuals are able to access intellectual property, components, finished products, and customer information. This includes multiple layers of perimeter and internal physical security at all Palo Alto Networks and CM facilities. Cybersecurity training is widely available, and security is considered part of every employee’s role.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>社内では、Palo Alto Networks は強いセキュリティ文化を育んでいます。役割に基づく物理的・論理的な管理策により、知的財産、コンポーネント、完成品、顧客情報へのアクセスを、権限を持つ者だけに限定しています。これには、Palo Alto Networks と CM のすべての施設における、複数層の境界および内部の物理セキュリティが含まれます。サイバーセキュリティの研修は広く受講でき、セキュリティはすべての従業員の役割の一部と見なされています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Supplier Management</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+サプライヤー管理</h3>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Key Aspects of Managing Supplier Relationships</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+サプライヤーとの関係管理の主な側面</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0001-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Contractual requirements are the principal mechanism for setting a baseline foundation to manage cyber supply chain risks. During the onboarding process, new suppliers are subject to a detailed security assessment. These assessments are based on specific security council priorities, the NIST Cybersecurity Framework (NIST CSF)<sup>v</sup>, International Organization for Standardization/International Electrotechnical Commission (ISO/IEC) 28001<sup>vi</sup>, and other standards and best practices. The assessment ensures that all supplier employees receive security training and that the assessment team inspects the supplier’s factory and warehouse facilities to confirm that unauthorized personnel cannot access Palo Alto Networks components. Suppliers must also demonstrate conformance to relevant requirements, such as FIPS, CPA, and the U.S. Customs and Border Protection’s (CBP) Customs-Trade Partnership Against Terrorism (CTPAT) program.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>契約上の要件は、サイバーサプライチェーンリスクを管理するための基盤となるベースラインを設定する主要な仕組みです。導入プロセスでは、新規サプライヤーは詳細なセキュリティ評価を受けます。これらの評価は、セキュリティ評議会の具体的な優先事項、NIST サイバーセキュリティフレームワーク（NIST CSF）<sup>v</sup>、国際標準化機構／国際電気標準会議（ISO/IEC）28001<sup>vi</sup>、その他の標準やベストプラクティスに基づいています。この評価では、すべてのサプライヤー従業員がセキュリティ研修を受けていることを確認するとともに、評価チームがサプライヤーの工場および倉庫の施設を検査し、権限のない人員が Palo Alto Networks のコンポーネントにアクセスできないことを確認します。サプライヤーはまた、FIPS、CPA、米国税関・国境警備局（CBP）の関税・貿易テロ対策パートナーシップ（CTPAT）プログラムなど、関連要件への適合を実証しなければなりません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>CTPAT is the Department of Homeland Security’s largest public-private partnership for supply chain risk management<sup>vii</sup>. The voluntary program grants Palo Alto Networks a low-risk customs designation for demonstrating compliance with a broad range of supply chain security assurances, including secure transit and storage, personnel controls, and IT security. To maintain this certification, Palo Alto Networks’ logistics partners and suppliers must independently demonstrate to CBP that they meet all of the program’s security requirements.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CTPAT は、国土安全保障省がサプライチェーンリスク管理のために実施している最大の官民パートナーシップです<sup>vii</sup>。この任意のプログラムでは、安全な輸送と保管、人員管理、IT セキュリティなど、サプライチェーンセキュリティの幅広い保証への準拠を実証することで、Palo Alto Networks は低リスクの通関区分を認められています。この認証を維持するために、Palo Alto Networks の物流パートナーとサプライヤーは、プログラムのすべてのセキュリティ要件を満たしていることを、CBP に対して独自に実証しなければなりません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In addition to supplier onboarding and annual security assessments, suppliers are contractually obligated to disclose component vulnerabilities, data loss, and security incidents to Palo Alto Networks. This process provides the SCRC team a more complete view of the supplier’s cybersecurity posture, including real-time alerts of a potential incident. Strategic suppliers must use Palo Alto Networks’ cybersecurity products to provide confidence in the supplier’s cyber incident detection and response capabilities.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>サプライヤーの導入時および年次のセキュリティ評価に加え、サプライヤーはコンポーネントの脆弱性、データ損失、セキュリティインシデントを Palo Alto Networks に開示する契約上の義務を負っています。このプロセスにより、SCRC チームは、潜在的なインシデントに関するリアルタイムのアラートを含め、サプライヤーのサイバーセキュリティ態勢をより完全に把握できます。戦略的サプライヤーは、自社のサイバーインシデント検知・対応能力への信頼を高めるため、Palo Alto Networks のサイバーセキュリティ製品を使用しなければなりません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Internally, formal interfaces with suppliers are strictly controlled. Release processes govern all initial designs and design changes before they may be released to Palo Alto Networks’ manufacturing partners. This process requires multiple levels of cross-functional review to ensure unauthorized changes cannot occur to design documents, schematics, and bills of materials. All authorized changes are permanently documented and traceable to specific Palo Alto Networks employees. Intellectual property and other sensitive information may only be shared with suppliers over dedicated secure platforms.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>社内では、サプライヤーとの正式なインターフェースが厳格に管理されています。最初の設計と設計変更は、Palo Alto Networks の製造パートナーに公開される前に、すべてリリースプロセスの管理を受けます。このプロセスでは、設計文書、回路図、部品表に対する不正な変更が起こりえないようにするために、複数段階の部門横断的なレビューが求められます。承認されたすべての変更は恒久的に文書化され、Palo Alto Networks の特定の従業員まで追跡できます。知的財産やその他の機微な情報は、専用の安全なプラットフォームを通じてのみサプライヤーと共有できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks invests in the security posture of high-risk suppliers. The SCRC team proactively engages technical leadership at these companies to develop their internal cybersecurity and SCRM capabilities. Technical security personnel are made available to the supplier to clarify Palo Alto Networks’ security requirements and inform maturity road maps. This engagement is often a two-way exchange as suppliers are able to share practices and insight from their other downstream partners.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks は、リスクの高いサプライヤーのセキュリティ態勢に投資しています。SCRC チームは、これらの企業の技術部門のリーダーと積極的に連携し、各社の社内のサイバーセキュリティおよび SCRM 能力の向上を図っています。技術セキュリティ担当者がサプライヤーを支援し、Palo Alto Networks のセキュリティ要件を明確にするとともに、成熟度向上のロードマップ策定に役立つ情報を提供します。サプライヤーは他の川下パートナーでの実践や知見を共有できるため、この連携は双方向のやり取りとなることがよくあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks deliberately cultivates close relationships with suppliers of specialized components. Because of the security role of products such as NGFW, these suppliers work with Palo Alto Networks to deploy security fixes proactively. For instance, Palo Alto Networks works with hardware developers to rapidly implement any needed mitigations for hardware-level vulnerabilities before they are prepared for public release.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks は、専門的なコンポーネントのサプライヤーとの密接な関係を意図的に育てています。NGFW などの製品はセキュリティ上の役割を担うため、これらのサプライヤーは Palo Alto Networks と協力して、セキュリティ修正を先回りして展開します。たとえば Palo Alto Networks は、ハードウェア開発者と協力して、ハードウェアレベルの脆弱性に対して必要な緩和策を、公開に向けた準備が整う前に迅速に実装しています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Measuring Supplier Risk</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+サプライヤーリスクの測定</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The supplier risk measurement process begins long before production. Risk assessments are performed early in the product development lifecycle to help determine the feasibility of product design decisions. Component requirements identified by engineering are evaluated by the SCRC team, which assesses potential suppliers to determine a risk score by evaluating dimensions including the relative sensitivity of the component, cybersecurity risks, the supplier’s financial condition, availability of alternative sourcing, and compliance risks (e.g., Restriction of Hazardous Substances Directive<sup>viii</sup> obligations).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>サプライヤーリスクの測定プロセスは、生産よりずっと前から始まります。リスク評価は製品開発ライフサイクルの早い段階で実施され、製品設計上の判断が実現可能かどうかを見極める助けとなります。エンジニアリング部門が特定したコンポーネント要件は SCRC チームが評価し、潜在的なサプライヤーについて、コンポーネントの相対的な機微さ、サイバーセキュリティリスク、サプライヤーの財務状況、代替調達先の有無、コンプライアンスリスク（例：有害物質使用制限指令<sup>viii</sup>に基づく義務）などの観点からリスクスコアを判定します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks operates a suite of commercial supply chain risk management products and internally developed utilities to track the risk presented by each supplier. This suite includes intelligence and news-mining subscription services to collect live information on acute cybersecurity threats, natural disasters, political unrest, and other disruptive events. These events are automatically mapped to potentially impacted components and suppliers, allowing the SCRC team to anticipate disruptions or compromised supply and prepare a response plan.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks は、各サプライヤーがもたらすリスクを追跡するために、市販のサプライチェーンリスク管理製品群と社内開発のユーティリティを運用しています。この製品群には、重大なサイバーセキュリティ脅威、自然災害、政情不安、その他の混乱を招く事象に関する最新情報を収集するための、インテリジェンスおよびニュースマイニングの購読サービスが含まれます。これらの事象は、影響を受ける可能性のあるコンポーネントとサプライヤーに自動的に対応づけられるため、SCRC チームは、供給の途絶や侵害を予測し、対応計画を準備できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Quality Management and Continuous Improvement</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+品質管理と継続的改善</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks ensures consistent quality management and product security with a wide range of handling policies. All materials related to the production of Palo Alto Networks products must be stored in facilities with strict access controls and 24/7 physical and electronic monitoring. The CM is required to perform complete background, reference, and employment history checks for every candidate before they may access and work on Palo Alto Networks products. CM ICT networks are designed around well-established security standards, including the NIST CSF and ISO/IEC 27001<sup>ix</sup>. The CM features a dedicated cybersecurity team and is required to perform regular third-party assessments, including penetration testing and vulnerability assessments. Palo Alto Networks’ products are not built or packaged for any particular customer. Rather, the CM prepares prepackaged inventory to satisfy sales forecasts and prevent would-be attackers from targeting specific customers during the production phase.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks は、幅広い取り扱い方針によって、一貫した品質管理と製品セキュリティを確保しています。Palo Alto Networks の製品の生産に関わるすべての資材は、厳格なアクセス制御と24時間365日の物理的・電子的な監視を備えた施設で保管しなければなりません。CM は、すべての候補者について、Palo Alto Networks の製品にアクセスして作業する前に、経歴、照会先、職歴の確認を完全に実施することが求められます。CM の ICT ネットワークは、NIST CSF や ISO/IEC 27001<sup>ix</sup>など、確立された安全標準に基づいて設計されています。CM には専任のサイバーセキュリティチームがあり、ペネトレーションテストや脆弱性評価を含む、第三者による定期的な評価を実施することが求められます。Palo Alto Networks の製品は、特定の顧客向けに製造・梱包されることはありません。むしろ CM は、販売予測を満たすために梱包済みの在庫を用意し、攻撃者が生産段階で特定の顧客を狙うことを防いでいます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks provides functional testing infrastructure for all products to the CM. These platforms are designed in-house and perform software diagnostics to ensure product integrity. While the tests are performed by the CM, the testing infrastructure remains under Palo Alto Networks’ control. Tested products are outfitted with tamper-evident packaging and shipping labels featuring unique product identifiers, such as part and serial numbers, to ensure that the products received by the customer were not compromised in transit. While Palo Alto Networks transfers delivery risk to the customer when the customer’s selected courier takes possession of the product, all hardware products leverage software integrity checks to prevent software tampering during transit.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks は、すべての製品の機能テスト基盤を CM に提供しています。これらのプラットフォームは社内で設計されており、ソフトウェア診断を行って製品の完全性を確保します。テストは CM が実施しますが、テスト基盤は引き続き Palo Alto Networks の管理下にあります。テスト済みの製品には、開封の痕跡が残る梱包と、部品番号やシリアル番号などの固有の製品識別子を記載した出荷ラベルが付けられます。これにより、顧客が受け取った製品が輸送中に侵害されていないことを確認できます。顧客が選んだ運送業者が製品を引き取った時点で、Palo Alto Networks は配送リスクを顧客に移転しますが、すべてのハードウェア製品では、輸送中のソフトウェア改ざんを防ぐためにソフトウェア完全性チェックが活用されています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All returned customer storage drives are logically wiped according to U.S. Department of Defense (DOD) procedures to prevent unauthorized access to customer information from decommissioned devices. Scrapped drives are destroyed, and a certificate of destruction is available to customers upon request.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>返却された顧客のストレージドライブはすべて、廃止された機器から顧客情報に不正にアクセスされることを防ぐために、米国国防総省（DOD）の手順に従って論理的に消去されます。廃棄されるドライブは破壊され、顧客の要望に応じて破壊証明書が提供されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Continuous improvement is an embedded feature of the E2E Framework, ensuring that Palo Alto Networks adapts to changes in the threat landscape. While developing a holistic view of the entire cross-functional E2E Framework, visibility is a critical requirement to the continuous improvement process. The security council works with each function to capture a current state “snapshot” of their program and measure it against the implementation schedule. This progress is thoroughly documented, allowing the security council to track the development of the product’s security program and identify potential blind spots or redundancies. The security council meets regularly for checkpoints to rebalance the program’s security priorities accordingly.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>継続的改善は E2E フレームワークに組み込まれており、Palo Alto Networks が脅威の状況の変化に適応できるようにしています。部門横断的な E2E フレームワーク全体を包括的に捉えるうえで、可視性は継続的改善プロセスの重要な要件です。セキュリティ評議会は各部門と協力して、そのプログラムの現状の「スナップショット」を取得し、実施スケジュールと照らして進捗を測定します。この進捗は詳細に文書化されるため、セキュリティ評議会は製品のセキュリティプログラムの進展を追跡し、潜在的な死角や重複を特定できます。セキュリティ評議会は定期的にチェックポイントの会合を開き、それに応じてプログラムのセキュリティ上の優先事項を調整し直します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Customers routinely request information about Palo Alto Networks’ security and supply practices. While many customers request common copies of system and organizational control reports or simple questionnaires, some customers require unusual or specific information to engage cybersecurity vendors. The SCRC team carefully tracks the nature of each request to inform cybersecurity and supply chain risk management road maps.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>顧客からは、Palo Alto Networks のセキュリティとサプライのプラクティスに関する情報が日常的に求められます。多くの顧客はシステムおよび組織の統制報告書の標準的な写しや簡単な質問票を求めますが、サイバーセキュリティベンダーと取引するために、特殊な情報や個別の情報を必要とする顧客もあります。SCRC チームは、サイバーセキュリティとサプライチェーンリスク管理のロードマップに反映させるために、各要望の性質を注意深く記録しています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Incident Response and Recovery</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+インシデント対応と復旧</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The SCRC is responsible for detecting and responding to potential security incidents across the supplier community. Aside from automated monitoring, the SCRC may receive incident reports directly from an affected supplier through their contractually defined reporting obligations. Palo Alto Networks also works with independent security researchers who identify potential security risks through their dedicated security disclosure service<sup>x</sup>, conformant with the coordinated vulnerability disclosure process defined in ISO/IEC 29147:2018<sup>xi</sup>.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>SCRC は、サプライヤーコミュニティ全体にわたる潜在的なセキュリティインシデントを検知し、対応する責任を負っています。自動監視に加え、SCRC は契約上定められた報告義務に基づき、影響を受けたサプライヤーから直接インシデント報告を受けることもあります。また Palo Alto Networks は、ISO/IEC 29147:2018<sup>xi</sup>で定義された協調的な脆弱性開示プロセスに準拠する専用のセキュリティ開示サービス<sup>x</sup>を通じて潜在的なセキュリティリスクを特定する、独立系のセキュリティ研究者とも協力しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All components involved in product assembly are individually traceable through serial numbers, lot codes, and date codes at every stage of production. This allows the SCRC team to trace any product security incident to a particular supplier or testing failure. Palo Alto Networks prefers to source components from multiple vendors whenever possible to mitigate the impact of supply disruptions and keep a buffer quantity of critical products in reserve. These buffers vary by component criticality and availability and may be adjusted to account for changing business forecasts, vendor stability issues, security events, or as part of a larger response to global events.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>製品の組み立てに関わるすべてのコンポーネントは、生産のあらゆる段階で、シリアル番号、ロットコード、日付コードによって個別に追跡できます。これにより SCRC チームは、製品のセキュリティインシデントを特定のサプライヤーまたはテスト不合格まで追跡できます。Palo Alto Networks は、供給途絶の影響を緩和し、重要製品の予備在庫を確保するため、可能な限り複数のベンダーからコンポーネントを調達することを好みます。この予備在庫の量は、コンポーネントの重要度と入手可能性に応じて異なり、変化する事業予測、ベンダーの安定性に関する問題、セキュリティ事象、または世界的な事象への広範な対応の一環として調整される場合があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Confirmed incidents trigger the formal incident response plan (IRP). While the SCRC and the security operations center are responsible for handling incidents within their respective domains, they cooperate through the IRP when responding to incidents that impact both domains. Suppliers are contractually obligated to cooperate with Palo Alto Networks during an incident and are required to provide their internal incident response procedures during the onboarding process to more effectively manage incidents that affect both companies. The SCRC team runs regular, cross-functional tabletop exercises to identify any potential capability gaps in a controlled context. Tabletop exercises are simulations of dynamic incidents with stakeholders, including teams from Palo Alto Networks and critical suppliers.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>インシデントが確認されると、正式なインシデント対応計画（IRP）が発動されます。SCRC とセキュリティオペレーションセンターは、それぞれの領域内のインシデントを処理する責任を負っていますが、両方の領域に影響するインシデントに対応する際には、IRP を通じて連携します。サプライヤーは、インシデント発生時に Palo Alto Networks に協力することが契約上義務づけられており、両社に影響するインシデントをより効果的に管理するために、導入プロセスで自社のインシデント対応手順を提供することが求められます。SCRC チームは、管理された状況下で潜在的な能力の欠落を特定するために、部門横断的な机上演習を定期的に実施しています。机上演習とは、Palo Alto Networks のチームや重要なサプライヤーを含む利害関係者とともに、動的なインシデントを模擬するシミュレーションです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Lessons Learned and Improvement Opportunities</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+得られた教訓と改善の機会</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The nature of Palo Alto Networks’ cybersecurity offerings requires an enormous amount of complex risk management. Dependable cybersecurity products have to account for threats during every stage of the product lifecycle, from design through to service. Palo Alto Networks’ thorough and holistic product security approach at each product development stage addresses unique challenges and uncovers potential vulnerabilities.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks のサイバーセキュリティ製品の性質上、膨大で複雑なリスク管理が求められます。信頼できるサイバーセキュリティ製品は、設計からサービスに至るまで、製品ライフサイクルのあらゆる段階の脅威を考慮しなければなりません。Palo Alto Networks は、製品開発の各段階で徹底した包括的な製品セキュリティのアプローチをとることにより、固有の課題に対処し、潜在的な脆弱性を発見しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks recommends that organizations interested in maturing or developing C-SCRM programs consider the following tenets when designing their approach:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks は、C-SCRM プログラムの成熟化や策定に関心のある組織に対し、アプローチを設計する際に次の基本原則を検討するよう推奨しています。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">The program should be end-to-end, featuring controls that cover every stage of the product lifecycle.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">プログラムは、製品ライフサイクルのあらゆる段階を対象とする管理策を備えたエンドツーエンドのものとすべきです。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">The organization should implement compensating controls and practice defense in depth. Because each layer of defense adds friction to attacks, even basic controls may deter, slow, or prevent a broader compromise.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">組織は補償的管理策を実装し、多層防御を実践すべきです。防御の各層が攻撃に摩擦を加えるため、基本的な管理策であっても、より広範な侵害を抑止し、遅らせ、または防ぐ場合があります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0004-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Since no program has unlimited resources for security, organizations should invest in thoughtful and dynamic prioritization processes.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">セキュリティに無制限の資源を割けるプログラムはないため、組織は、思慮深く動的な優先順位づけのプロセスに投資すべきです。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0004-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">The organization should foster a security-conscious culture and exercise basic process hygiene.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">組織は、セキュリティ意識の高い文化を育み、基本的なプロセス管理を徹底すべきです。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Because effective implementation of these tenants requires executive sponsorship, Palo Alto Networks recommends engaging cross-functional senior leadership early in the program design process.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これらの基本原則を効果的に実装するには経営層の支援が必要であるため、Palo Alto Networks は、プログラム設計の早い段階から、部門横断的な上級リーダーを関与させることを推奨しています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">i Federal Information Processing Standards Publications (FIPS PUBS), National Institute of Standards and Technology, https://www.nist.gov/itl/itl-publications/federal-information-processing-standards-fips, (retrieved September 26, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+i Federal Information Processing Standards Publications (FIPS PUBS), National Institute of Standards and Technology, https://www.nist.gov/itl/itl-publications/federal-information-processing-standards-fips, （取得日：2019年9月26日）        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002-s1" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">ii ISO/IEC 15408: Common Criteria, International Organization for Standardization, https://www.commoncriteriaportal.org/, (retrieved September 16, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+ii ISO/IEC 15408: Common Criteria, International Organization for Standardization, https://www.commoncriteriaportal.org/, （取得日：2019年9月16日）        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002-s2" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">iii Commercial Product Assurance, National Cyber Security Centre, https://www.ncsc.gov.uk/information/commercial-product-assurance-cpa, (retrieved September 26, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+iii Commercial Product Assurance, National Cyber Security Centre, https://www.ncsc.gov.uk/information/commercial-product-assurance-cpa, （取得日：2019年9月26日）        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002-s3" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">iv DHS Announces ICT Supply Chain Risk Management Task Force Members, Department of Homeland Security, https://www.dhs.gov/news/2018/11/15/dhs-announces-ict-supply-chain-risk-management-task-force-members, (retrieved September 24, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+iv DHS Announces ICT Supply Chain Risk Management Task Force Members, Department of Homeland Security, https://www.dhs.gov/news/2018/11/15/dhs-announces-ict-supply-chain-risk-management-task-force-members, （取得日：2019年9月24日）        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002-s4" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">v Cybersecurity Framework, National Institute of Standards and Technology, https://www.nist.gov/cyberframework, (retrieved September 16, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+v Cybersecurity Framework, National Institute of Standards and Technology, https://www.nist.gov/cyberframework, （取得日：2019年9月16日）        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002-s5" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">vi ISO/IEC 28001: Best practices for implementing supply chain security, assessments and plans, International Organization for Standardization, https://www.iso.org/standard/45654.html, (retrieved September 26, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+vi ISO/IEC 28001: Best practices for implementing supply chain security, assessments and plans, International Organization for Standardization, https://www.iso.org/standard/45654.html, （取得日：2019年9月26日）        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002-s6" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">vii CTPAT: Customs Trade Partnership Against Terrorism, U.S. Customs and Border Protection, https://www.cbp.gov/border-security/ports-entry/cargo-security/ctpat, (retrieved September 16, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+vii CTPAT: Customs Trade Partnership Against Terrorism, U.S. Customs and Border Protection, https://www.cbp.gov/border-security/ports-entry/cargo-security/ctpat, （取得日：2019年9月16日）        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002-s7" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">viii The RoHS Directive, European Commission, https://ec.europa.eu/environment/waste/rohs_eee/index_en.htm, (retrieved September 24, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+viii The RoHS Directive, European Commission, https://ec.europa.eu/environment/waste/rohs_eee/index_en.htm, （取得日：2019年9月24日）        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002-s8" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">ix ISO/IEC 27001: Information Security Management, https://www.iso.org/isoiec-27001-information-security.html, (retrieved September 24, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+ix ISO/IEC 27001: Information Security Management, https://www.iso.org/isoiec-27001-information-security.html, （取得日：2019年9月24日）        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002-s9" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">x Security Disclosure, Palo Alto Networks, https://paloaltonetworks.com/security-disclosure, (retrieved September 24, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+x Security Disclosure, Palo Alto Networks, https://paloaltonetworks.com/security-disclosure, （取得日：2019年9月24日）        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0002-s10" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en">xi ISO/IEC 29147: Information technology — Security techniques — Vulnerability disclosure, International Organization for Standardization, https://www.iso.org/standard/72311.html, (retrieved September 24, 2019)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+xi ISO/IEC 29147: Information technology — Security techniques — Vulnerability disclosure, International Organization for Standardization, https://www.iso.org/standard/72311.html, （取得日：2019年9月24日）        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.02042020-6.pdf">National Institute of Standards and Technology, CSWP 11E</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 11E";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
