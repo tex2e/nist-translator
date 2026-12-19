@@ -5,6 +5,7 @@
 Some PDFs draw their figures with vector graphics and real text, so the
 extractor reads every label as a paragraph ("Back of", "65.5", ...). SPEC.json
 lists ``[document key, first block id, last block id, caption block id]``
+(optionally followed by ``[x0, x1]`` to narrow the crop to a figure beside wrapped text)
 chosen by looking at the page. The blocks from first to last (in document
 order, all on one page) are the figure's labels: they get ``page_furniture``
 and ``figure_text_of`` so that they leave the body text but stay in the data.
@@ -97,7 +98,7 @@ def main():
     import pypdfium2
     entries = json.loads(Path(sys.argv[1]).read_text())
     documents, pdfs = {}, {}
-    for key, first, last, caption in entries:
+    for key, first, last, caption, *extra in entries:
         if key not in documents:
             documents[key] = json.loads((ROOT / "data" / (key + "-trans.json")).read_text())
             pdfs[key] = pypdfium2.PdfDocument(str(ROOT / "data" / (key + ".pdf")))
@@ -125,6 +126,8 @@ def main():
         top, bottom = box[1] - 6, box[3] + 2  # little room below: the caption follows closely
         width = pdfs[key][page_number - 1].get_size()[0]
         box = [60, max(0, top), width - 60, bottom]
+        if extra:  # optional [x0, x1]: a figure beside wrapped body text
+            box[0], box[2] = extra[0]
         # Figures printed side by side share one crop: the labels of the second
         # go with the figure already made for the first.
         twin = next((block for block in contents if block.get("figure_from_text") is not None
