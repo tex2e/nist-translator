@@ -135,6 +135,15 @@ def convert_predicate(text):
         return head + "ありません"
     if pos == "助動詞" and ctype.startswith(("助動詞-レル", "助動詞-ラレル", "助動詞-セル", "助動詞-サセル")):
         return text[:-1] + "ます" if text.endswith("る") else None
+    if pos == "動詞" and last.surface in ("うる", "得る") and prev is not None and prev.feature.pos1 in ("動詞", "助動詞"):
+        # 〜しうる → 〜することがあります（「〜しえます」は硬く読みにくい）。ありうる → あり得ます
+        start = len(text) - len(last.surface) - len(prev.surface)
+        if prev.surface == "あり":
+            return text[:start] + "あり得ます"
+        base = verb_dictionary_form(prev) if prev.feature.pos1 == "動詞" else prev.surface + "る"
+        if base is None:
+            return None
+        return text[:start] + base + "ことがあります"
     if pos == "動詞":
         stem = masu_stem(last.surface, ctype)
         return head + stem + "ます" if stem else None
