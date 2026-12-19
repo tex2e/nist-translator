@@ -1,6 +1,6 @@
 """Keep official marks out of the published pages.
 
-    python scripts/withhold_marks.py LIST.json
+    python scripts/withhold_marks.py LIST.json [KEY ...]
 
 The NIST logo and the Department of Commerce seal are protected marks; this
 site is an unofficial translation and must not display them. LIST.json holds
@@ -11,6 +11,11 @@ for a photograph of people, ``other_logo`` for another organisation's logo,
 ``official_mark``; the page builder then prints a short note in place of the
 image, and the image file is removed from ``html/assets``. The block and its
 provenance stay in the data.
+
+LIST.json is ``reports/official-marks.json``: add the new entries to it, and name the
+document keys to process (``... reports/official-marks.json cswp-9``). Without KEY it processes
+every listed document, and a stale entry for an older document overwrites that document's
+current mark (sp800-76-2, 2026-12). Documents whose marks do not change are not rewritten.
 """
 
 import json
@@ -24,13 +29,17 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main():
     entries = json.loads(Path(sys.argv[1]).read_text())
+    only = set(sys.argv[2:])
     by_key = {}
     for key, identifier, mark in entries:
+        if only and key not in only:
+            continue
         by_key.setdefault(key, {})[identifier] = mark
     counts = Counter()
     for key, marks in sorted(by_key.items()):
         path = ROOT / "data" / (key + "-trans.json")
-        document = json.loads(path.read_text())
+        original = path.read_text()
+        document = json.loads(original)
         for block in document["contents"]:
             mark = marks.get(block["id"])
             if not mark:
@@ -43,7 +52,9 @@ def main():
                 if image.exists():
                     image.unlink()
                     counts["files removed"] += 1
-        path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n")
+        text = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
+        if text != original:
+            path.write_text(text)
     print(dict(counts))
 
 

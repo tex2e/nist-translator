@@ -64,7 +64,7 @@ LaTeX で組まれた PDF で fi の合字が落ちていれば `scripts/fix_los
 - Opus のサブエージェントが**全ページを原本の画像で**照合し、`<stem>.ops.json` を書きます。100 ページを超える資料はページ範囲で分け、同時に 4 つまで起動します。
 - `scripts/apply_repair_ops.py <ops> --dry-run` でエラーと `text not located` が無いことを確かめてから適用します。
 - 図の文字は `scripts/figure_from_text.py` で図に戻し、抽出漏れの図は追加します。
-- NIST ロゴ、商務省の紋章、人物写真、他組織のロゴ、第三者の画像は `scripts/withhold_marks.py` で非掲載にします。
+- NIST ロゴ、商務省の紋章、人物写真、他組織のロゴ、第三者の画像は非掲載にします。`[文書キー, ブロック ID, 種別]` を `reports/official-marks.json` に追記し、`scripts/withhold_marks.py reports/official-marks.json <文書キー>` を実行します。**文書キーを必ず付けます**（省くと、一覧にある他の資料の分類も書き換わります）。実行後、`git status` に対象以外の `data/*-trans.json` の変更が無いことを確かめます。
 - 第三者の著作物の節（NIST 以外のワークショップ論文・発表、© や転載許諾つきの再掲）は `scripts/withhold_sections.py` で非掲載にします。出席者名簿・連絡先一覧は個人情報として非掲載にします。米国政府機関の著作は掲載します。判断は `decisions.md` に記録します。
 - 図の説明は `scripts/figure_descriptions.py` で作ります。
 - 脚注を整えます。先に `scripts/footnote_refs.py --apply <stem>` で、本文にくっついた参照番号（`policies.7`）を `<sup>7</sup>` にします。report に出た判断の難しいものは、原本で確かめて直します。次に `scripts/footnote_kinds.py --apply <stem>` で、本文や数式として抽出された脚注を `footnote` にします。参照番号が `<sup>N</sup>` で、脚注が番号で始まっていれば、ページ生成時に参照と脚注が相互にリンクされ、脚注は参照元の節の最後にまとめられます（`src/nist_translater/footnotes.py`）。
@@ -120,7 +120,7 @@ codex を使えないときは、Opus で代行して公開しません。ここ
 ## 8. コミットと PR
 
 ```sh
-git add data/<stem>-trans.json data/<stem>-summary.json data/*-final-catalog.json html/
+git add data/<stem>-trans.json data/<stem>-summary.json data/*-final-catalog.json html/ reports/official-marks.json   # reports/official-marks.json は非掲載にした図があるときだけ
 git commit -m "翻訳: <資料番号> を追加"
 test -z "$(git config --get branch.claude/translate-nist-<stem>.merge)" || git branch --unset-upstream
 git push origin HEAD:refs/heads/claude/translate-nist-<stem>
