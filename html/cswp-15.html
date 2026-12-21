@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 15『耐量子暗号への備え：耐量子暗号アルゴリズムの採用と使用に伴う課題の探究』は、2021年に公開された、量子コンピューティングの進展が暗号技術に及ぼす影響と、耐量子暗号への移行に向けた課題を整理した白書です。実用的な量子コンピューターが登場すると、広く使われている公開鍵暗号アルゴリズムの安全性が破られ、現在それらで保護されている鍵や記録済みの通信、保存情報が暴露の危険にさらされると説明しています。耐量子暗号の標準化後には、署名や鍵のサイズ、処理量などの違いから「ドロップイン」の置き換えが難しく、暗号ライブラリ、ハードウェア、プロトコル、標準類の広い範囲に変更が必要になることを課題として挙げています。そのため組織には、公開鍵暗号がどこで何のために使われているかの一覧を作成し、影響を受ける標準やアプリケーションを特定することを移行計画の出発点として示し、最後に NIST が移行支援のために進める次のステップを述べています。">
+  <title>耐量子暗号への備え：耐量子暗号アルゴリズムの採用と使用に伴う課題の探究 | NIST CSWP 15 | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0002" title="Getting Ready for Post-Quantum Cryptography:" data-search="耐量子暗号への備え: getting ready for post-quantum cryptography:">耐量子暗号への備え:</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0001" title="Abstract" data-search="要旨 abstract">要旨</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0003" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0005" title="Disclaimer" data-search="免責事項 disclaimer">免責事項</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0007" title="Acknowledgement" data-search="謝辞 acknowledgement">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0009" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0011" title="Comments on this publication may be submitted to:" data-search="本刊行物に対する意見の提出先: comments on this publication may be submitted to:">本刊行物に対する意見の提出先:</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Table of Contents" data-search="目次 table of contents">目次</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0001" title="Cryptographic Technologies" data-search="暗号技術 cryptographic technologies">暗号技術</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0005" title="Impact of Quantum Computing Technology on Classical Cryptography" data-search="量子コンピューティング技術が古典暗号に与える影響 impact of quantum computing technology on classical cryptography">量子コンピューティング技術が古典暗号に与える影響</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0006" title="Post-Quantum Cryptography" data-search="耐量子暗号 post-quantum cryptography">耐量子暗号</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0004" title="Challenges Associated with Post-Quantum Cryptography" data-search="耐量子暗号に伴う課題 challenges associated with post-quantum cryptography">耐量子暗号に伴う課題</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0008" title="Planning for Migration to Post-Quantum Cryptography" data-search="耐量子暗号への移行計画 planning for migration to post-quantum cryptography">耐量子暗号への移行計画</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0009-b0005" title="Next Steps" data-search="次のステップ next steps">次のステップ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0010-b0001" title="References" data-search="参考文献 references">参考文献</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2021-04-28</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 15 日本語訳</span><span class="doc-panel-title" lang="en">Getting Ready for Post-Quantum Cryptography: Exploring Challenges Associated with Adopting and Using Post-Quantum Cryptographic Algorithms</span></h1>
+<p class="doc-panel-title-ja">耐量子暗号への備え：耐量子暗号アルゴリズムの採用と使用に伴う課題の探究</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/15/getting-ready-for-postquantum-cryptography/final">https://csrc.nist.gov/pubs/cswp/15/getting-ready-for-postquantum-cryptography/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.15">https://doi.org/10.6028/NIST.CSWP.15</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 15『耐量子暗号への備え：耐量子暗号アルゴリズムの採用と使用に伴う課題の探究』は、2021年に公開された、量子コンピューティングの進展が暗号技術に及ぼす影響と、耐量子暗号への移行に向けた課題を整理した白書です。実用的な量子コンピューターが登場すると、広く使われている公開鍵暗号アルゴリズムの安全性が破られ、現在それらで保護されている鍵や記録済みの通信、保存情報が暴露の危険にさらされると説明しています。耐量子暗号の標準化後には、署名や鍵のサイズ、処理量などの違いから「ドロップイン」の置き換えが難しく、暗号ライブラリ、ハードウェア、プロトコル、標準類の広い範囲に変更が必要になることを課題として挙げています。そのため組織には、公開鍵暗号がどこで何のために使われているかの一覧を作成し、影響を受ける標準やアプリケーションを特定することを移行計画の出発点として示し、最後に NIST が移行支援のために進める次のステップを述べています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Cybersecurity White Paper csrc.nist.gov</p><details class="source-image"><summary>原本PDFの抜粋画像</summary><img loading="lazy" decoding="async" src="assets/cswp-15/p0001-table-01.png" alt="原本 PDF p.1 の画像抜粋" width="953" height="27"></details><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティホワイトペーパー csrc.nist.gov</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Getting Ready for Post-Quantum Cryptography:</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+耐量子暗号への備え:</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Exploring Challenges Associated with Adopting and Using Post-Quantum Cryptographic Algorithms</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>耐量子暗号アルゴリズムの採用と使用に伴う課題の探究</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>William Barker Dakota Consulting Gaithersburg, MD</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>William Barker Dakota Consulting Gaithersburg, MD</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>William Polk Applied Cybersecurity Division Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>William Polk 情報技術研究所 応用サイバーセキュリティ部門</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Murugiah Souppaya Computer Security Division Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Murugiah Souppaya 情報技術研究所 コンピューターセキュリティ部門</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>April 28, 2021</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2021年4月28日</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from: https://doi.org/10.6028/NIST.CSWP.04282021</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物は次の場所から無料で入手できます: https://doi.org/10.6028/NIST.CSWP.04282021</p>        </div>
+      </section>
+      <section class="row source-only pair figure" id="pdf-p0001-b0009" aria-label="図表の英日対訳">
+<div class="block-label col-12">図表</div>        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="withheld-mark">[NIST logo — not reproduced on this unofficial site]</span><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=1">原本 PDF p.1</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>［NIST のロゴ。公的な標章のため、この非公式サイトには掲載していません。原本 PDF を参照してください。］</p>
+        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+要旨</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Cryptographic technologies are used throughout government and industry to authenticate the source and protect the confidentiality and integrity of information that we communicate and store. The paper describes the impact of quantum computing technology on classical cryptography, particularly on public-key cryptographic systems. This paper also introduces adoption challenges associated with post-quantum cryptography after the standardization process is completed. Planning requirements for migration to post-quantum cryptography are discussed. The paper concludes with NIST’s next steps for helping with the migration to post-quantum cryptography.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>暗号技術は、政府と産業界の全体で、情報の出所を認証し、私たちが通信・保存する情報の機密性と完全性を保護するために使用されています。本稿では、量子コンピューティング技術が古典暗号、とりわけ公開鍵暗号システムに与える影響を説明します。また、標準化プロセスの完了後に生じる、耐量子暗号の採用に伴う課題も紹介します。耐量子暗号への移行に向けた計画上の要件を論じ、最後に、耐量子暗号への移行を支援するための NIST の次のステップを示します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>crypto agility; cryptography; crypto transition; digital signatures; key establishment mechanism (KEM); post-quantum cryptography; public-key encryption; quantum resistant; quantum safe.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>暗号アジリティ；暗号；暗号の移行；デジタル署名；鍵確立メカニズム（KEM）；耐量子暗号；公開鍵暗号；量子耐性；量子安全。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Disclaimer</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+免責事項</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Any mention of commercial products or reference to commercial organizations is for information only; it does not imply recommendation or endorsement by NIST, nor does it imply that the products mentioned are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>商用製品への言及や商業組織への言及は、情報提供のみを目的としています。NIST による推奨や承認を意味するものではなく、言及された製品がその目的に利用可能な最良のものであることを必ずしも意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgement</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The authors wish to thank all of the individuals and organizations who provided comments, in particular Dusty Moody and Lily Chen from NIST and Brian LaMacchia from Microsoft.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著者らは、意見を寄せてくださったすべての個人と組織、とりわけ NIST の Dusty Moody 氏と Lily Chen 氏、Microsoft の Brian LaMacchia 氏に感謝します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Additional Information</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+追加情報</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For additional information on NIST’s Cybersecurity programs, projects, and publications, visit the Computer Security Resource Center, csrc.nist.gov. Information on other efforts at NIST and in the Information Technology Laboratory (ITL) is available at nist.gov and nist.gov/itl.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST のサイバーセキュリティのプログラム、プロジェクト、刊行物に関する追加情報は、コンピューターセキュリティリソースセンター（csrc.nist.gov）をご覧ください。NIST および情報技術研究所（ITL）におけるその他の取り組みに関する情報は、nist.gov および nist.gov/itl で入手できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Comments on this publication may be submitted to:</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+本刊行物に対する意見の提出先:</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0011-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology Attn: Applied Cybersecurity Division, Information Technology Laboratory 100 Bureau Drive (Mail Stop 2000) Gaithersburg, MD 20899-2000 Email: applied-crypto-pqc@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology Attn: Applied Cybersecurity Division, Information Technology Laboratory 100 Bureau Drive (Mail Stop 2000) Gaithersburg, MD 20899-2000 Email: applied-crypto-pqc@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0011-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All comments are subject to release under the Freedom of Information Act (FOIA).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>すべての意見は、情報自由法（FOIA）に基づいて公開される場合があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Table of Contents</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+目次</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0004-b0001">Cryptographic Technologies</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0004-b0001">暗号技術</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0004-b0005">Impact of Quantum Computing Technology on Classical Cryptography</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0004-b0005">量子コンピューティング技術が古典暗号に与える影響</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0005-b0006">Post-Quantum Cryptography</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0005-b0006">耐量子暗号</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0003-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0006-b0004">Challenges Associated with Post-Quantum Cryptography</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0006-b0004">耐量子暗号に伴う課題</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0003-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0007-b0008">Planning for Migration to Post-Quantum Cryptography</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0007-b0008">耐量子暗号への移行計画</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0003-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0009-b0005">Next Steps</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0009-b0005">次のステップ</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Cryptographic Technologies</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+暗号技術</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Cryptographic technologies are used throughout government and industry to authenticate the source and protect the confidentiality and integrity of information that we communicate and store. Cryptographic technologies include a broad range of protocols, schemes, and infrastructures, but they rely on a relatively small collection of cryptographic algorithms. Cryptographic algorithms are the information transformation engines at the heart of these cryptographic technologies.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>暗号技術は、政府と産業界の全体で、情報の出所を認証し、私たちが通信・保存する情報の機密性と完全性を保護するために使用されています。暗号技術には幅広いプロトコル、方式、インフラストラクチャが含まれますが、それらは比較的少数の暗号アルゴリズムに依存しています。暗号アルゴリズムは、これらの暗号技術の中核にある、情報を変換するエンジンです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Cryptographic algorithms are mathematical functions that transform data, generally using a variable called a key to protect information. The protection of these key variables is essential to the continued security of the protected data. In the case of symmetric cryptographic algorithms, the same key is used by both the originator and the recipient of cryptographically protected information. Symmetric keys must remain secret to maintain confidentiality; anyone with the key can recover the unprotected data. Asymmetric algorithms require the originator to use one key and the recipient to use a different but related key. One of these asymmetric keys (the private key) must be kept secret, but the other key (the public key) can be made public without degrading the security of the cryptographic process. These asymmetric algorithms are commonly called public-key algorithms.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>暗号アルゴリズムは、データを変換する数学的関数であり、一般に鍵と呼ばれる変数を用いて情報を保護します。保護対象のデータの安全性を維持するには、これらの鍵変数の保護が不可欠です。共通鍵暗号アルゴリズムでは、暗号で保護された情報の送信者と受信者の双方が同じ鍵を使用します。機密性を維持するには共通鍵を秘密に保たなければならず、その鍵を持つ者は誰でも、保護されていないデータを復元できます。非対称アルゴリズムでは、送信者が一方の鍵を使用し、受信者が、それとは異なるが関連する鍵を使用する必要があります。これらの非対称鍵の一方（秘密鍵）は秘密に保たなければなりませんが、もう一方の鍵（公開鍵）は、暗号処理の安全性を損なうことなく公開できます。これらの非対称アルゴリズムは、一般に公開鍵アルゴリズムと呼ばれます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Symmetric algorithms offer efficient processing for confidentiality and integrity, but key management (i.e., establishing and maintaining secrets known only to the communicating parties) poses a challenge. Symmetric algorithms offer weak proofs of origin since either party to an exchange can calculate the transformation. Asymmetric algorithms generally require more processing operations and time than are practical for providing confidentiality protection for more than very small volumes of data. However, these algorithms are practical for cryptographic key establishment and digital signature processes. In the case of public-key cryptography, one of the keys in a pair can be made public, and distribution of private keys is not needed. Asymmetric key algorithms can be used to establish pairwise keys and authenticate an entity and/or data source in many-to-many communications without demanding a secret channel for key distribution. As a result, most cryptographic entity or data source authentication and key establishment functions use public-key cryptography.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>共通鍵アルゴリズムは、機密性と完全性について効率的な処理を提供しますが、鍵管理（すなわち、通信当事者だけが知る秘密の確立と維持）が課題となります。共通鍵アルゴリズムは、やり取りの当事者のどちらも変換を計算できるため、出所の証明としては弱いものにとどまります。非対称アルゴリズムは、一般に、より多くの処理演算と時間を必要とし、ごく少量を超えるデータの機密性保護を提供するには実用的ではありません。しかし、これらのアルゴリズムは、暗号鍵の確立とデジタル署名の処理には実用的です。公開鍵暗号では、鍵ペアの一方の鍵を公開でき、秘密鍵を配布する必要がありません。非対称鍵アルゴリズムを使用すると、鍵配布のための秘密のチャネルを必要とせずに、ペアワイズ鍵を確立し、多対多の通信においてエンティティやデータの出所を認証できます。その結果、エンティティやデータの出所の暗号による認証と鍵確立の機能の大半は、公開鍵暗号を使用しています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Impact of Quantum Computing Technology on Classical Cryptography</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+量子コンピューティング技術が古典暗号に与える影響</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>From time to time, the discovery of a cryptographic weakness, constraints imposed by dependent technologies, or advances in the technologies that support cryptanalysis make it necessary to replace a legacy cryptographic algorithm. Most algorithms on which we depend are used worldwide in components of many different communications, processing, and storage systems. Many information systems lack crypto agility—that is, they are not designed to encourage support of rapid adaptations of new cryptographic primitives and algorithms without making significant changes to the system&#x27;s infrastructure. As a result, an organization may not possess complete control over its cryptographic mechanisms and processes so that it can make accurate alterations to them without involving intense manual effort.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>暗号の脆弱性の発見、依存する技術によって課される制約、暗号解読を支える技術の進歩により、レガシーな暗号アルゴリズムを置き換える必要が生じることが時折あります。私たちが依存するアルゴリズムの大半は、世界中のさまざまな通信・処理・保存システムの構成要素で使用されています。多くの情報システムには暗号アジリティがありません。つまり、システムのインフラストラクチャに大幅な変更を加えることなく、新しい暗号プリミティブやアルゴリズムへの迅速な適応を促すようには設計されていません。その結果、組織は、多大な手作業を伴わずに暗号メカニズムとプロセスを正確に変更できるほど、それらを完全に制御できていない場合があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>While some components of some systems tend to be replaced by improved components on a relatively frequent basis (e.g., cell phones), other components are expected to remain in place for a decade or more (e.g., components in electricity generation and distribution systems). Communications interoperability and records archiving requirements introduce additional constraints on system components. As a general rule, cryptographic algorithms cannot be replaced until all components of a system are prepared to process the replacement. Updates to protocols, schemes, and infrastructures often must be implemented when introducing new cryptographic algorithms. Consequently, algorithm replacement can be extremely disruptive and often takes decades to complete.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>システムの一部の構成要素は、比較的頻繁に改良版へ置き換えられる傾向がありますが（例: 携帯電話）、10 年以上そのまま使われると想定される構成要素もあります（例: 発電・配電システムの構成要素）。通信の相互運用性と記録のアーカイブの要件は、システムの構成要素に追加の制約をもたらします。一般原則として、暗号アルゴリズムは、システムのすべての構成要素が置き換え後のアルゴリズムを処理できる状態になるまで、置き換えることができません。新しい暗号アルゴリズムを導入する際には、プロトコル、方式、インフラストラクチャの更新も実施しなければならないことが多くあります。その結果、アルゴリズムの置き換えは極めて混乱を招くものとなり、完了までに数十年を要することもよくあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Continued progress in the development of quantum computing foreshadows a particularly disruptive cryptographic transition. All widely used public-key cryptographic algorithms are theoretically vulnerable to attacks based on Shor’s algorithm, but the algorithm depends upon operations that can only be achieved by a large-scale quantum computer. Practical quantum computing, when available to cyber adversaries, will break the security of nearly all modern public-key cryptographic systems.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>量子コンピューティングの開発が着実に進展していることは、特に混乱を招く暗号の移行の前兆です。広く使われているすべての公開鍵暗号アルゴリズムは、理論上、Shor のアルゴリズムに基づく攻撃に対して脆弱ですが、このアルゴリズムは、大規模な量子コンピューターでしか実現できない演算に依存しています。実用的な量子コンピューティングがサイバー敵対者の手に渡れば、現代の公開鍵暗号システムのほぼすべての安全性が破られることになります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Consequently, all secret symmetric keys and private asymmetric keys that are now protected using current public-key algorithms, as well as the information protected under those keys, will be subject to exposure. This includes all recorded communications and other stored information protected by those public-key algorithms. Any information still considered to be private or otherwise sensitive will be vulnerable to exposure and undetected modification.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>したがって、現在の公開鍵アルゴリズムを使用して保護されているすべての共通鍵と非対称鍵の秘密鍵、およびそれらの鍵で保護されている情報は、暴露の危険にさらされます。これには、それらの公開鍵アルゴリズムで保護されている、記録されたすべての通信やその他の保存情報が含まれます。現在も非公開またはその他の理由で機微と見なされている情報は、いずれも暴露や、検知されない改ざんに対して脆弱になります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Once exploitation of Shor’s algorithm becomes practical, protecting stored keys and data will require re-encrypting them with a quantum-resistant algorithm and deleting or physically securing “old” copies (e.g., backups). Integrity and sources of information will become unreliable unless they are processed or encapsulated (e.g., re-signed or timestamped) using a mechanism that is not vulnerable to quantum computing-based attacks. Nothing can be done to protect the confidentiality of encrypted material that was previously stored by an adversary.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Shor のアルゴリズムの悪用が実用的になった場合、保存されている鍵とデータを保護するには、量子耐性アルゴリズムでそれらを再暗号化し、「古い」コピー（例: バックアップ）を削除するか物理的に保護する必要があります。情報の完全性と出所は、量子コンピューティングに基づく攻撃に対して脆弱でないメカニズムを使用して処理またはカプセル化（例: 再署名やタイムスタンプの付与）されない限り、信頼できなくなります。敵対者が過去に保存した暗号化済みの素材の機密性を保護するために、できることは何もありません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Many cryptographic researchers have contributed to the development of algorithms whose security is not degraded by Shor’s algorithm or other known quantum computing algorithms. These algorithms are sometimes referred to as quantum resistant, but our understanding of quantum computing’s capabilities is almost certainly incomplete. This paper refers to cryptographic algorithms designed for a world with practical quantum computing as post-quantum algorithms.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>多くの暗号研究者が、Shor のアルゴリズムやその他の既知の量子コンピューティングアルゴリズムによって安全性が低下しないアルゴリズムの開発に貢献してきました。これらのアルゴリズムは量子耐性と呼ばれることがありますが、量子コンピューティングの能力に関する私たちの理解は、ほぼ間違いなく不完全です。本稿では、実用的な量子コンピューティングが存在する世界のために設計された暗号アルゴリズムを、耐量子アルゴリズムと呼びます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Post-Quantum Cryptography</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+耐量子暗号</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>As reflected in NIST’s 2016 Report on Post-Quantum Cryptography [1] and 2020 Status Report on the Second Round of the NIST Post-Quantum Cryptography Standardization Process [2], work on the development of post-quantum public-key cryptographic standards is underway, and the algorithm selection process is well in hand. Algorithm selection is expected to be completed in the next year or two, and work on standards and implementation guidelines will proceed expeditiously. However, experience has shown that, in the best case, 5 to 15 or more years will elapse after the publication of cryptographic standards before a full implementation of those standards is completed. Unfortunately, the implementation of post-quantum public-key standards is likely to be more problematic than the introduction of new classical cryptographic algorithms. In the absence of significant implementation planning, it may be decades before the community replaces most of the vulnerable public-key systems currently in use.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST の 2016 年の Report on Post-Quantum Cryptography [1] と、2020 年の Status Report on the Second Round of the NIST Post-Quantum Cryptography Standardization Process [2] に示されているとおり、耐量子公開鍵暗号標準の策定作業は進行中であり、アルゴリズムの選定プロセスは順調に進んでいます。アルゴリズムの選定は今後 1〜2 年で完了する見込みであり、標準および実装ガイドラインの作業は迅速に進められます。しかし、これまでの経験から、最良の場合でも、暗号標準の公表後、その標準の完全な実装が完了するまでに 5 年から 15 年以上かかることがわかっています。残念ながら、耐量子公開鍵標準の実装は、新しい古典暗号アルゴリズムの導入よりも困難になる可能性が高くあります。十分な実装計画がなければ、現在使用されている脆弱な公開鍵システムの大半をコミュニティが置き換えるまでに、数十年かかる可能性があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The most critical functions that currently require public-key cryptography are key establishment (i.e., the secure generation, acquisition, and management of keys) and digital signature applications. It would be ideal to have “drop-in” replacements for quantum-vulnerable algorithms (e.g., RSA and Diffie-Helman) for each of these purposes. There are multiple candidate classes for post-quantum cryptography.<sup class="fnref"><a href="#pdf-p0006-b0007" data-fn="pdf-p0006-b0007" aria-label="脚注 1">1</a></sup> Unfortunately, each class has at least one requirement for secure implementation that makes drop-in replacement unsuitable.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>現在、公開鍵暗号を必要とする最も重要な機能は、鍵確立（すなわち、鍵の安全な生成、取得、管理）とデジタル署名のアプリケーションです。これらの各用途について、量子脆弱なアルゴリズム（例: RSA や Diffie-Hellman）の「ドロップイン」な置き換えがあることが理想的です。耐量子暗号には複数の候補クラスがあります。<sup class="fnref"><a href="#pdf-p0006-b0007" data-fn="pdf-p0006-b0007" aria-label="脚注 1">1</a></sup>残念ながら、どのクラスにも、安全な実装のための要件が少なくとも 1 つあり、ドロップインによる置き換えには適していません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For example, some candidates have excessively large signature sizes, involve excessive processing, require very large public and/or private keys, require operations that are asymmetric between sending and receiving parties and require the responder to generate a message based on the initiator’s public value, and/or involve other uncertainties with respect to computational results. Depending on the algorithm and the operation using that algorithm, secure implementation may need to address issues such as public-key validation, public-key reuse, decryption failure even when all parameters are correctly implemented, and the need to select new auxiliary functions (e.g., hash functions used with public-key algorithms for digital signature). Even where secure operation is possible, performance and scalability issues may demand significant modifications to protocols and infrastructures.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>たとえば、一部の候補には、署名サイズが過度に大きい、処理が過度に多い、非常に大きな公開鍵や秘密鍵（またはその両方）が必要である、送信側と受信側とで非対称な演算が必要であり、応答側がイニシエーターの公開値に基づいてメッセージを生成する必要がある、計算結果に関するその他の不確実性を伴う、などの特徴があります。アルゴリズムとそれを用いる演算によっては、安全な実装において、公開鍵の検証、公開鍵の再利用、すべてのパラメーターが正しく実装されていても発生する復号の失敗、新しい補助関数（例: デジタル署名のために公開鍵アルゴリズムとともに使用されるハッシュ関数）を選択する必要性といった問題に対処しなければならない場合があります。安全な運用が可能な場合でも、性能やスケーラビリティの問題から、プロトコルやインフラストラクチャの大幅な変更が必要になる場合があります。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0006-b0007" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">1</span>Examples of candidate classes include solving the shortest vector problem in a lattice, learning with errors, solving systems of multivariate quadratic equations over finite fields, finding isogenies between elliptic curves, decoding problems in an error-correcting code, and using stateful and stateless hash-based signatures or signatures using symmetric-key primitives.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=6">原本 PDF p.6</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">1</span>候補クラスの例としては、格子における最短ベクトル問題の解法、誤りを伴う学習、有限体上の多変数 2 次方程式系の解法、楕円曲線間の同種写像の探索、誤り訂正符号における復号問題、ステートフルおよびステートレスなハッシュベース署名、共通鍵プリミティブを用いた署名があります。<div class="fn-backrefs"><a href="#pdf-p0006-b0002" aria-label="脚注 1 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Challenges Associated with Post-Quantum Cryptography</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+耐量子暗号に伴う課題</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>As discussed in Lidong Chen’s article, “Cryptography Standards in Quantum Time: New Wine in an Old Wineskin?” [3], it is likely that future post-quantum cryptographic standards will specify multiple algorithms for different applications because of differing implementation constraints (e.g., sensitivity to large signature size or large keys). For example, the signature or key size might not be a problem for some applications but be unacceptable in others. In such cases, NIST standards could recognize the need for different applications to deploy different algorithms. On the other hand, existing protocols might need to be modified to handle larger signatures or key sizes (e.g., using message segmentation). Implementations of new applications will need to accommodate the demands of post-quantum cryptography and allow the new schemes to adapt to them. In fact, post-quantum cryptographic requirements may actually shape some future application standards.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Lidong Chen の記事 "Cryptography Standards in Quantum Time: New Wine in an Old Wineskin?" [3] で論じられているように、将来の耐量子暗号標準は、実装上の制約（例: 大きな署名サイズや大きな鍵への敏感さ）の違いにより、用途ごとに異なる複数のアルゴリズムを規定する可能性が高くあります。たとえば、署名や鍵のサイズが、一部のアプリケーションでは問題にならなくても、他のアプリケーションでは許容できない場合があります。そのような場合、NIST の標準は、アプリケーションごとに異なるアルゴリズムを展開する必要があることを認める可能性があります。一方、既存のプロトコルは、より大きな署名や鍵のサイズを扱えるように（例: メッセージの分割を用いて）修正する必要があるかもしれません。新しいアプリケーションの実装は、耐量子暗号の要求に対応する必要があり、新しい方式がそれらに適応できるようにする必要があります。実際、耐量子暗号の要件が、将来のアプリケーション標準の一部を形作る可能性もあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The replacement of algorithms generally requires changing or replacing cryptographic libraries, implementation validation tools, hardware that implements or accelerates algorithm performance, dependent operating system and application code, communications devices and protocols, and user and administrative procedures. Security standards, procedures, and best practice documentation need to be changed or replaced, as do installation, configuration, and administration documentation. When a decision is made to replace an algorithm, it is necessary to develop a playbook that takes all of these factors into consideration. Some elements of the playbook are dependent on the characteristics of both the algorithms being replaced and the replacement algorithms. Other elements needed for developing a detailed migration playbook can be determined before the replacement algorithms are selected and documented—for example, discovery and documentation of systems, applications, protocols, and other infrastructure and usage elements that use or are dependent on the algorithms being replaced.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>アルゴリズムの置き換えには、一般に、暗号ライブラリ、実装の検証ツール、アルゴリズムの性能を実装または高速化するハードウェア、依存するオペレーティングシステムやアプリケーションのコード、通信機器やプロトコル、ユーザーおよび管理上の手順を変更または置き換える必要があります。セキュリティの標準、手順、ベストプラクティスの文書も、インストール、構成、管理に関する文書と同様に、変更または置き換える必要があります。アルゴリズムを置き換えると決定した場合、これらの要因をすべて考慮したプレイブックを作成する必要があります。プレイブックの要素の中には、置き換えられるアルゴリズムと置き換え後のアルゴリズムの双方の特性に依存するものがあります。詳細な移行プレイブックの作成に必要なその他の要素は、置き換え後のアルゴリズムが選定される前に決定し、文書化できます。たとえば、置き換えられるアルゴリズムを使用している、またはそれに依存している、システム、アプリケーション、プロトコル、その他のインフラストラクチャや利用要素の発見と文書化です。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>A prerequisite for migrating from the current set of public-key algorithms to post-quantum algorithms is to identify where and for what purpose public-key cryptography is being used. Public-key cryptography has been integrated into existing computer and communications hardware, operating systems, application programs, communications protocols, key infrastructures, and access control mechanisms. Examples of public-key cryptography uses include:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>現在の公開鍵アルゴリズムの集合から耐量子アルゴリズムへ移行するための前提条件は、公開鍵暗号がどこで、どのような目的で使用されているかを特定することです。公開鍵暗号は、既存のコンピューターおよび通信のハードウェア、オペレーティングシステム、アプリケーションプログラム、通信プロトコル、鍵インフラストラクチャ、アクセス制御メカニズムに組み込まれています。公開鍵暗号の用途の例には、次のものがあります。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Digital signatures used to provide source authentication and integrity authentication as well as support the non-repudiation of messages, documents, or stored data</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">メッセージ、文書、保存データの出所認証と完全性認証を提供し、否認防止を支援するために使用されるデジタル署名</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Identity authentication processes used to establish an authenticated communication session or authorization to perform a particular action</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">認証済みの通信セッションの確立や、特定の操作を行うための認可に使用される、識別情報の認証プロセス</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Key transport of symmetric keys (e.g., key-wrapping, data encryption, and message authentication keys) and other keying material (e.g., initialization vectors)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">共通鍵（例: 鍵ラッピング鍵、データ暗号化鍵、メッセージ認証鍵）およびその他の鍵素材（例: 初期化ベクトル）の鍵輸送</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Privilege authorization processes</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">権限の認可プロセス</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Many information technology (IT) and operational technology (OT) systems are dependent on public-key cryptography, but many organizations have no inventory of where that cryptography is used. This makes it difficult to determine where and with what priority post-quantum algorithms will need to replace the current public-key systems. Tools are urgently needed to facilitate the discovery of where and how public-key cryptography is being used in existing technology infrastructures.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>多くの情報技術（IT）システムや制御技術（OT）システムは公開鍵暗号に依存していますが、多くの組織は、その暗号がどこで使用されているかの一覧を持っていません。このため、耐量子アルゴリズムが現行の公開鍵システムをどこで、どのような優先順位で置き換える必要があるかを判断することが困難になっています。既存の技術インフラストラクチャにおいて、公開鍵暗号がどこで、どのように使用されているかを発見しやすくするツールが緊急に必要とされています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Similarly, cybersecurity standards and guidelines and the operational directives and mandates derived from them generally specify or presume the use of public-key cryptography. There is currently no inventory of these that can guide updates to the standards, guidelines, and regulations necessary to accommodate the migration to post-quantum cryptography.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>同様に、サイバーセキュリティの標準やガイドライン、およびそれらから派生する運用上の指令や義務は、一般に公開鍵暗号の使用を規定または前提としています。現在のところ、これらの一覧はなく、耐量子暗号への移行に対応するために必要な標準、ガイドライン、規制の更新を導くことができません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Planning for Migration to Post-Quantum Cryptography</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+耐量子暗号への移行計画</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Determining where migration to post-quantum cryptography will be required involves certain initial discovery steps for the development of migration roadmaps. These include the identification of affected standards by standards developing organizations (SDOs) and consortia, and the identification of critical applications and protocols on both an enterprise and sector-wide basis. Examples include:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>耐量子暗号への移行がどこで必要になるかを判断するには、移行ロードマップを策定するための初期の発見ステップがいくつか必要です。これには、標準開発組織（SDO）やコンソーシアムによる影響を受ける標準の特定と、エンタープライズおよびセクター全体の双方における重要なアプリケーションやプロトコルの特定が含まれます。例には次のものがあります。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Outreach to SDOs to raise awareness of necessary algorithm and dependent protocol changes (e.g., Internet Engineering Task Force [IETF], International Organization for Standardization/International Electrotechnical Commission [ISO/IEC], American National Standards Institute/International Committee for Information Technology Standards [ANSI/INCITS], Trusted Computing Group [TCG])</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">必要なアルゴリズムや依存するプロトコルの変更について認識を高めるための SDO への働きかけ（例: Internet Engineering Task Force [IETF]、International Organization for Standardization/International Electrotechnical Commission [ISO/IEC]、American National Standards Institute/International Committee for Information Technology Standards [ANSI/INCITS]、Trusted Computing Group [TCG]）</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Discovery of all instances where Federal Information Processing Standards<sup class="fnref"><a href="#pdf-p0008-b0021" data-fn="pdf-p0008-b0021" aria-label="脚注 2">2</a></sup> and NIST Special Publication 800-series documents<sup class="fnref"><a href="#pdf-p0008-b0022" data-fn="pdf-p0008-b0022" aria-label="脚注 3">3</a></sup> will need to be updated or replaced</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">連邦情報処理標準（Federal Information Processing Standards）<sup class="fnref"><a href="#pdf-p0008-b0021" data-fn="pdf-p0008-b0021" aria-label="脚注 2">2</a></sup>および NIST Special Publication 800 シリーズの文書<sup class="fnref"><a href="#pdf-p0008-b0022" data-fn="pdf-p0008-b0022" aria-label="脚注 3">3</a></sup>のうち、更新または置き換えが必要になるすべての箇所の発見</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Identification of automated discovery tools to assist organizations in identifying where and how public-key cryptography is being used in their systems</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">組織が、システムで公開鍵暗号がどこで、どのように使用されているかを特定するのを支援する、自動発見ツールの特定</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Development of an inventory of where and for what public-key cryptography is being used in enterprises</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">エンタープライズにおいて公開鍵暗号がどこで、何のために使用されているかの一覧の作成</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Once SDOs and consortia have discovered the set of standards rendered insecure by quantum computing or incomplete due to the introduction of post-quantum algorithms (e.g., configuration guidelines), they can begin prioritizing work. In addition, standards bodies may wish to develop implementation strategies to guide future work. For example, architectural documents for a post-quantum version of a critical protocol could be developed after identifying the candidate algorithm class (e.g., lattice algorithms) before the specific algorithm has been selected.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>SDO とコンソーシアムが、量子コンピューティングによって安全でなくなった標準、または耐量子アルゴリズムの導入によって不完全になった標準（例: 構成ガイドライン）の集合を発見したなら、作業の優先順位付けを始められます。加えて、標準化団体は、今後の作業の指針となる実装戦略の策定を検討してもよいです。たとえば、重要なプロトコルの耐量子版についてのアーキテクチャ文書は、具体的なアルゴリズムが選定される前であっても、候補となるアルゴリズムのクラス（例: 格子アルゴリズム）が特定された後であれば、作成できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Once an enterprise has discovered where and for what it is employing public-key cryptography, it can determine the use characteristics, such as:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>エンタープライズは、公開鍵暗号がどこで、何のために使用されているかを発見したなら、次のような利用特性を判断できます。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Current key sizes and hardware/software limits on future key sizes and signature sizes</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">現在の鍵サイズ、および将来の鍵サイズと署名サイズに対するハードウェア／ソフトウェア上の制限</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Latency and throughput thresholds</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">レイテンシとスループットのしきい値</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Processes and protocols used for crypto negotiation</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">暗号のネゴシエーションに使用されるプロセスとプロトコル</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Current key establishment handshake protocols</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">現在の鍵確立ハンドシェイクプロトコル</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Where each cryptographic process is taking place in the stack</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">各暗号プロセスがスタックのどこで行われているか</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">How each cryptographic process is invoked (e.g., a call to a crypto library, a process embedded in the operating system, a call to an application, cryptography as a service)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">各暗号プロセスがどのように呼び出されるか（例: 暗号ライブラリの呼び出し、オペレーティングシステムに組み込まれたプロセス、アプリケーションの呼び出し、サービスとしての暗号）</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Whether the implementation supports the notion of crypto agility</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">実装が暗号アジリティの概念をサポートしているかどうか</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Whether the implementation may be updated through software</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">実装をソフトウェアで更新できるかどうか</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Suppliers and owners of each cryptographic hardware/software/process</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">各暗号ハードウェア／ソフトウェア／プロセスのサプライヤーと所有者</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Sources of keys and certificates</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">鍵と証明書の入手元</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Contractual and legal conditions imposed by and on the supplier</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">サプライヤーによって、またサプライヤーに対して課される、契約上および法的な条件</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Whether the use of the implementation requires validation under the Cryptographic Module Validation Program (CMVP)<sup class="fnref"><a href="#pdf-p0008-b0023" data-fn="pdf-p0008-b0023" aria-label="脚注 4">4</a></sup></span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">実装の使用に暗号モジュール検証プログラム（CMVP）<sup class="fnref"><a href="#pdf-p0008-b0023" data-fn="pdf-p0008-b0023" aria-label="脚注 4">4</a></sup>に基づく検証が必要かどうか</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Support lifetime or expected end-of-life of the implementation, if stated by the vendor</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ベンダーが明示している場合の、実装のサポート期間または想定される寿命の終了時期</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Intellectual property impacts of the migration</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">移行が知的財産に与える影響</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Sensitivity of the information that is being protected</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">保護されている情報の機微性</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This work could be extended to sector-specific use characteristics once sufficient enterprises have performed this discovery step to ensure representative results.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この作業は、十分な数のエンタープライズがこの発見ステップを実施し、代表的な結果が得られるようになれば、セクター固有の利用特性にまで拡張できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Once these characteristics have been identified, it may be possible to postulate future requirements and priorities. It is possible that derivation of requirements can be assisted by using the current libraries for anticipated post-quantum algorithms and conformance tools (e.g., known answer tests for anticipated post-quantum algorithms). Cryptographic algorithm migrations need to be orchestrated. Any migration playbook will need to consider interoperability requirements as well as the sensitivity of the information. Any development of enterprise requirements and priorities needs to take user requirements and customer requirements into consideration.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これらの特性が特定されたなら、将来の要件と優先順位を想定できる可能性があります。要件の導出は、想定される耐量子アルゴリズム向けの現行ライブラリや適合性ツール（例：想定される耐量子アルゴリズム向けの既知解テスト）を使うことで支援できる可能性があります。暗号アルゴリズムの移行は、調整して進める必要があります。移行プレイブックでは、情報の機微性だけでなく、相互運用性の要件も考慮する必要があります。組織の要件と優先順位を策定する際には、ユーザーの要件と顧客の要件を考慮に入れる必要があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Once future requirements have been postulated, the results can be used to identify appropriate algorithms from the set that is selected for standardization. In some cases, migration of current uses of public-key cryptography from classical algorithms to post-quantum algorithms may involve multi-step processes, with intermediate stages such as utilization of hybrid algorithms (combinations of classical quantum-vulnerable and quantum-resistant public-key algorithms). Where the requirements are defined early enough, they can be fed into the standards development and coordination process and the processes for developing implementation guidelines, recommendations, and protocols. Where it is not currently underway, the initial discovery effort should begin as soon as possible.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>将来の要件が想定されたなら、その結果を使用して、標準化のために選定されたアルゴリズムの集合から適切なアルゴリズムを特定できます。場合によっては、現在の公開鍵暗号の用途を古典アルゴリズムから耐量子アルゴリズムへ移行するには、ハイブリッドアルゴリズム（古典的で量子脆弱な公開鍵アルゴリズムと量子耐性のある公開鍵アルゴリズムの組み合わせ）の利用といった中間段階を伴う、複数段階のプロセスが必要になることがあります。要件が十分に早く定義されれば、それらを標準策定・調整プロセスや、実装ガイドライン、推奨事項、プロトコルを策定するプロセスに反映できます。まだ着手していない場合は、初期の発見作業をできるだけ早く開始すべきです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>We cannot accurately predict when a quantum computer capable of executing Shor’s algorithm will be available to adversaries, but we need to be prepared for it as many years in advance as is practical. As previously stated, when that day comes, all secret and private keys that are protected using the current public-key algorithms—and all available information protected under those keys—will be subject to exposure. We need to determine where, why, and with what priority vulnerable public-key algorithms will need to be replaced, and we need to understand the constraints that apply to specific use cases. These initial steps in developing and implementing algorithm migration playbooks can and should begin immediately.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Shor のアルゴリズムを実行できる量子コンピューターが敵対者の手に渡る時期を正確に予測することはできませんが、実用的な範囲でできる限り何年も前から備えておく必要があります。前述のとおり、その日が来れば、現在の公開鍵アルゴリズムで保護されているすべての共通鍵と秘密鍵、およびそれらの鍵で保護されている利用可能なすべての情報が、危殆化の対象となります。脆弱な公開鍵アルゴリズムをどこで、なぜ、どのような優先順位で置き換える必要があるかを判断する必要があり、特定のユースケースに適用される制約を理解する必要があります。アルゴリズム移行プレイブックの策定と実施におけるこれらの初期ステップは、直ちに開始できますし、開始すべきです。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0008-b0021" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">2</span>https://csrc.nist.gov/publications/fips<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">2</span>https://csrc.nist.gov/publications/fips<div class="fn-backrefs"><a href="#pdf-p0008-b0001" aria-label="脚注 2 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0008-b0022" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">3</span>https://csrc.nist.gov/publications/sp800<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">3</span>https://csrc.nist.gov/publications/sp800<div class="fn-backrefs"><a href="#pdf-p0008-b0001" aria-label="脚注 3 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0008-b0023" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">4</span>https://csrc.nist.gov/projects/cryptographic-module-validation-program<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=8">原本 PDF p.8</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">4</span>https://csrc.nist.gov/projects/cryptographic-module-validation-program<div class="fn-backrefs"><a href="#pdf-p0008-b0017" aria-label="脚注 4 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Next Steps</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+次のステップ</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST hosted a virtual workshop<sup class="fnref"><a href="#pdf-p0009-b0008" data-fn="pdf-p0009-b0008" aria-label="脚注 5">5</a></sup> to address these and other considerations associated with developing roadmaps for migrating from legacy cryptographic algorithms to replacement algorithms. This final paper and the findings from the workshop will help NIST and industry partners develop guidance for a migration playbook and a potential NCCoE project.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST は、レガシーな暗号アルゴリズムから置き換え後のアルゴリズムへの移行ロードマップ策定に関連するこれらの考慮事項などを扱うため、バーチャルワークショップ<sup class="fnref"><a href="#pdf-p0009-b0008" data-fn="pdf-p0009-b0008" aria-label="脚注 5">5</a></sup>を開催しました。この最終版の論文とワークショップでの知見は、NIST と産業界のパートナーが、移行プレイブックに関するガイダンスや、NCCoE プロジェクトの可能性についてのガイダンスを策定するのに役立ちます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>We invite your participation in the Applied Cryptography Community of Interest and your suggestions regarding this white paper, workshops, and other near-term activities like the migration playbook. Please join the Community of Interest by sending an email to applied-crypto-pqc@nist.gov.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Applied Cryptography Community of Interest へのご参加と、本ホワイトペーパー、ワークショップ、および移行プレイブックのようなその他の短期的な活動に対するご提案をお待ちしています。Community of Interest への参加は、applied-crypto-pqc@nist.gov にメールを送ってください。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0008" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">5</span>https://www.nccoe.nist.gov/events/virtual-workshop-considerations-migrating-post-quantum-cryptographic-algorithms<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">5</span>https://www.nccoe.nist.gov/events/virtual-workshop-considerations-migrating-post-quantum-cryptographic-algorithms<div class="fn-backrefs"><a href="#pdf-p0009-b0006" aria-label="脚注 5 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0010-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] Chen L, Jordan S, Liu Y-K, Moody D, Peralta R, Perlner R, Smith-Tone D (2016) Report on Post-Quantum Cryptography. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Internal Report (NISTIR) 8105. https://doi.org/10.6028/NIST.IR.8105</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] Chen L, Jordan S, Liu Y-K, Moody D, Peralta R, Perlner R, Smith-Tone D (2016) Report on Post-Quantum Cryptography. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Internal Report (NISTIR) 8105. https://doi.org/10.6028/NIST.IR.8105</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] Alagic G, Alperin-Sheriff J, Apon D, Cooper D, Dang Q, Kelsey J, Liu Y-K, Miller C, Moody D, Peralta R, Perlner R, Robinson A, Smith-Tone D (2020) Status Report on the Second Round of the NIST Post-Quantum Cryptography Standardization Process. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Internal Report (NISTIR) 8309. https://doi.org/10.6028/NIST.IR.8309</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] Alagic G, Alperin-Sheriff J, Apon D, Cooper D, Dang Q, Kelsey J, Liu Y-K, Miller C, Moody D, Peralta R, Perlner R, Robinson A, Smith-Tone D (2020) Status Report on the Second Round of the NIST Post-Quantum Cryptography Standardization Process. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Internal Report (NISTIR) 8309. https://doi.org/10.6028/NIST.IR.8309</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] Chen L (2017) Cryptography Standards in Quantum Time: New Wine in an Old Wineskin? IEEE Security &amp; Privacy 15(4):51-57. https://doi.org/10.1109/MSP.2017.3151339</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] Chen L (2017) Cryptography Standards in Quantum Time: New Wine in an Old Wineskin? IEEE Security &amp; Privacy 15(4):51-57. https://doi.org/10.1109/MSP.2017.3151339</p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.04282021.pdf">National Institute of Standards and Technology, CSWP 15</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 15";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
