@@ -1,0 +1,1730 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 30『管理策評価のための自動化支援：プロジェクトの最新状況とビジョン』は、2023年に公開された、管理策評価の自動化を支援する NIST IR 8011 シリーズの 2023 年の内部レビューの所見の一部をまとめ、今後の展開を示した白書です。IR 8011 の方法論については、ワークフローの再構成、管理策の解説（Discussion）の文章を含むようにしたキーワード検索の拡張、そして任意の管理策ベースのフレームワークで使えるようにするセキュリティフレームワークの抽象化という 3 つの更新が予定されており、攻撃ステップから防御ステップ、機能的能力、サブ能力、望ましい状態、欠陥チェックへと段階的に整理されます。シリーズの新しい題名は Automation Support for Control Assessments となり、「ブロックステップ」を「防御ステップ」に置き換えるなど用語も更新されるほか、開発者や採用者が協力する関心コミュニティ（CoI）の設立や、付属ウェブサイトである IR 8011 ポータルの開設が提案されています。IR 8011 の実運用化は GRC ツールの開発者などのソリューション提供者が担うとされ、欠陥チェックの GRC ソリューションへの統合や内部での自動化された評価などの想定される実装が付録で示されており、管理策のテストはインタビューや調査などの他の評価方法を補完するものと位置づけられています。">
+  <title>管理策評価のための自動化支援：プロジェクトの最新状況とビジョン | NIST CSWP 30 | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0002" title="Automation Support for Control Assessments" data-search="管理策評価のための自動化支援 automation support for control assessments">管理策評価のための自動化支援</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Abstract" data-search="概要 abstract">概要</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0003" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0001" title="Table of Contents" data-search="目次 table of contents">目次</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0017" title="List of Tables" data-search="表の一覧 list of tables">表の一覧</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0019" title="List of Figures" data-search="図の一覧 list of figures">図の一覧</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001" title="Acknowledgments" data-search="謝辞 acknowledgments">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0003" title="Terminology and Conventions" data-search="用語と表記 terminology and conventions">用語と表記</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0001" title="1. Introduction" data-search="1. はじめに 1. introduction">1. はじめに</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0001" title="2. Updates to the IR 8011 Methodology" data-search="2. ir 8011 の方法論の更新 2. updates to the ir 8011 methodology">2. IR 8011 の方法論の更新</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0008-b0007" title="2.1. Logical Workflow6" data-search="2.1. 論理ワークフロー6 2.1. logical workflow6">2.1. 論理ワークフロー6</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0009-b0023" title="2.2. Keyword Searches" data-search="2.2. キーワード検索 2.2. keyword searches">2.2. キーワード検索</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0009-b0027" title="2.3. Security Framework Abstraction" data-search="2.3. セキュリティフレームワークの抽象化 2.3. security framework abstraction">2.3. セキュリティフレームワークの抽象化</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0011-b0004" title="2.4. Support for Other Control-Based Frameworks" data-search="2.4. 他の管理策ベースのフレームワークへの対応 2.4. support for other control-based frameworks">2.4. 他の管理策ベースのフレームワークへの対応</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0012-b0001" title="3. Updated Guidance and Updated Language" data-search="3. ガイダンスと用語の更新 3. updated guidance and updated language">3. ガイダンスと用語の更新</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0013-b0001" title="4. Interested Party Engagement" data-search="4. 利害関係者の参画 4. interested party engagement">4. 利害関係者の参画</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0013-b0003" title="4.1. Interested Party Identification" data-search="4.1. 利害関係者の特定 4.1. interested party identification">4.1. 利害関係者の特定</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0013-b0010" title="4.2. Community of Interest (CoI)" data-search="4.2. 関心コミュニティ（coi） 4.2. community of interest (coi)">4.2. 関心コミュニティ（CoI）</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0013-b0013" title="4.3. IR 8011 Portal — Companion Website" data-search="4.3. ir 8011 ポータル — 付属ウェブサイト 4.3. ir 8011 portal — companion website">4.3. IR 8011 ポータル — 付属ウェブサイト</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0014-b0001" title="5. Operationalization of IR 8011" data-search="5. ir 8011 の実運用化 5. operationalization of ir 8011">5. IR 8011 の実運用化</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0015-b0001" title="6. IR 8011 Project and Development Roadmap" data-search="6. ir 8011 プロジェクトと開発ロードマップ 6. ir 8011 project and development roadmap">6. IR 8011 プロジェクトと開発ロードマップ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0016-b0001" title="7. Conclusion" data-search="7. 結論 7. conclusion">7. 結論</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0017-b0001" title="References" data-search="参考文献 references">参考文献</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0018-b0001" title="Appendix A. Notional Implementations and Uses for IR 8011" data-search="付録 a. ir 8011 の想定される実装と利用 appendix a. notional implementations and uses for ir 8011">付録 A. IR 8011 の想定される実装と利用</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0018-b0003" title="A.1. Integration of IR 8011 Defect Checks Into GRC and ISCM Solutions" data-search="a.1. ir 8011 の欠陥チェックの grc ソリューションおよび iscm ソリューションへの統合 a.1. integration of ir 8011 defect checks into grc and iscm solutions">A.1. IR 8011 の欠陥チェックの GRC ソリューションおよび ISCM ソリューションへの統合</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0018-b0006" title="A.2. Support for Internal Automated Control Assessments" data-search="a.2. 内部の自動化された管理策評価の支援 a.2. support for internal automated control assessments">A.2. 内部の自動化された管理策評価の支援</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0019-b0003" title="A.3. Support for External Independent Automated Control Assessments" data-search="a.3. 外部の独立した自動化された管理策評価の支援 a.3. support for external independent automated control assessments">A.3. 外部の独立した自動化された管理策評価の支援</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0020-b0001" title="A.4. Automated Control Assessments as a Service" data-search="a.4. サービスとしての自動化された管理策評価 a.4. automated control assessments as a service">A.4. サービスとしての自動化された管理策評価</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0020-b0003" title="A.5. Keyword Searches" data-search="a.5. キーワード検索 a.5. keyword searches">A.5. キーワード検索</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2023-12-06</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 30 日本語訳</span><span class="doc-panel-title" lang="en">Automation Support for Control Assessments: Project Update and Vision</span></h1>
+<p class="doc-panel-title-ja">管理策評価のための自動化支援：プロジェクトの最新状況とビジョン</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/30/automation-support-for-control-assessments-project/final">https://csrc.nist.gov/pubs/cswp/30/automation-support-for-control-assessments-project/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.30">https://doi.org/10.6028/NIST.CSWP.30</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 30『管理策評価のための自動化支援：プロジェクトの最新状況とビジョン』は、2023年に公開された、管理策評価の自動化を支援する NIST IR 8011 シリーズの 2023 年の内部レビューの所見の一部をまとめ、今後の展開を示した白書です。IR 8011 の方法論については、ワークフローの再構成、管理策の解説（Discussion）の文章を含むようにしたキーワード検索の拡張、そして任意の管理策ベースのフレームワークで使えるようにするセキュリティフレームワークの抽象化という 3 つの更新が予定されており、攻撃ステップから防御ステップ、機能的能力、サブ能力、望ましい状態、欠陥チェックへと段階的に整理されます。シリーズの新しい題名は Automation Support for Control Assessments となり、「ブロックステップ」を「防御ステップ」に置き換えるなど用語も更新されるほか、開発者や採用者が協力する関心コミュニティ（CoI）の設立や、付属ウェブサイトである IR 8011 ポータルの開設が提案されています。IR 8011 の実運用化は GRC ツールの開発者などのソリューション提供者が担うとされ、欠陥チェックの GRC ソリューションへの統合や内部での自動化された評価などの想定される実装が付録で示されており、管理策のテストはインタビューや調査などの他の評価方法を補完するものと位置づけられています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Cybersecurity White Paper NIST CSWP 30</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティ ホワイトペーパー NIST CSWP 30</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Automation Support for Control Assessments</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+管理策評価のための自動化支援</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Project Update and Vision</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>プロジェクトの最新状況とビジョン</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Eduardo Takamura Jeremy Licata Victoria Pillitteri Computer Security Division Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Eduardo Takamura Jeremy Licata Victoria Pillitteri Computer Security Division Information Technology Laboratory</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from: https://doi.org/10.6028/NIST.CSWP.30</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物は次の URL から無料で入手できます: https://doi.org/10.6028/NIST.CSWP.30</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>December 6, 2023</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2023年12月6日</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Certain equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such identification does not imply recommendation or endorsement of any product or service by NIST, nor does it imply that the materials or equipment identified are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本書では、実験手順を適切に特定するため、商用・非商用を問わず、特定の機器、計器、ソフトウェア、または資材を挙げています。こうした記載は、NIST がいかなる製品やサービスも推奨または保証することを意味せず、記載された資材や機器がその目的に利用できるものの中で必ずしも最良であることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Technical Series Policies</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST テクニカルシリーズのポリシー</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Copyright, Use, and Licensing Statements</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著作権、利用、およびライセンスに関する声明</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Technical Series Publication Identifier Syntax</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST テクニカルシリーズ刊行物の識別子の構文</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Publication History</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>刊行履歴</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Approved by the NIST Editorial Review Board on 2023-11-27</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2023-11-27 に NIST 編集審査委員会（Editorial Review Board）が承認</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>How to Cite this NIST Technical Series Publication:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この NIST テクニカルシリーズ刊行物の引用方法:</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Takamura E, Licata J, Pillitteri V (2023) Automation Support for Control Assessments: Project Update and Vision. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 30. https://doi.org/10.6028/NIST.CSWP.30</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Takamura E, Licata J, Pillitteri V (2023) Automation Support for Control Assessments: Project Update and Vision. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 30. https://doi.org/10.6028/NIST.CSWP.30</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Author ORCID iDs</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著者の ORCID iD</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Eduardo Takamura: 0000-0002-9978-9050</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Eduardo Takamura: 0000-0002-9978-9050</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Jeremy Licata: 0000-0001-8793-5471</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Jeremy Licata: 0000-0001-8793-5471</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Victoria Pillitteri: 0000-0002-7446-7506</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Victoria Pillitteri: 0000-0002-7446-7506</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Contact Information</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>連絡先</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>8011comments@list.nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>8011comments@list.nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology Attn: Computer Security Division, Information Technology Laboratory 100 Bureau Drive (Mail Stop 8930) Gaithersburg, MD 20899-8930</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology Attn: Computer Security Division, Information Technology Laboratory 100 Bureau Drive (Mail Stop 8930) Gaithersburg, MD 20899-8930</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All comments are subject to release under the Freedom of Information Act (FOIA).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>寄せられたコメントはすべて、情報自由法（FOIA）に基づく公開の対象となります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+概要</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In 2017, the National Institute of Standards and Technology (NIST) published a methodology for supporting the automation of Special Publication (SP) 800-53 control assessments in the form of Interagency Report (IR) 8011. IR 8011 is a multi-volume series that starts with an overview of the methodology (volume 1) and provides guidance and specifications for automating the assessment of controls that support specific information security continuous monitoring security capabilities, one volume per capability. Four volumes have been released so far, and more volumes are in development. In 2023, the NIST Risk Management Framework project — responsible for the development and maintenance of Federal Information Security Modernization Act (FISMA)-supporting technical publications and the IR 8011 series — performed an internal review of the IR 8011 project. This review yielded results that offered the IR 8011 Development Team opportunities to improve the current IR 8011 methodology, facilitate its adoption, and more. This cybersecurity white paper summarizes some of the findings from this internal review.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2017年、National Institute of Standards and Technology（NIST）は、SP 800-53 の管理策評価の自動化を支援する方法論を、Interagency Report（IR）8011 として公表しました。IR 8011 は複数巻からなるシリーズであり、方法論の概要（第1巻）から始まり、特定の情報セキュリティ継続的監視（ISCM）セキュリティ能力を支える管理策の評価を自動化するためのガイダンスと仕様を、能力ごとに1巻ずつ示しています。これまでに4巻が公開され、さらに複数の巻が策定中です。2023年に、連邦情報セキュリティ近代化法（FISMA）を支える技術刊行物および IR 8011 シリーズの策定と維持を担う NIST リスク管理フレームワーク・プロジェクトは、IR 8011 プロジェクトの内部レビューを実施しました。このレビューにより、IR 8011 開発チームには、現行の IR 8011 の方法論を改善し、その採用を促進するなどの機会が示されました。本サイバーセキュリティ・ホワイトペーパーは、この内部レビューの所見の一部をまとめたものです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>actual state; assessment; attack; automation; capability; community of interest; CoI; control; control assessment; control item; defect; defect check; defend; desired state specification; FISMA; information security continuous monitoring; ISCM; methodology; monitoring; ongoing assessment; privacy; risk; risk management; security; security automation.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>実際の状態、評価、攻撃、自動化、能力、関心コミュニティ、CoI、管理策、管理策評価、管理策項目、欠陥、欠陥チェック、防御、望ましい状態の仕様、FISMA、情報セキュリティ継続的監視、ISCM、方法論、監視、継続的評価、プライバシー、リスク、リスク管理、セキュリティ、セキュリティ自動化。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Table of Contents</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+目次</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0007-b0001">1. Introduction</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0007-b0001">1. はじめに</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0008-b0001">2. Updates to the IR 8011 Methodology</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0008-b0001">2. IR 8011 の方法論の更新</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0008-b0007">2.1. Logical Workflow</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0008-b0007">2.1. 論理ワークフロー</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0003-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0009-b0023">2.2. Keyword Searches</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0009-b0023">2.2. キーワード検索</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0003-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0009-b0027">2.3. Security Framework Abstraction</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0009-b0027">2.3. セキュリティフレームワークの抽象化</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0003-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0011-b0004">2.4. Support for Other Control-Based Frameworks</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0011-b0004">2.4. 他の管理策ベースのフレームワークへの対応</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0012-b0001">3. Updated Guidance and Updated Language</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0012-b0001">3. ガイダンスと用語の更新</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0013-b0001">4. Interested Party Engagement</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0013-b0001">4. 関係者の参画</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0013-b0003">4.1. Interested Party Identification</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0013-b0003">4.1. 関係者の特定</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0007-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0013-b0010">4.2. Community of Interest (CoI)</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0013-b0010">4.2. 関心コミュニティ（CoI）</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0007-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0013-b0013">4.3. IR 8011 Portal — Companion Website</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0013-b0013">4.3. IR 8011 ポータル — 付属ウェブサイト</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0014-b0001">5. Operationalization of IR 8011</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0014-b0001">5. IR 8011 の実運用化</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0015-b0001">6. IR 8011 Project and Development Roadmap</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0015-b0001">6. IR 8011 プロジェクトと開発ロードマップ</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0016-b0001">7. Conclusion</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0016-b0001">7. 結論</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0017-b0001">References</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0017-b0001">参考文献</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0018-b0001">Appendix A. Notional Implementations and Uses for IR 8011</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0018-b0001">付録 A. IR 8011 の想定される実装と利用</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0012-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0018-b0003">A.1. Integration of IR 8011 Defect Checks Into GRC and ISCM Solutions</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0018-b0003">A.1. IR 8011 の欠陥チェックの GRC ソリューションおよび ISCM ソリューションへの統合</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0012-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0018-b0006">A.2. Support for Internal Automated Control Assessments</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0018-b0006">A.2. 内部の自動化された管理策評価の支援</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0012-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0019-b0003">A.3. Support for External Independent Automated Control Assessments</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0019-b0003">A.3. 外部の独立した自動化された管理策評価の支援</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0012-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0020-b0001">A.4. Automated Control Assessments as a Service</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0020-b0001">A.4. サービスとしての自動化された管理策評価</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0012-s5">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0020-b0003">A.5. Keyword Searches</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0020-b0003">A.5. キーワード検索</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>List of Tables</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+表の一覧</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0011-b0002">Table 1. Updated IR 8011 methodology workflow output summary</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0011-b0002">表 1. 更新後の IR 8011 方法論ワークフローの出力の概要</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>List of Figures</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+図の一覧</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0009-b0021">Fig. 1. IR 8011 methodology workflow summarized as security capability abstraction layers</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0009-b0021">図 1. セキュリティ能力の抽象化レイヤーとして要約した IR 8011 方法論のワークフロー</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0010-b0021">Fig. 2. Updated IR 8011 methodology workflow with output</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0010-b0021">図 2. 出力を含む、更新後の IR 8011 方法論のワークフロー</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgments</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The authors would like to thank Kelley Dempsey, Paul Eavy, George Moore, and all past collaborators for their historical contributions to the IR 8011 project, including helping establish the foundation on which IR 8011 is built; Jim Foti for layout, formatting, and styling guidance and support; Isabel Van Wyk for copy editing this publication; and Ned Goren and Allen Wilkinson for reviewing this paper.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著者らは、IR 8011 プロジェクトへのこれまでの貢献と、IR 8011 の土台づくりに尽力してくださった Kelley Dempsey、Paul Eavy、George Moore をはじめ、過去の協力者の皆様に感謝します。また、レイアウト、書式、スタイルに関する指導と支援をくださった Jim Foti、本書の校閲をしてくださった Isabel Van Wyk、本書をレビューしてくださった Ned Goren と Allen Wilkinson にも感謝します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Terminology and Conventions</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+用語と表記</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Key concepts are introduced and described in IR 8011, Volume 1 [2], including terms such as desired and actual state, defect check, and attack and block steps. One important term that is used throughout the IR 8011 series is capability, specifically security capability. NIST publications, including those that support the NIST Risk Management Framework (RMF)<sup class="fnref"><a href="#pdf-p0005-b0007" data-fn="pdf-p0005-b0007" aria-label="脚注 1">1</a></sup>, refer to capability to express the potential to achieve an objective, whether it is a security objective or a privacy objective. In many cases, this potential is provided through the implementation of controls. In the context of IR 8011, the term capability refers to the potential provided by a set of controls to achieve a common objective. The objective in this case is the defense against a possible but specific attack that can compromise the confidentiality, integrity, and availability of information including private information. Meeting this objective means having a functional capability. This functional capability is associated with the defense capability of a system or organization against an attack or attack vector and is further broken down into sub-capabilities. Sub-capabilities facilitate the automation of control assessments that focus on the testable parts of the controls. The actual tests are what IR 8011 refers to as defect checks.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>主要な概念は、望ましい状態と実際の状態、欠陥チェック、攻撃ステップとブロックステップなどの用語も含め、IR 8011 第1巻 [2] で紹介され、説明されています。IR 8011 シリーズ全体で使われる重要な用語の1つが、能力（capability）、具体的にはセキュリティ能力です。NIST リスク管理フレームワーク（RMF）<sup class="fnref"><a href="#pdf-p0005-b0007" data-fn="pdf-p0005-b0007" aria-label="脚注 1">1</a></sup>を支える刊行物を含む NIST の刊行物では、セキュリティ上の目的であれプライバシー上の目的であれ、目的を達成する可能性を表すために能力という語を用います。多くの場合、この可能性は管理策の実装によってもたらされます。IR 8011 の文脈では、能力という語は、共通の目的を達成するための管理策の集合がもたらす可能性を指します。ここでの目的は、プライバシーに関する情報を含む情報の機密性、完全性、可用性を損なう可能性のある、起こりうる特定の攻撃に対する防御です。この目的を満たすことは、機能的な能力を備えていることを意味します。この機能的能力は、攻撃または攻撃ベクトルに対するシステムまたは組織の防御能力に関連付けられ、さらにサブ能力に分解されます。サブ能力は、管理策のうちテスト可能な部分に焦点を当てた管理策評価の自動化を促進します。実際のテストが、IR 8011 でいう欠陥チェックです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The premise of IR 8011 is supporting the automation of control assessments, which in turn can enable information security continuous monitoring (ISCM)<sup class="fnref"><a href="#pdf-p0005-b0008" data-fn="pdf-p0005-b0008" aria-label="脚注 2">2</a></sup>, ongoing assessment, and ongoing authorization.<sup class="fnref"><a href="#pdf-p0005-b0009" data-fn="pdf-p0005-b0009" aria-label="脚注 3">3</a></sup> The term ISCM security capability will be maintained in a future revision to IR 8011, Volume 1 [2] as a legacy term. A proposed updated methodology for IR 8011 will be disassociated from ISCM in order to support other control-based frameworks and provide additional implementation options for its operationalization. New volumes will continue to be based on SP 800-53 controls, and each volume will be dedicated to a specific ISCM security capability.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 の前提は管理策評価の自動化を支援することであり、それによって情報セキュリティ継続的監視（ISCM）<sup class="fnref"><a href="#pdf-p0005-b0008" data-fn="pdf-p0005-b0008" aria-label="脚注 2">2</a></sup>、継続的評価、および継続的な認可<sup class="fnref"><a href="#pdf-p0005-b0009" data-fn="pdf-p0005-b0009" aria-label="脚注 3">3</a></sup>が可能になります。ISCM セキュリティ能力という用語は、従来の用語として、IR 8011 第1巻 [2] の今後の改訂版でも維持されます。提案されている IR 8011 の更新後の方法論は、他の管理策ベースのフレームワークに対応し、その実運用化に向けた追加の実装オプションを提供するため、ISCM との関連付けをなくします。新しい巻は引き続き SP 800-53 の管理策に基づき、各巻は特定の ISCM セキュリティ能力に特化します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>When referring to the individual documents or collection of volumes comprising the series, the authors use the terms “IR 8011,” “IR 8011 series,” or simply “the Series.” When referring to a specific volume, the authors use “IR 8011vN,” where “N” is the volume number. For example, NIST IR 8011, Volume 2 [3] can be expressed as “IR 8011v2,” and NIST IR 8011, Volume 4 [5] can be expressed as “IR 8011v4.” When referring to the NIST project responsible for the development and maintenance of the IR 8011 volumes, the authors use “IR 8011 Project.” “IR 8011 Team” refers to the “IR 8011 Development Team,” which includes members of the NIST RMF Team.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>シリーズを構成する個々の文書または巻の全体を指すときは、著者らは「IR 8011」「IR 8011 シリーズ」、または単に「本シリーズ」という用語を使います。特定の巻を指すときは「IR 8011vN」を使い、「N」は巻番号です。たとえば、NIST IR 8011 第2巻 [3] は「IR 8011v2」、NIST IR 8011 第4巻 [5] は「IR 8011v4」と表せます。IR 8011 の各巻の策定と維持を担う NIST のプロジェクトを指すときは、「IR 8011 プロジェクト」を使います。「IR 8011 チーム」は「IR 8011 開発チーム」を指し、NIST RMF チームのメンバーを含みます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In Sec. 4, the term “interested party” is used in lieu of the term “stakeholder” because involved parties may or may not have a stake in IR 8011 (e.g., development, implementation/adoption, support).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>第4節では、関与する当事者が IR 8011 に利害を有するとは限らないため（たとえば、開発、実装・採用、支援）、「利害関係者（stakeholder）」に代えて「関係者（interested party）」という用語を使います。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Finally, when automation is not explicit in reference to control testing, there is an assumption that such testing is automated or at least semi-automated. IR 8011 is not about automating the implementation of security and privacy controls. Rather, it is about supporting the assessment of controls using automation.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最後に、管理策のテストに関して自動化が明示されていない場合でも、そのテストは自動化されている、あるいは少なくとも半自動化されているものと想定されます。IR 8011 は、セキュリティ管理策やプライバシー管理策の実装を自動化するものではありません。むしろ、自動化を用いた管理策の評価を支援するためのものです。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0005-b0007" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">1</span>The NIST Risk Management Framework (RMF) is described in NIST Special Publication 800-37 [5].<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=5">原本 PDF p.5</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">1</span>NIST リスク管理フレームワーク（RMF）は、NIST Special Publication 800-37 [5] に記述されています。<div class="fn-backrefs"><a href="#pdf-p0005-b0004" aria-label="脚注 1 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0005-b0008" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">2</span>For more on continuous monitoring and continuous monitoring strategy, see SP 800-37 [5] and SP 800-137 [1].<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=5">原本 PDF p.5</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">2</span>継続的監視と継続的監視戦略の詳細については、SP 800-37 [5] および SP 800-137 [1] を参照してください。<div class="fn-backrefs"><a href="#pdf-p0005-b0005" aria-label="脚注 2 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0005-b0009" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">3</span>For more on ongoing assessments and ongoing authorization, see SP 800-37 [5].<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=5">原本 PDF p.5</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">3</span>継続的評価と継続的な認可の詳細については、SP 800-37 [5] を参照してください。<div class="fn-backrefs"><a href="#pdf-p0005-b0005" aria-label="脚注 3 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>1. Introduction</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+1. はじめに</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Interagency Report (IR) 8011, Automation Support for Security Control Assessments, is a multi-volume series that provides a blueprint for supporting automated control assessments. It proposes an approach for creating specific tests (denominated defect checks) that can be executed using automation to help verify that controls are in place and operating as expected. IR 8011 supports the NIST Risk Management Framework (RMF) — the methodology for managing security and privacy risks that is described in NIST Special Publication (SP) 800-37, Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy [5]. It expands on the guidance provided by SP 800-53A, Assessing Security and Privacy Controls in Information Systems and Organizations [9], which is the guide for assessing SP 800-53, Security and Privacy Controls for Information Systems and Organizations [7]. IR 8011 was developed to ultimately support information security continuous monitoring (ISCM) activities<sup class="fnref"><a href="#pdf-p0007-b0006" data-fn="pdf-p0007-b0006" aria-label="脚注 4">4</a></sup>, including ongoing assessments and ongoing authorizations.<sup class="fnref"><a href="#pdf-p0007-b0007" data-fn="pdf-p0007-b0007" aria-label="脚注 5">5</a></sup></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST Interagency Report（IR）8011『Automation Support for Security Control Assessments』は、管理策評価の自動化を支援するための青写真を示す複数巻のシリーズです。管理策が整備され、期待どおりに運用されていることを検証するため、自動化を用いて実行できる特定のテスト（defect checksと呼ばれます）を作成するアプローチを提案しています。IR 8011 は、NIST Special Publication（SP）800-37『Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy』[5] に記述されている、セキュリティリスクとプライバシーリスクを管理する方法論である NIST リスク管理フレームワーク（RMF）を支援します。また、SP 800-53『Security and Privacy Controls for Information Systems and Organizations』[7] を評価するための手引きである SP 800-53A『Assessing Security and Privacy Controls in Information Systems and Organizations』[9] のガイダンスを拡張します。IR 8011 は、継続的評価および継続的認可を含む情報セキュリティ継続的監視（ISCM）活動<sup class="fnref"><a href="#pdf-p0007-b0006" data-fn="pdf-p0007-b0006" aria-label="脚注 4">4</a></sup>を最終的に支援するために策定されました<sup class="fnref"><a href="#pdf-p0007-b0007" data-fn="pdf-p0007-b0007" aria-label="脚注 5">5</a></sup>。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The first volume in the IR 8011 series (Overview) establishes the approach and organization of the methodology that is followed and adhered to by subsequent volumes. Both the Overview volume (8011v1 [2]) and the first capability-specific volume (Hardware Asset Management [3]) were published in 2017. The second capability-specific volume (Software Asset Management [4]) was released in 2018, and the third capability-specific volume (Software Vulnerability Management [6]) was published in 2020. NIST updated SP 800-53 [7] in 2020 and SP 800-53A [9] in 2022.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 シリーズの第1巻（概要）は、後続の巻が従い、順守する方法論のアプローチと構成を定めています。概要の巻（8011v1 [2]）と、能力別の最初の巻（ハードウェア資産管理 [3]）は、2017年に公開されました。能力別の2番目の巻（ソフトウェア資産管理 [4]）は2018年に公開され、能力別の3番目の巻（ソフトウェア脆弱性管理 [6]）は2020年に公開されました。NIST は、2020年に SP 800-53 [7] を、2022年に SP 800-53A [9] を更新しました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The NIST RMF Project performed a full review of the IR 8011 series in preparation for aligning the IR 8011 publications with the major revisions to key RMF publications, namely SP 800-53 [7], SP 800-53B [8], and SP 800-53A [9]. In the process, the Team identified a number of opportunities for improving IR 8011, ranging from an updated IR 8011 methodology and guidance to the potential for the operationalization of IR 8011.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST RMF プロジェクトは、IR 8011 の各刊行物を、主要な RMF 刊行物である SP 800-53 [7]、SP 800-53B [8]、SP 800-53A [9] の大幅な改訂に整合させる準備として、IR 8011 シリーズの全面的なレビューを実施しました。その過程で、チームは、IR 8011 の方法論とガイダンスの更新から IR 8011 の実運用化の可能性に至るまで、IR 8011 を改善する数多くの機会を特定しました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper summarizes some of the findings from this internal review of the IR 8011 Project. It provides a glimpse of what is coming next and updates the IR 8011 development and maintenance roadmap. The authors recommend reviewing IR 8011v1 prior to proceeding. The internal review conducted in 2023 considered past analysis work and previously obtained feedback from the public to identify opportunities for improvement to the Series. Most of the public comments were received in response to the IR 8011v4 [5] draft comments and the February 2023 call for adoption feedback [9].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本書は、IR 8011 プロジェクトのこの内部レビューで得られた所見の一部をまとめたものです。今後の展開を垣間見せるとともに、IR 8011 の開発・維持ロードマップを更新します。著者らは、先に進む前に IR 8011v1 を確認することを推奨します。2023年に実施された内部レビューでは、シリーズを改善する機会を特定するため、過去の分析作業と、それ以前に一般から得られたフィードバックを検討しました。一般からのコメントの大半は、IR 8011v4 [5] のドラフトに寄せられたコメントと、2023年2月の採用に関するフィードバック募集 [9] に応じて寄せられたものです。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0007-b0006" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">4</span>See SP 800-137 [1] for more information on developing a continuous monitoring strategy and on implementing a continuous monitoring program.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=7">原本 PDF p.7</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">4</span>継続的監視戦略の策定と継続的監視プログラムの実施の詳細については、SP 800-137 [1] を参照してください。<div class="fn-backrefs"><a href="#pdf-p0007-b0002" aria-label="脚注 4 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0007-b0007" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">5</span>See SP 800-37 [4] for more information on the NIST RMF, RMF steps, ISCM, ongoing assessments, and ongoing authorizations.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=7">原本 PDF p.7</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">5</span>NIST RMF、RMF のステップ、ISCM、継続的評価、および継続的な認可の詳細については、SP 800-37 [4] を参照してください。<div class="fn-backrefs"><a href="#pdf-p0007-b0002" aria-label="脚注 5 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>2. Updates to the IR 8011 Methodology</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+2. IR 8011 の方法論の更新</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Three updates to the IR 8011 methodology are planned:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 の方法論について、次の3つの更新が予定されています。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">Restructuring the IR 8011 workflow to improve readability and make it easier to understand.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">IR 8011 のワークフローを再構成し、読みやすく、理解しやすくします。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">Expanding the scope of the keyword search function to include additional control descriptors (e.g., the “Discussion” text of each control).</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">キーワード検索機能の範囲を、追加の管理策記述子（たとえば、各管理策の「Discussion（解説）」の文章）を含むように拡張します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">Abstracting the security framework so that the model can be used with any control-based (or requirement-based) framework, which also supports the development of defect checks for any control/control family, not just for ISCM security capabilities (see Sec. 2.3).</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">セキュリティフレームワークを抽象化し、モデルを任意の管理策ベース（または要件ベース）のフレームワークで使えるようにします。これにより、ISCM セキュリティ能力だけでなく、任意の管理策または管理策ファミリーに対する欠陥チェックの策定も支援されます（2.3節を参照）。</span></p>        </div>
+      </section>
+      <section class="row pair note" id="pdf-p0008-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Note: the abstraction of the security framework is only intended to promote wider adoption of the methodology for the development of defect checks. For IR 8011, the development of new volumes will continue to be based on the SP 800-53 control catalog, focusing on a given ISCM security capability – one capability per volume – as designed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>注: セキュリティフレームワークの抽象化は、欠陥チェックを策定するための方法論の採用を広げることのみを目的としています。IR 8011 の新しい巻の策定は、設計どおり、引き続き SP 800-53 の管理策カタログに基づき、特定の ISCM セキュリティ能力（1巻につき1つの能力）に焦点を当てます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.1. Logical Workflow<sup class="fnref"><a href="#pdf-p0008-b0015" data-fn="pdf-p0008-b0015" aria-label="脚注 6">6</a></sup></h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.1. 論理ワークフロー<sup class="fnref"><a href="#pdf-p0008-b0015" data-fn="pdf-p0008-b0015" aria-label="脚注 6">6</a></sup></h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Understanding the methodology is key to adoption, so the order in which the IR 8011 elements are presented in IR 8011v1 [2] will be updated to improve readability. For example, the workflow will be presented in a staged manner with a description of each stage (including individual stages for each abstraction layer in the methodology) and what occurs in them, similar to phases or steps being described in a process.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>方法論の理解は採用の鍵となるため、IR 8011v1 [2] での IR 8011 の要素の提示順序は、読みやすさを高めるために更新されます。たとえば、ワークフローは、プロセスにおけるフェーズやステップの説明と同様に、段階的に提示され、各段階（方法論の各抽象化レイヤーに対応する個別の段階を含む）とそこで行われることの説明が付されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>As a preview, the original IR 8011 methodology will be further explained using the following updated workflow:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>先行して示すと、元の IR 8011 の方法論は、次の更新後のワークフローを用いてさらに説明されます。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">For each ISCM security capability, identify potential attacks/attack vectors.<sup class="fnref"><a href="#pdf-p0008-b0016" data-fn="pdf-p0008-b0016" aria-label="脚注 7">7</a></sup></span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">ISCM セキュリティ能力ごとに、起こりうる攻撃・攻撃ベクトルを特定します。<sup class="fnref"><a href="#pdf-p0008-b0016" data-fn="pdf-p0008-b0016" aria-label="脚注 7">7</a></sup></span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">For each attack/attack vector, determine the necessary defense. This will become the functional capability<sup class="fnref"><a href="#pdf-p0008-b0017" data-fn="pdf-p0008-b0017" aria-label="脚注 8">8</a></sup> (i.e., the security capability<sup class="fnref"><a href="#pdf-p0008-b0018" data-fn="pdf-p0008-b0018" aria-label="脚注 9">9</a></sup> to defend against attacks).</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">攻撃・攻撃ベクトルごとに、必要な防御を決定します。これが機能的能力<sup class="fnref"><a href="#pdf-p0008-b0017" data-fn="pdf-p0008-b0017" aria-label="脚注 8">8</a></sup>（すなわち、攻撃から防御するためのセキュリティ能力<sup class="fnref"><a href="#pdf-p0008-b0018" data-fn="pdf-p0008-b0018" aria-label="脚注 9">9</a></sup>）になります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">For each defense (referred to as “block or delay” in IR 8011v1 [2]), determine what can be tested via automated means. These will become sub-capabilities.<sup class="fnref"><a href="#pdf-p0008-b0019" data-fn="pdf-p0008-b0019" aria-label="脚注 10">10</a></sup></span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">防御（IR 8011v1 [2] では「ブロックまたは遅延」と呼ばれていたもの）ごとに、自動化された手段でテストできるものを決定します。これらがサブ能力<sup class="fnref"><a href="#pdf-p0008-b0019" data-fn="pdf-p0008-b0019" aria-label="脚注 10">10</a></sup>になります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body">For each sub-capability, specify the desired states.<sup class="fnref"><a href="#pdf-p0008-b0020" data-fn="pdf-p0008-b0020" aria-label="脚注 11">11</a></sup> These will become control items.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body">サブ能力ごとに、望ましい状態<sup class="fnref"><a href="#pdf-p0008-b0020" data-fn="pdf-p0008-b0020" aria-label="脚注 11">11</a></sup>を明示します。これらが管理策項目になります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">5.</span><span class="list-body">For each desired state specification, determine how an actual state can be tested. These will become defect checks.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">5.</span><span class="list-body">望ましい状態の仕様ごとに、実際の状態をどのようにテストできるかを決定します。これらが欠陥チェックになります。</span></p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0009-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 656px"><img loading="lazy" decoding="async" src="assets/cswp-30/p0009-drawing-01.png" alt="PDF原本のp.9にある図" width="984" height="142"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 1. IR 8011 methodology workflow summarized as security capability abstraction layers</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1. セキュリティ能力の抽象化レイヤーとして要約した IR 8011 方法論のワークフロー</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0022">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 1 lays out the four security capability abstraction layers (discussed in Sec. 3 of IR 8011, Volume 1 [2]) followed by the defect check component, which refers to the necessary tests that can be automated in support of an assessment against an ISCM security capability implementation.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1 は、4つのセキュリティ能力の抽象化レイヤー（IR 8011 第1巻 [2] の第3節で説明）に続いて、欠陥チェックの構成要素を示しています。欠陥チェックとは、ISCM セキュリティ能力の実装に対する評価を支援するために自動化できる、必要なテストを指します。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0008-b0015" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">6</span>This section covers the original (legacy) IR 8011 methodology presented by IR 8011v1 [2] (2017).<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">6</span>本節は、IR 8011v1 [2]（2017年）で示された、元の（従来の）IR 8011 の方法論を扱います。<div class="fn-backrefs"><a href="#pdf-p0008-b0007" aria-label="脚注 6 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0008-b0016" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">7</span>This is a reference to the attack step abstraction layer (IR 8011v1 [1], Sec. 3).<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">7</span>これは、攻撃ステップの抽象化レイヤー（IR 8011v1 [1]、第3節）への言及です。<div class="fn-backrefs"><a href="#pdf-p0008-b0010" aria-label="脚注 7 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0008-b0017" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">8</span>This is a reference to the functional capability abstraction layer (IR 8011v1 [1], Sec. 3)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">8</span>これは、機能的能力の抽象化レイヤー（IR 8011v1 [1]、第3節）への言及です。<div class="fn-backrefs"><a href="#pdf-p0008-b0011" aria-label="脚注 8 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0008-b0018" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">9</span>Not to confuse with “ISCM security capability.”<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">9</span>「ISCM セキュリティ能力」と混同しないでください。<div class="fn-backrefs"><a href="#pdf-p0008-b0011" aria-label="脚注 9 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0008-b0019" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">10</span>This is a reference to the sub-capability abstraction layer (IR 8011v1 [1], Sec. 3)<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">10</span>これは、サブ能力の抽象化レイヤー（IR 8011v1 [1]、第3節）への言及です。<div class="fn-backrefs"><a href="#pdf-p0008-b0012" aria-label="脚注 10 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0008-b0020" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">11</span>The desired states should include any organization-defined parameter (ODP) values.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=8">原本 PDF p.8</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">11</span>望ましい状態には、組織が定めるパラメーター（ODP）の値を含めるべきです。<div class="fn-backrefs"><a href="#pdf-p0008-b0013" aria-label="脚注 11 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0023">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.2. Keyword Searches</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.2. キーワード検索</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0024">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>One of the main goals of IR 8011 is the development of defect checks. The defect check development process in the IR 8011 methodology relies heavily on searches of a control source (i.e., control catalog) using specific keywords to identify controls. If the appropriate keywords are not used, the correct controls may not be found.<sup class="fnref"><a href="#pdf-p0009-b0030" data-fn="pdf-p0009-b0030" aria-label="脚注 12">12</a></sup> Control catalogs (i.e., the source) may have different structures with both normative and informative content.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 の主な目標の1つは、欠陥チェックの策定です。IR 8011 の方法論における欠陥チェックの策定プロセスは、管理策を特定するために、特定のキーワードを用いて管理策の情報源（すなわち管理策カタログ）を検索することに大きく依存しています。適切なキーワードを使わなければ、正しい管理策が見つからない場合があります。<sup class="fnref"><a href="#pdf-p0009-b0030" data-fn="pdf-p0009-b0030" aria-label="脚注 12">12</a></sup>管理策カタログ（すなわち情報源）は、規範的な内容と参考情報の内容の両方を含み、構造が異なる場合があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0025">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The methodology will be updated to expand the scope of the keyword search to include SP 800-53 [7] control discussion text in addition to the control title and description. Additional guidance will also be included regarding the use of synonyms for keyword searches to avoid limiting searches to a single variation of a word.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>方法論は、キーワード検索の範囲を、管理策のタイトルと記述に加えて、SP 800-53 [7] の管理策の解説の文章も含むように拡張する形で更新されます。また、単語の1つの表記だけに検索が限定されないよう、キーワード検索における同義語の使用に関するガイダンスも追加されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0026">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Finally, IR 8011v1 [2] will include a discussion on the limitation of the current keyword search process, a limitation that one day may be addressed by artificial intelligence to enhance and improve the control search process.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最後に、IR 8011v1 [2] には、現行のキーワード検索プロセスの限界に関する議論が含まれます。この限界は、いつの日か人工知能によって対処され、管理策の検索プロセスが強化・改善される可能性があります。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0030" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">12</span>As a result, false positives and false negatives may occur.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">12</span>その結果、偽陽性や偽陰性が生じる場合があります。<div class="fn-backrefs"><a href="#pdf-p0009-b0024" aria-label="脚注 12 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0027">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.3. Security Framework Abstraction</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.3. セキュリティフレームワークの抽象化</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0028">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The original IR 8011 methodology described in IR 8011v1 [2] focuses on the development of defect checks in support of ISCM security capabilities<sup class="fnref"><a href="#pdf-p0009-b0031" data-fn="pdf-p0009-b0031" aria-label="脚注 13">13</a></sup>, and each volume in the IR 8011 series is dedicated to a single ISCM security capability. Thus, the defect checks in each IR 8011 volume are derived from the identified potential attacks/attack vectors against an ISCM security capability (see Fig. 1 above for the methodology workflow).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011v1 [2] に記述された元の IR 8011 の方法論は、ISCM セキュリティ能力<sup class="fnref"><a href="#pdf-p0009-b0031" data-fn="pdf-p0009-b0031" aria-label="脚注 13">13</a></sup>を支援する欠陥チェックの策定に焦点を当てており、IR 8011 シリーズの各巻は、単一の ISCM セキュリティ能力に特化しています。したがって、各巻の欠陥チェックは、ISCM セキュリティ能力に対して特定された、起こりうる攻撃・攻撃ベクトルから導かれます（方法論のワークフローについては、上の図 1 を参照）。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0029">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The IR 8011 methodology is being slightly modified and adapted to support the development of defect checks for any control, control item, or control family, and not just for a specific ISCM security capability. This updated methodology will be described in the next revision to IR 8011v1. Figure 2 provides a preview of the updated methodology workflow highlighting the stages and the outcomes of each stage of the model. Table 1 further describes the output of each stage of the workflow.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 の方法論は、特定の ISCM セキュリティ能力に限らず、任意の管理策、管理策項目、または管理策ファミリーに対する欠陥チェックの策定を支援できるよう、わずかに修正・適応されつつあります。この更新後の方法論は、IR 8011v1 の次の改訂版で説明されます。図 2 は、更新後の方法論のワークフローを先に示すもので、モデルの各段階とその成果を強調しています。表 1 は、ワークフローの各段階の出力をさらに説明しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This update to the IR 8011 methodology will not affect the maintenance of existing volumes in the Series or the development of new volumes, which will continue to focus on defect checks for specific ISCM security capabilities utilizing the NIST SP 800-53 control catalog.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 の方法論のこの更新は、本シリーズの既存の巻の維持にも、新しい巻の策定にも影響しません。新しい巻では、NIST SP 800-53 の管理策カタログを利用して、特定の ISCM セキュリティ能力に対する欠陥チェックを引き続き扱います。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0010-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 656px"><img loading="lazy" decoding="async" src="assets/cswp-30/p0010-drawing-01.png" alt="PDF原本のp.10にある図" width="984" height="1060"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=10">原本 PDF p.10</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 2. Updated IR 8011 methodology workflow with output</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 2. 出力を含む、更新後の IR 8011 方法論のワークフロー</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>A summary of the output of each stage in the methodology is provided in Table 1.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>方法論の各段階の出力の概要を、表 1 に示します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Table 1. Updated IR 8011 methodology workflow output summary</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>表 1. 更新後の IR 8011 方法論ワークフローの出力の概要</p>        </div>
+      </section>
+      <section class="row pair table" id="pdf-p0011-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<table><thead><tr><th>STAGE</th><th>OUTPUT</th><th>OUTPUT SUMMARY</th></tr></thead><tbody><tr><th>Attack Step</th><td>Attacker Action</td><td>Understanding the threat, the exploitable vulnerability, and the potential threat vector(s) that can be used to exploit the vulnerability</td></tr><tr><th>Defend Step</th><td>Defender Action</td><td>Understanding the expected ability to detect an attack and to protect the organization, the system, or the component being attacked or targeted</td></tr><tr><th>Functional Capability</th><td>Define Defender Functional Capability</td><td>Identifying functional capabilities to support the defender action(s)</td></tr><tr><th>Sub-Capability</th><td>Define Defender Capability Actions</td><td>Defining specific actions to support risk mitigation efforts for each functional capability</td></tr><tr><th>Desired State</th><td>Define Defender Implementation</td><td>Determining the desired state, including any acceptable parameters or thresholds for each defender capability action</td></tr><tr><th>Defect Check</th><td>Define Implementation Variance</td><td>Understanding that a defect that can occur when the actual state operates outside of the bounds of the desired state of the implementation</td></tr></tbody></table>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<table><thead><tr><th>段階</th><th>出力</th><th>出力の概要</th></tr></thead><tbody><tr><th>攻撃ステップ</th><td>攻撃者のアクション</td><td>脅威、悪用可能な脆弱性、およびその脆弱性を悪用するために使われうる潜在的な脅威ベクトルを理解する</td></tr><tr><th>防御ステップ</th><td>防御者のアクション</td><td>攻撃を検知し、攻撃または標的にされている組織、システム、またはコンポーネントを防御するために期待される能力を理解する</td></tr><tr><th>機能的能力</th><td>防御者の機能的能力の定義</td><td>防御者のアクションを支援する機能的能力を特定する</td></tr><tr><th>サブ能力</th><td>防御者の能力アクションの定義</td><td>各機能的能力について、リスク緩和の取り組みを支援する具体的なアクションを定義する</td></tr><tr><th>望ましい状態</th><td>防御者の実装の定義</td><td>防御者の各能力アクションについて、許容されるパラメーターやしきい値を含め、望ましい状態を決定する</td></tr><tr><th>欠陥チェック</th><td>実装上の差異の定義</td><td>実際の状態が実装の望ましい状態の範囲外で動作した場合に欠陥が生じうることを理解する</td></tr></tbody></table>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0031" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">13</span>IR 8011v1 [2] enumerates all ISCM security capabilities that will be addressed by IR 8011.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">13</span>IR 8011v1 [2] は、IR 8011 が扱う ISCM セキュリティ能力をすべて列挙しています。<div class="fn-backrefs"><a href="#pdf-p0009-b0028" aria-label="脚注 13 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.4. Support for Other Control-Based Frameworks</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.4. 他の管理策ベースのフレームワークへの対応</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Although originally written to support the NIST RMF with the SP 800-53 [7] control catalog, the IR 8011 methodology can be framework-agnostic, meaning that it can support any control-based framework (or requirement-based framework). IR 8011v1 [2] will be updated to show an abstraction of the security framework from the defect check development process. To illustrate, Fig. 2 provides a preview of the updated methodology with an abstracted security framework. It also shows changes that will be made to terminology (e.g., “defend step” and “defender action” instead of “block step” and “block action”), which are discussed in Sec. 3. While defect check developers can use the IR 8011 methodology with other control-based frameworks, the IR 8011 series will continue to identify defect checks based on controls in SP 800-53 [7] and procedures in SP 800-53A [9].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 の方法論は、もともと SP 800-53 [7] の管理策カタログとともに NIST RMF を支援するために書かれましたが、フレームワークに依存しないものとすることができます。つまり、任意の管理策ベースのフレームワーク（または要件ベースのフレームワーク）を支援できます。IR 8011v1 [2] は、欠陥チェックの策定プロセスからセキュリティフレームワークを抽象化して示すよう更新されます。例として、図 2 は、セキュリティフレームワークを抽象化した更新後の方法論を先に示しています。また、用語に加えられる変更（たとえば、「ブロックステップ」「ブロックアクション」に代えて「防御ステップ」「防御者のアクション」を用いる）も示しており、これらは第3節で説明します。欠陥チェックの開発者は、IR 8011 の方法論を他の管理策ベースのフレームワークとともに使えますが、IR 8011 シリーズは引き続き、SP 800-53 [7] の管理策と SP 800-53A [9] の手順に基づいて欠陥チェックを特定します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>3. Updated Guidance and Updated Language</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+3. ガイダンスと用語の更新</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Volume 1 will be restructured before new volumes are developed and existing volumes updated. All new volumes and all revised (existing) volumes will follow the new Volume 1 structure. IR 8011v1 will also be updated to include multiple notional implementation and use examples, some of which are previewed in Appendix A. New guidance will also be provided for each item in Sec. 2.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>第1巻は、新しい巻を策定し、既存の巻を更新する前に再構成されます。すべての新しい巻と、すべての改訂される（既存の）巻は、新しい第1巻の構成に従います。IR 8011v1 には、複数の想定される実装と利用の例も追加され、その一部は付録 A で先に紹介します。第2節の各項目についても、新たなガイダンスが提供されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The language used in the IR 8011 Series will also be updated. The new title for the IR 8011 Series will be Automation Support for Control Assessments. The term “security” will be removed to reflect how the Series supports any control, not just security controls. This aligns with other RMF-supporting publications that reference “controls” and “control assessments” rather than “security controls,” “privacy controls,” “security control assessments,” or “privacy control assessments.”</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 シリーズで使われる用語も更新されます。IR 8011 シリーズの新しいタイトルは Automation Support for Control Assessments（管理策評価のための自動化支援）になります。本シリーズがセキュリティ管理策に限らず任意の管理策を支援することを反映して、「セキュリティ」という語は削除されます。これは、「セキュリティ管理策」「プライバシー管理策」「セキュリティ管理策評価」「プライバシー管理策評価」ではなく「管理策」と「管理策評価」に言及する、RMF を支援する他の刊行物とも整合します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The terms “block step” and “block action” will be replaced with “defend step” and “defender action.” IR 8011 indicates that blocking or delaying an attack is a response to an attack. However, “blocking” is just one way to defend, and a defense may not be in the form of blocking. Therefore, the “attack step” and “defend step” pairing is more appropriate.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>「ブロックステップ」と「ブロックアクション」という用語は、「防御ステップ」と「防御者のアクション」に置き換えられます。IR 8011 は、攻撃のブロックや遅延が攻撃への対応であるとしています。しかし、「ブロック」は防御の一つの方法にすぎず、防御がブロックの形をとるとは限りません。したがって、「攻撃ステップ」と「防御ステップ」の組み合わせのほうが適切です。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Moreover, biased terminology has been deprecated and replaced with more specific and inclusive terms. For example, the terms “whitelist” and “blacklist” will be replaced by “allowlist” and “denylist.”</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>さらに、偏りのある用語は廃止され、より具体的で包括的な用語に置き換えられています。たとえば、「whitelist」と「blacklist」という用語は、「allowlist（許可リスト）」と「denylist（拒否リスト）」に置き換えられます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Finally, all volumes will be revised to use plain language, which facilitates readability and translations of the material.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最後に、すべての巻が、資料の読みやすさと翻訳を促進する平易な言葉を使うよう改訂されます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>4. Interested Party Engagement</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+4. 利害関係者の参画</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The IR 8011 Team would like to expand collaboration beyond the traditional draft publication comment process in which draft versions are released for public comment and comments are reviewed, analyzed, and acted upon (if necessary) before a final version is published. Increasing the involvement of interested parties will improve the quality of these publications and promote collaboration to assist in the operationalization of IR 8011.<sup class="fnref"><a href="#pdf-p0013-b0015" data-fn="pdf-p0013-b0015" aria-label="脚注 14">14</a></sup></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 チームは、ドラフト版を公開してパブリックコメントを募り、コメントをレビュー・分析し、（必要な場合は）それに対応したうえで最終版を公開するという従来のドラフト刊行物のコメント手続きを超えて、協力を拡大したいと考えています。利害関係者の関与を増やすことで、これらの刊行物の質が向上し、IR 8011 の実運用化を支援する協力が促進されます。<sup class="fnref"><a href="#pdf-p0013-b0015" data-fn="pdf-p0013-b0015" aria-label="脚注 14">14</a></sup></p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0013-b0015" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">14</span>See Sec. 5 for a discussion on the operationalization of IR 8011.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">14</span>IR 8011 の実運用化に関する議論は、第5節を参照してください。<div class="fn-backrefs"><a href="#pdf-p0013-b0002" aria-label="脚注 14 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>4.1. Interested Party Identification</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+4.1. 利害関係者の特定</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Interested parties are individuals and organizations that:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>利害関係者とは、次のような個人および組織です。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0013-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Can help operationalize<sup class="fnref"><a href="#pdf-p0013-b0016" data-fn="pdf-p0013-b0016" aria-label="脚注 15">15</a></sup> IR 8011.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 の実運用化<sup class="fnref"><a href="#pdf-p0013-b0016" data-fn="pdf-p0013-b0016" aria-label="脚注 15">15</a></sup>に貢献できます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0013-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Can provide feedback to the IR 8011 Team on the contents of the Series’ volumes.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">本シリーズの各巻の内容について、IR 8011 チームにフィードバックを提供できます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0013-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Use/adopt or may be interested in using/adopting an IR 8011 solution.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 のソリューションを使用・採用する、または使用・採用に関心を持つ</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0013-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Have an academic interest in the methodology.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">方法論に学術的な関心があります。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In February 2023, the IR 8011 Team issued a call for adoption feedback “to better understand the use of the IR 8011 series by adopters, success stories, what adopters liked/disliked about the methodology and about the series overall, the challenges (if any) adopters faced during implementation, and how we can improve the entire series” [9]. In response, a few individuals and organizations shared their experience with IR 8011 and indicated interest in collaborating on the development and maintenance of the IR 8011 Series. That was the first step in the identification of potential interested parties. The IR 8011 Team will continue to identify interested parties through outreach activities.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2023年2月、IR 8011 チームは、「採用者による IR 8011 シリーズの利用状況、成功事例、方法論と本シリーズ全体について採用者が気に入った点・気に入らなかった点、採用者が実装中に直面した課題（あれば）、そしてシリーズ全体をどのように改善できるかをよりよく理解する」ため、採用に関するフィードバックの募集を行いました [9]。これに対し、一部の個人と組織が IR 8011 の経験を共有し、IR 8011 シリーズの策定と維持での協力に関心を示しました。これが、潜在的な関係者を特定する最初の一歩となりました。IR 8011 チームは、アウトリーチ活動を通じて、引き続き関係者を特定していきます。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0013-b0016" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">15</span>Ibid.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">15</span>同上。<div class="fn-backrefs"><a href="#pdf-p0013-b0005" aria-label="脚注 15 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>4.2. Community of Interest (CoI)</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+4.2. 関心コミュニティ（CoI）</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To facilitate collaboration, the IR 8011 Team proposes the establishment of a Community of Interest (CoI) in which developers, current and future adopters, and other enthusiasts can work together to identify action items, propose solutions to problems, and discover opportunities for improvement.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>協力を促進するため、IR 8011 チームは、開発者、現在および将来の採用者、その他の熱心な関係者が協力して、アクション項目を特定し、問題の解決策を提案し、改善の機会を見いだせる関心コミュニティ（CoI）の設立を提案します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Individuals and organizations who work or are planning to work with IR 8011 and who are interested in joining the IR 8011 CoI can contact the IR 8011 Team at 8011comments@list.nist.gov.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 に携わっている、または携わる予定があり、IR 8011 CoI への参加に関心のある個人および組織は、8011comments@list.nist.gov で IR 8011 チームに連絡できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>4.3. IR 8011 Portal — Companion Website</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+4.3. IR 8011 ポータル — 付属ウェブサイト</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To better support the IR 8011 community, the IR 8011 Team will dedicate a portion of the NIST RMF Project website [10] to host information and resources, such as learning materials (e.g., IR 8011 Quick Start Guides), CoI membership and activity information, news and announcements, vendor and innovator showcasing, and other highlights.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 コミュニティをよりよく支援するため、IR 8011 チームは、NIST RMF プロジェクトのウェブサイト [10] の一部を、学習資料（たとえば、IR 8011 クイックスタートガイド）、CoI のメンバーシップと活動に関する情報、ニュースとお知らせ、ベンダーとイノベーターの紹介、その他の注目情報といった情報とリソースの掲載に充てます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0014-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>5. Operationalization of IR 8011</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+5. IR 8011 の実運用化</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In simple terms, IR 8011 will be operationalized by a solution developer or provider who can use the technical specifications and guidance in each volume to develop a commercial or non-commercial solution that an adopter can use.<sup class="fnref"><a href="#pdf-p0014-b0005" data-fn="pdf-p0014-b0005" aria-label="脚注 16">16</a></sup></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>簡単に言えば、IR 8011 の実運用化は、各巻の技術仕様とガイダンスを用いて、採用者が利用できる商用または非商用のソリューションを開発する、ソリューション開発者またはプロバイダーによって行われます。<sup class="fnref"><a href="#pdf-p0014-b0005" data-fn="pdf-p0014-b0005" aria-label="脚注 16">16</a></sup></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The proposed update to the IR 8011 methodology can give solution providers the autonomy to apply the (updated) methodology to create any defect check. This flexibility can enable developers and vendors of governance, risk, and compliance (GRC) tools to integrate IR 8011 into their products.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 の方法論に対して提案されている更新により、ソリューションプロバイダーは、（更新後の）方法論を自律的に適用して任意の欠陥チェックを作成できるようになります。この柔軟性により、ガバナンス・リスク・コンプライアンス（GRC）ツールの開発者やベンダーが、IR 8011 を自社製品に統合できるようになります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The ultimate goal of the project is the operationalization of IR 8011 to ensure that the NIST-produced “blueprint” for supporting the assessment of controls is transformed into a solution that can benefit agencies and organizations.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本プロジェクトの最終目標は IR 8011 の実運用化であり、管理策の評価を支援するために NIST が作成した「青写真」を、政府機関や組織の役に立つソリューションへと変えることです。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0014-b0005" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">16</span>Note that the NIST RMF Team does not develop implementation solutions for its technical publications.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=14">原本 PDF p.14</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">16</span>NIST RMF チームは、自らの技術刊行物の実装ソリューションを開発しないことに注意してください。<div class="fn-backrefs"><a href="#pdf-p0014-b0002" aria-label="脚注 16 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0015-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>6. IR 8011 Project and Development Roadmap</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+6. IR 8011 プロジェクトと開発ロードマップ</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The following project activities are planned:<sup class="fnref"><a href="#pdf-p0015-b0008" data-fn="pdf-p0015-b0008" aria-label="脚注 17">17</a></sup></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>次のプロジェクト活動が計画されています。<sup class="fnref"><a href="#pdf-p0015-b0008" data-fn="pdf-p0015-b0008" aria-label="脚注 17">17</a></sup></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0015-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Publications</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">刊行物</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0015-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011, Volumes 1 through 4, Revision 1 release</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 第1巻から第4巻の Revision 1 の公開</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0015-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011, Volumes 5 through 9 release</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 第5巻から第9巻の公開</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0015-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Resources</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">リソース</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0015-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 portal (companion website) launch</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 ポータル（付属ウェブサイト）の開設</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0015-b0006-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 CoI launch</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 CoI の発足</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0015-b0006-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 CoI mailing list launch</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 CoI メーリングリストの開設</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0015-b0006-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 Quick Start Guides release</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IR 8011 クイックスタートガイドの公開</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The IR 8011 Team will address the findings captured in this report as expeditiously as possible. However, the prioritization of efforts may be affected by new government initiatives and resource availability that supersede planned IR 8011 development and maintenance. The maintenance of published volumes includes revisions that account for major updates to SP 800-53 [7] and SP 800-53A [9].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 チームは、本報告書に記載した所見にできるだけ迅速に対処します。ただし、取り組みの優先順位は、計画済みの IR 8011 の開発・維持に優先する政府の新たな取り組みやリソースの状況によって左右される場合があります。公開済みの各巻の維持には、SP 800-53 [7] および SP 800-53A [9] の大幅な更新を反映する改訂が含まれます。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0015-b0008" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">17</span>Subject to change without notice.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=15">原本 PDF p.15</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">17</span>予告なく変更される場合があります。<div class="fn-backrefs"><a href="#pdf-p0015-b0002" aria-label="脚注 17 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0016-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>7. Conclusion</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+7. 結論</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>There is so much potential for making control assessments more accurate and more efficient. Once solutions are built, offered, and adopted, control assessments can be expedited and produce more accurate results through automation. While NIST is designing and offering a blueprint to support the automation of control assessments, it is the community — the innovators — who will turn that blueprint into a reality.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>管理策評価をより正確かつ効率的にする可能性は大いにあります。ソリューションが構築、提供、採用されれば、管理策評価は自動化によって迅速化され、より正確な結果を生み出せます。NIST は管理策評価の自動化を支援する青写真を設計・提供していますが、その青写真を現実にするのは、コミュニティ、すなわちイノベーターたちです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Testing controls and control items is just one fraction of the control assessment process described in SP 800-53A [9]. Interviews and examinations are still widely used to evaluate the implementation, completeness, and effectiveness of controls. Often, these other assessment methods<sup class="fnref"><a href="#pdf-p0016-b0005" data-fn="pdf-p0016-b0005" aria-label="脚注 18">18</a></sup> (i.e., interviews and examinations) are necessary to complement control testing to fully assess a single control. Nonetheless, control testing can enable automated assessments, which, in turn, can support ongoing assessments, ongoing authorizations, and continuous monitoring.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>管理策や管理策項目のテストは、SP 800-53A [9] に記述されている管理策評価プロセスの一部にすぎません。管理策の実装、網羅性、有効性を評価するために、インタビューと調査は今も広く用いられています。単一の管理策を十分に評価するには、管理策のテストを補完するために、これらの他の評価方法<sup class="fnref"><a href="#pdf-p0016-b0005" data-fn="pdf-p0016-b0005" aria-label="脚注 18">18</a></sup>（すなわちインタビューと調査）が必要となることがよくあります。とはいえ、管理策のテストは自動化された評価を可能にし、それが継続的評価、継続的な認可、継続的監視を支援できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The NIST is committed to making the operationalization of IR 8011 possible by improving its guidance and technical specifications, as well as engaging with the community to promote effective collaboration. NIST believes that this collaborative work will lead to improved products and guidance and, ultimately, an implementable IR 8011 solution.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST は、ガイダンスと技術仕様を改善し、コミュニティと連携して効果的な協力を促進することで、IR 8011 の実運用化を可能にすることに力を注いでいます。NIST は、この協力による取り組みが、製品とガイダンスの向上につながり、最終的には実装可能な IR 8011 ソリューションをもたらすと考えています。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0016-b0005" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">18</span>For more on assessment methods, see Sec. 2.4.2 of SP 800-53A [9]<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=16">原本 PDF p.16</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">18</span>評価方法の詳細については、SP 800-53A [9] の 2.4.2 節を参照してください。<div class="fn-backrefs"><a href="#pdf-p0016-b0003" aria-label="脚注 18 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0017-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] Dempsey KL, Chawla NS, Johnson LA, Johnston R, Jones AC, Orebaugh AD, Scholl MA, Stine KM (2011) Information Security Continuous Monitoring (ISCM) for Federal Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-137. https://doi.org/10.6028/NIST.SP.800-137</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] Dempsey KL, Chawla NS, Johnson LA, Johnston R, Jones AC, Orebaugh AD, Scholl MA, Stine KM (2011) Information Security Continuous Monitoring (ISCM) for Federal Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-137. https://doi.org/10.6028/NIST.SP.800-137</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] Dempsey KL, Eavy P, Moore G (2017) Automation Support for Security Control Assessments: Volume 1: Overview. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) 8011, Vol. 1. https://doi.org/10.6028/NIST.IR.8011-1</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] Dempsey KL, Eavy P, Moore G (2017) Automation Support for Security Control Assessments: Volume 1: Overview. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) 8011, Vol. 1. https://doi.org/10.6028/NIST.IR.8011-1</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] Dempsey KL, Eavy P, Moore G (2017) Automation Support for Security Control Assessments: Volume 2: Hardware Asset Management. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) 8011, Vol. 2. https://doi.org/10.6028/NIST.IR.8011-2</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] Dempsey KL, Eavy P, Moore G (2017) Automation Support for Security Control Assessments: Volume 2: Hardware Asset Management. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) 8011, Vol. 2. https://doi.org/10.6028/NIST.IR.8011-2</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] Dempsey KL, Goren N, Eavy P, Moore G (2018) Automation Support for Security Control Assessments: Software Asset Management. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) 8011, Vol. 3. https://doi.org/10.6028/NIST.IR.8011-3</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] Dempsey KL, Goren N, Eavy P, Moore G (2018) Automation Support for Security Control Assessments: Software Asset Management. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) 8011, Vol. 3. https://doi.org/10.6028/NIST.IR.8011-3</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[5] Joint Task Force (2018) Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-37, Rev. 2. https://doi.org/10.6028/NIST.SP.800-37r2</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[5] Joint Task Force (2018) Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-37, Rev. 2. https://doi.org/10.6028/NIST.SP.800-37r2</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s5">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[6] Dempsey KL, Takamura E, Eavy P, Moore G (2020) Automation Support for Security Control Assessments: Software Vulnerability Management. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) 8011, Vol. 4. https://doi.org/10.6028/NIST.IR.8011-4</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[6] Dempsey KL, Takamura E, Eavy P, Moore G (2020) Automation Support for Security Control Assessments: Software Vulnerability Management. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) 8011, Vol. 4. https://doi.org/10.6028/NIST.IR.8011-4</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s6">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[7] Joint Task Force (2020) Security and Privacy Controls for Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-53, Rev. 5. Includes updates as of December 10, 2020. https://doi.org/10.6028/NIST.SP.800-53r5</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[7] Joint Task Force (2020) Security and Privacy Controls for Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-53, Rev. 5. Includes updates as of December 10, 2020. https://doi.org/10.6028/NIST.SP.800-53r5</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s7">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[8] Joint Task Force (2020) Control Baselines for Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-53B, Includes updates as of December 10, 2020. https://doi.org/10.6028/NIST.SP.800-53B</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[8] Joint Task Force (2020) Control Baselines for Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-53B, Includes updates as of December 10, 2020. https://doi.org/10.6028/NIST.SP.800-53B</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s8">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[9] Joint Task Force (2022) Assessing Security and Privacy Controls in Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-53A, Rev. 5. https://doi.org/10.6028/NIST.SP.800-53Ar5</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[9] Joint Task Force (2022) Assessing Security and Privacy Controls in Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-53A, Rev. 5. https://doi.org/10.6028/NIST.SP.800-53Ar5</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s9">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[10] National Institute of Standards and Technology (2023), Call for Feedback: NIST IR 8011 Series Adoption. Available at https://csrc.nist.gov/news/2023/call-for-feedback-nist-ir-8011-series-adoption</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[10] National Institute of Standards and Technology (2023), Call for Feedback: NIST IR 8011 Series Adoption. 入手先: https://csrc.nist.gov/news/2023/call-for-feedback-nist-ir-8011-series-adoption</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s10">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[11] National Institute of Standards and Technology (2023), NIST Risk Management Framework (RMF) Project. Available at https://nist.gov/rmf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[11] National Institute of Standards and Technology (2023), NIST Risk Management Framework (RMF) Project. 入手先: https://nist.gov/rmf</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002-s11">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[12] National Institute of Standards and Technology (2023), NIST Cybersecurity and Privacy Reference Tool (CPRT). Available at https://csrc.nist.gov/projects/cprt</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[12] National Institute of Standards and Technology (2023), NIST Cybersecurity and Privacy Reference Tool (CPRT). 入手先: https://csrc.nist.gov/projects/cprt</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0018-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Appendix A. Notional Implementations and Uses for IR 8011</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+付録 A. IR 8011 の想定される実装と利用</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This appendix provides examples of potential ways to adopt IR 8011. The examples are intended to provide context for the application and use of the IR 8011 methodology. Developers, solution providers, and adopters are encouraged to apply and use the IR 8011 methodology in innovative and secure ways. They are also encouraged to share their implementation with the IR 8011 Team (via 8011comments@list.nist.gov) and the broad community through the planned Community of Interest.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本付録では、IR 8011 を採用するための考えられる方法の例を示します。これらの例は、IR 8011 の方法論の適用と利用について理解を深めることを目的としています。開発者、ソリューションプロバイダー、採用者は、革新的で安全な方法で IR 8011 の方法論を適用し、利用することが推奨されます。また、自らの実装を IR 8011 チーム（8011comments@list.nist.gov 経由）および計画中の関心コミュニティを通じて、幅広いコミュニティと共有することも推奨されます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0018-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>A.1. Integration of IR 8011 Defect Checks Into GRC and ISCM Solutions</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+A.1. IR 8011 の欠陥チェックの GRC ソリューションおよび ISCM ソリューションへの統合</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>An effective GRC tool can help manage security and privacy risks by supporting the implementation and monitoring of certain controls. GRC applications often provide a central repository of security-relevant data, including desired and actual state data so they can be excellent candidates for defect check integration.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>効果的な GRC ツールは、特定の管理策の実装と監視を支援することで、セキュリティリスクとプライバシーリスクの管理に役立ちます。GRC アプリケーションは、望ましい状態と実際の状態のデータを含む、セキュリティ関連データの中央リポジトリを提供することが多いため、欠陥チェックの統合の有力な候補となりえます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Whether the integrated defect checks are organized by ISCM security capability or not, authorized users of the GRC application could manually run defect checks or schedule them to be automatically executed according to a predefined schedule. Depending on the user’s role (i.e., the individual or service executing the defect check) and application use, the automated assessment can support self-assessment activities, external or independent assessment activities, and internal monitoring activities. Thus, a continuous monitoring solution may also be equipped with the ability to automatically assess controls through the implementation of the IR 8011 methodology.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>統合された欠陥チェックが ISCM セキュリティ能力ごとに整理されているかどうかにかかわらず、GRC アプリケーションの認可されたユーザーは、欠陥チェックを手動で実行することも、事前に定義したスケジュールに従って自動的に実行されるようスケジュールすることもできます。ユーザーの役割（すなわち、欠陥チェックを実行する個人またはサービス）とアプリケーションの用途によって、自動化された評価は、自己評価活動、外部または独立した評価活動、内部の監視活動を支援できます。したがって、継続的監視ソリューションも、IR 8011 の方法論の実装を通じて管理策を自動的に評価する機能を備えている場合があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0018-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>A.2. Support for Internal Automated Control Assessments</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+A.2. 内部の自動化された管理策評価の支援</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Tests can be individual scripts that are bundled to assess controls on a control-by-control basis, control family basis, or on an ISCM security capability basis. These scripts can be supported by a simple supporting configuration (i.e., “setup”) as long as desired and acceptable state specification data exist and actual state data can be collected. The setup does not need to be a complex security architecture. In fact, the data collection, analysis, and reporting processes may or may not be fully automated.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>テストは、管理策ごと、管理策ファミリーごと、または ISCM セキュリティ能力ごとに管理策を評価するためにまとめられた、個別のスクリプトにすることができます。これらのスクリプトは、望ましい状態および許容される状態の仕様データが存在し、実際の状態のデータを収集できる限り、単純な支援構成（すなわち「セットアップ」）で支えられます。セットアップは、複雑なセキュリティアーキテクチャである必要はありません。実際、データの収集、分析、報告のプロセスは、完全に自動化されている場合も、そうでない場合もあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This particular notional implementation may be an attractive option for leveraging IR 8011 for internal (self-) assessments.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この想定される実装は、IR 8011 を内部（自己）評価に活用する魅力的な選択肢となる場合があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Practical example:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>実践的な例:</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0018-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Defect Check HWAM-F01, Unauthorized devices</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">欠陥チェック HWAM-F01、未認可のデバイス</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0018-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">(Sample) Desired state: Inventory list of the MAC addresses of all authorized devices that can be admitted to the network</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">（サンプル）望ましい状態: ネットワークへの接続を許可できる、認可されたすべてのデバイスの MAC アドレスのインベントリリスト</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0018-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">(Sample) Actual state: MAC addresses of all devices on the network</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">（サンプル）実際の状態: ネットワーク上のすべてのデバイスの MAC アドレス</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0018-b0012-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">(Sample) Response: Remove device</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">（サンプル）対応: デバイスを削除する</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0019-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">(Sample) Implementation: To collect actual state data, software-based network sensors are placed within the network boundary to detect all devices on the network. Detection of the devices requires the identification of all of the devices already present on the network (wired or wireless) as well as any new devices that join the network. A simple check involves comparing the MAC addresses of the devices on the network to an existing list of approved MAC addresses. If there is no match (i.e., if a detected MAC address is not listed on the approved list), then automatically remove the device by blocking or rejecting the MAC or IP address of the unauthorized device. The comparison can be scripted (e.g., using regular expressions), and the device can be blocked automatically via network utility software.<sup class="fnref"><a href="#pdf-p0019-b0007" data-fn="pdf-p0019-b0007" aria-label="脚注 19">19</a></sup></span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">（サンプル）実装: 実際の状態のデータを収集するため、ソフトウェアベースのネットワークセンサーを、ネットワーク境界内に配置し、ネットワーク上のすべてのデバイスを検出します。デバイスの検出には、ネットワーク（有線または無線）にすでに存在するすべてのデバイスと、ネットワークに新たに参加するデバイスの識別が必要です。簡単なチェックとして、ネットワーク上のデバイスの MAC アドレスを、既存の承認済み MAC アドレスのリストと比較します。一致しない場合（すなわち、検出された MAC アドレスが承認済みリストにない場合）は、未認可のデバイスの MAC アドレスまたは IP アドレスをブロックまたは拒否することで、デバイスを自動的に削除します。この比較はスクリプト化でき（たとえば、正規表現を使用）、デバイスはネットワークユーティリティソフトウェアによって自動的にブロックできます。<sup class="fnref"><a href="#pdf-p0019-b0007" data-fn="pdf-p0019-b0007" aria-label="脚注 19">19</a></sup></span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Although the simplicity of developing internal tools can be attractive to an organization, there must be rigor in the development and maintenance of the scripts and supporting information technology infrastructure. This includes design, testing, configuration management, maintenance, and other concerns.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>内部ツールの開発の簡便さは組織にとって魅力的ですが、スクリプトと、それを支える情報技術インフラストラクチャの開発と維持には、厳格さが必要です。これには、設計、テスト、構成管理、保守、その他の考慮事項が含まれます。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0019-b0007" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">19</span>This is only an illustrative implementation for educational purposes. There may be drawbacks to relying on actual data that can be spoofed (e.g., MAC addresses).<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=19">原本 PDF p.19</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">19</span>これは教育目的の例示的な実装にすぎません。なりすましが可能な実際のデータ（たとえば、MAC アドレス）に依拠することには、欠点がある場合があります。<div class="fn-backrefs"><a href="#pdf-p0019-b0001" aria-label="脚注 19 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0019-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>A.3. Support for External Independent Automated Control Assessments</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+A.3. 外部の独立した自動化された管理策評価の支援</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>External independent automated control assessments may leverage a combination of the two notional implementation and use examples in A.1 and A.2. The intent is to take advantage of any on-premises implementation at the customer’s site (i.e., site of the system or organization being assessed) and any operational tests utilized by the external independent assessor or assessment team.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>外部の独立した自動化された管理策評価では、A.1 と A.2 の2つの想定される実装・利用例を組み合わせて活用することができます。その意図は、顧客のサイト（すなわち、評価対象のシステムまたは組織のサイト）にあるオンプレミスの実装と、外部の独立した評価者または評価チームが利用する運用上のテストを活用することです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>There are challenges to allowing external independent assessors to run automated control assessments utilizing internal repositories of desired state data maintained at the customer’s site, such as access control, permissions, and integration difficulties that are inherent to connecting an external resource to an internal resource. Most importantly, such integration may incur risks to the organization. Therefore, the security of the system architecture is reviewed and analyzed before allowing an external entity to access an internal network and resources.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>外部の独立した評価者が、顧客のサイトで維持されている望ましい状態のデータの内部リポジトリを利用して自動化された管理策評価を実行できるようにすることには、アクセス制御、権限、外部リソースを内部リソースに接続することに伴う統合の困難さといった課題があります。最も重要な点として、このような統合は組織にリスクをもたらす可能性があります。したがって、外部の主体に内部ネットワークとリソースへのアクセスを許可する前に、システムアーキテクチャのセキュリティをレビューし、分析します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In its most simplistic approach, the external independent assessor would only require access to the on-premises implementation at the customer’s site and would use the customer’s existing resources (e.g., the customer’s GRC tool/repository with or without an integrated IR 8011 functionality, such as support for running defect checks) to validate and verify the assessment and assessment results. A more complex implementation would require the external independent assessor to run their own implementation of IR 8011, which may include the use of their own data repositories for (customer) desired state and actual state information, as well as their own implementation of and mechanisms for actual state collection and state analysis.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最も単純なアプローチでは、外部の独立した評価者は、顧客のサイトにあるオンプレミスの実装へのアクセスだけを必要とし、顧客の既存のリソース（たとえば、欠陥チェックの実行のサポートなど、IR 8011 の機能が統合されている、またはされていない顧客の GRC ツール／リポジトリ）を使って、評価と評価結果を妥当性確認および検証します。より複雑な実装では、外部の独立した評価者が、（顧客の）望ましい状態と実際の状態の情報のための独自のデータリポジトリの使用を含めて、IR 8011 を独自に実装し、さらに実際の状態の収集と状態の分析のための独自の実装およびメカニズムを備えて実行する必要があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0020-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>A.4. Automated Control Assessments as a Service</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=20">原本 PDF p.20</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+A.4. サービスとしての自動化された管理策評価</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0020-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Setting up and integrating the infrastructure to support automated control assessments and continuous monitoring presents additional challenges, such as architectural changes and allowing an external independent assessor or team to conduct automated assessments within the organization’s boundary. A potential solution may be a cloud-based infrastructure that features an ISCM collection system with a direct and secure link to the assessment boundary. Automated control assessments as a service may also address some of the challenges involved in establishing an on-premises infrastructure.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=20">原本 PDF p.20</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>自動化された管理策評価と継続的監視を支援するインフラストラクチャの構築と統合には、アーキテクチャの変更や、外部の独立した評価者またはチームが組織の境界内で自動化された評価を実施できるようにすることなど、さらなる課題があります。考えられる解決策は、評価境界への直接かつ安全なリンクを備えた ISCM 収集システムを特徴とする、クラウドベースのインフラストラクチャです。サービスとしての自動化された管理策評価は、オンプレミスのインフラストラクチャの構築に伴う課題の一部にも対処できる場合があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0020-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>A.5. Keyword Searches</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=20">原本 PDF p.20</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+A.5. キーワード検索</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0020-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Electronic keyword searches are important for the development of defect checks and must produce accurate results with minimal to no false positives or false negatives. Manually (i.e., visually) searching controls by keyword is time-consuming and may not yield accurate results. Searching the entire control catalog in portable document format (PDF) would also include the front matter and all text up to Sec. 2 of SP 800-53 [7]. Therefore, consider using control data sets instead of actual publications for the keyword searches.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=20">原本 PDF p.20</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>電子的なキーワード検索は欠陥チェックの策定に重要であり、偽陽性や偽陰性をほとんど生じさせず、正確な結果を出す必要があります。キーワードによる管理策の手動（すなわち目視）検索は時間がかかり、正確な結果が得られない場合があります。また、管理策カタログ全体をポータブルドキュメントフォーマット（PDF）で検索すると、前付けと SP 800-53 [7] の第2節までのすべての文章も対象に含まれます。したがって、キーワード検索には、刊行物そのものではなく、管理策のデータセットを使うことを検討してください。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0020-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>When using IR 8011 to support the automation of SP 800-53 [7] control assessments, adopters can take advantage of the various data formats of the SP 800-53 [7] control catalog that are offered free of charge via the NIST Cybersecurity and Privacy Reference Tool (CPRT)<sup class="fnref"><a href="#pdf-p0020-b0006" data-fn="pdf-p0020-b0006" aria-label="脚注 20">20</a></sup> [11]. The raw data can be put into a database or spreadsheet to facilitate keyword searches. Make sure that the Discussion text remains in scope for the searches since there are more keywords in the Discussion text than in the control name and description fields.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=20">原本 PDF p.20</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IR 8011 を使って SP 800-53 [7] の管理策評価の自動化を支援する場合、採用者は、NIST Cybersecurity and Privacy Reference Tool（CPRT）<sup class="fnref"><a href="#pdf-p0020-b0006" data-fn="pdf-p0020-b0006" aria-label="脚注 20">20</a></sup> [11] を通じて無料で提供されている、SP 800-53 [7] の管理策カタログのさまざまなデータ形式を利用できます。生データをデータベースやスプレッドシートに取り込めば、キーワード検索が容易になります。管理策の名称や記述のフィールドよりも、Discussion（解説）の文章にキーワードが多く含まれているため、Discussion の文章を検索の対象範囲に含めたままにしてください。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0020-b0006" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">20</span>As of the time of this writing, the CPRT search function only allows for exact matches.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf#page=20">原本 PDF p.20</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">20</span>本書の執筆時点では、CPRT の検索機能は完全一致のみに対応しています。<div class="fn-backrefs"><a href="#pdf-p0020-b0005" aria-label="脚注 20 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.30.pdf">National Institute of Standards and Technology, CSWP 30</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 30";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>

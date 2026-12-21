@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 20『ゼロトラストアーキテクチャの計画：連邦政府の管理者向け計画ガイド』は、2022年に公開された、ゼロトラストアーキテクチャ（ZTA）への移行にあたって NIST リスク管理フレームワーク（RMF）をどう活用できるかを管理者・運用者向けに説明した白書です。ゼロトラストを、ネットワーク ID、エンドポイント、データフローに分類した原則の集合として整理し、ポリシーエンジン、ポリシー管理者、ポリシー実施ポイントといった中核となる論理コンポーネントを NIST SP 800-207 から再掲して示しています。RMF の PREPARE から MONITOR までの 7 つのステップに沿って、ゼロトラストの計画で各ステップが何を意味するかを解説し、とくに PREPARE ではリソース、ネットワーク ID、データフローの完全なインベントリが基礎になること、ASSESS では評価が継続的であるべきことを述べています。結論として、ゼロトラストは単一の技術的ソリューションではなく、サイバーセキュリティの計画担当者、経営層、管理・運用に加えてシステムやデータの所有者の協力を要する運用上の実践であり、RMF のループを DevOps などの動的な運用に組み込めると説明しています。">
+  <title>ゼロトラストアーキテクチャの計画：連邦政府の管理者向け計画ガイド | NIST CSWP 20 | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0002" title="Planning for a Zero Trust Architecture: A Planning Guide for Federal Administrators" data-search="ゼロトラストアーキテクチャの計画：連邦政府の管理者向け計画ガイド planning for a zero trust architecture: a planning guide for federal administrators">ゼロトラストアーキテクチャの計画：連邦政府の管理者向け計画ガイド</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0001" title="Abstract" data-search="概要 abstract">概要</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0003" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0005" title="Disclaimer" data-search="免責事項 disclaimer">免責事項</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0007" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Acknowledgments" data-search="謝辞 acknowledgments">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0003" title="Audience" data-search="対象読者 audience">対象読者</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0005" title="Trademark Information" data-search="商標情報 trademark information">商標情報</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0001" title="Table of Contents" data-search="目次 table of contents">目次</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001" title="1 Zero Trust" data-search="1 ゼロトラスト 1 zero trust">1 ゼロトラスト</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0006-b0006" title="1.1 Tenets of Zero Trust" data-search="1.1 ゼロトラストの原則 1.1 tenets of zero trust">1.1 ゼロトラストの原則</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0006-b0008" title="1.1.1 Tenets that Deal with Network Identity Governance" data-search="1.1.1 ネットワーク id のガバナンスに関する原則 1.1.1 tenets that deal with network identity governance">1.1.1 ネットワーク ID のガバナンスに関する原則</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0007-b0002" title="1.1.2 Tenets that Deal with Endpoints" data-search="1.1.2 エンドポイントに関する原則 1.1.2 tenets that deal with endpoints">1.1.2 エンドポイントに関する原則</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0007-b0005" title="1.1.3 Tenets that Apply to Data Flows" data-search="1.1.3 データフローに適用される原則 1.1.3 tenets that apply to data flows">1.1.3 データフローに適用される原則</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0004" title="2 Getting Started on the Journey" data-search="2 取り組みの開始 2 getting started on the journey">2 取り組みの開始</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0009-b0002" title="2.1 The Process" data-search="2.1 プロセス 2.1 the process">2.1 プロセス</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0011-b0001" title="2.1.1 Prepare" data-search="2.1.1 準備（prepare） 2.1.1 prepare">2.1.1 準備（Prepare）</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0012-b0003" title="2.1.2 Categorize" data-search="2.1.2 カテゴリ化（categorize） 2.1.2 categorize">2.1.2 カテゴリ化（Categorize）</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0012-b0005" title="2.1.3 Select" data-search="2.1.3 選択（select） 2.1.3 select">2.1.3 選択（Select）</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0013-b0004" title="2.1.4 Implement" data-search="2.1.4 実装（implement） 2.1.4 implement">2.1.4 実装（Implement）</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0013-b0006" title="2.1.5 Assess" data-search="2.1.5 評価（assess） 2.1.5 assess">2.1.5 評価（Assess）</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0014-b0001" title="2.1.6 Authorize" data-search="2.1.6 認可（authorize） 2.1.6 authorize">2.1.6 認可（Authorize）</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0014-b0003" title="2.1.7 Monitor" data-search="2.1.7 監視（monitor） 2.1.7 monitor">2.1.7 監視（Monitor）</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0014-b0006" title="2.1.8 RMF Operational Loops" data-search="2.1.8 rmf の運用ループ 2.1.8 rmf operational loops">2.1.8 RMF の運用ループ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0016-b0001" title="3 Conclusion" data-search="3 結論 3 conclusion">3 結論</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0017-b0001" title="References" data-search="参考文献 references">参考文献</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2022-05-06</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 20 日本語訳</span><span class="doc-panel-title" lang="en">Planning for a Zero Trust Architecture: A Planning Guide for Federal Administrators</span></h1>
+<p class="doc-panel-title-ja">ゼロトラストアーキテクチャの計画：連邦政府の管理者向け計画ガイド</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/20/planning-for-a-zero-trust-architecture/final">https://csrc.nist.gov/pubs/cswp/20/planning-for-a-zero-trust-architecture/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.20">https://doi.org/10.6028/NIST.CSWP.20</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 20『ゼロトラストアーキテクチャの計画：連邦政府の管理者向け計画ガイド』は、2022年に公開された、ゼロトラストアーキテクチャ（ZTA）への移行にあたって NIST リスク管理フレームワーク（RMF）をどう活用できるかを管理者・運用者向けに説明した白書です。ゼロトラストを、ネットワーク ID、エンドポイント、データフローに分類した原則の集合として整理し、ポリシーエンジン、ポリシー管理者、ポリシー実施ポイントといった中核となる論理コンポーネントを NIST SP 800-207 から再掲して示しています。RMF の PREPARE から MONITOR までの 7 つのステップに沿って、ゼロトラストの計画で各ステップが何を意味するかを解説し、とくに PREPARE ではリソース、ネットワーク ID、データフローの完全なインベントリが基礎になること、ASSESS では評価が継続的であるべきことを述べています。結論として、ゼロトラストは単一の技術的ソリューションではなく、サイバーセキュリティの計画担当者、経営層、管理・運用に加えてシステムやデータの所有者の協力を要する運用上の実践であり、RMF のループを DevOps などの動的な運用に組み込めると説明しています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST CYBERSECURITY WHITE PAPER NIST CSWP 20</p><details class="source-image"><summary>原本PDFの抜粋画像</summary><img loading="lazy" decoding="async" src="assets/cswp-20/p0001-table-01.png" alt="原本 PDF p.1 の画像抜粋" width="952" height="25"></details><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティ・ホワイトペーパー NIST CSWP 20</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Planning for a Zero Trust Architecture: A Planning Guide for Federal Administrators</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+ゼロトラストアーキテクチャの計画：連邦政府の管理者向け計画ガイド</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Scott Rose Wireless Networks Division Communications Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Scott Rose 無線ネットワーク部門 通信技術研究所</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>May 6, 2022</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2022年5月6日</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from: https://doi.org/10.6028/NIST.CSWP.20</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本出版物は以下から無料で入手できます：https://doi.org/10.6028/NIST.CSWP.20</p>        </div>
+      </section>
+      <section class="row source-only pair figure" id="pdf-p0001-b0007" aria-label="図表の英日対訳">
+<div class="block-label col-12">図表</div>        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="withheld-mark">[NIST logo — not reproduced on this unofficial site]</span><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=1">原本 PDF p.1</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>［NIST のロゴ。公的な標章のため、この非公式サイトには掲載していません。原本 PDF を参照してください。］</p>
+        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+概要</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Special Publication 800-207 defines zero trust as a set of cybersecurity principles used when planning and implementing an enterprise architecture. These principles apply to endpoints, services, and data flows. Input and cooperation from various stakeholders in an enterprise is needed for a zero trust architecture to succeed in improving the enterprise security posture. Some of these stakeholders may not be familiar with risk analysis and management. This document provides an overview of the NIST Risk Management Framework (NIST RMF) and how the NIST RMF can be applied when developing and implementing a zero trust architecture.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST Special Publication 800-207 は、ゼロトラストを、エンタープライズアーキテクチャの計画と実装において用いられる一連のサイバーセキュリティの原則として定義しています。これらの原則は、エンドポイント、サービス、およびデータフローに適用されます。ゼロトラストアーキテクチャがエンタープライズのセキュリティ態勢の改善に成功するには、エンタープライズ内のさまざまな利害関係者からの意見と協力が必要です。これらの利害関係者の中には、リスク分析やリスク管理に詳しくない人もいます。本文書は、NIST リスク管理フレームワーク（NIST RMF）の概要と、ゼロトラストアーキテクチャの開発および実装において NIST RMF をどのように適用できるかを示します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>architecture; cybersecurity; enterprise; network security; risk management; Risk Management Framework; zero trust.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>アーキテクチャ；サイバーセキュリティ；エンタープライズ；ネットワークセキュリティ；リスク管理；リスク管理フレームワーク；ゼロトラスト。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Disclaimer</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+免責事項</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Any mention of commercial products or reference to commercial organizations is for information only; it does not imply recommendation or endorsement by NIST, nor does it imply that the products mentioned are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>商用製品への言及や商用組織への参照は情報提供のみを目的としており、NIST による推奨または是認を意味するものではなく、また、言及された製品がその目的にとって必ずしも利用可能な最良のものであることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Additional Information</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+追加情報</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For additional information on NIST’s Cybersecurity programs, projects, and publications, visit the Computer Security Resource Center. Information on other efforts at NIST, the Information Technology Laboratory (ITL) and Communications Technology Laboratory (CTL) is also available. Zero trust related information is also found on the zero trust topic page.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST のサイバーセキュリティのプログラム、プロジェクト、出版物に関する追加情報については、Computer Security Resource Center を参照してください。NIST におけるその他の取り組み、情報技術研究所（ITL）、および通信技術研究所（CTL）に関する情報も入手できます。ゼロトラストに関する情報は、ゼロトラストのトピックページにもあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Submit comments on this publication to: zerotrust-arch@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本出版物へのコメントの提出先：zerotrust-arch@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology Attn: Wireless Networks Division, Communications Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology Attn: Wireless Networks Division, Communications Technology Laboratory</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>100 Bureau Drive (Mail Stop 8920) Gaithersburg, MD 20899-8920</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>100 Bureau Drive (Mail Stop 8920) Gaithersburg, MD 20899-8920</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All comments are subject to release under the Freedom of Information Act (FOIA).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>すべてのコメントは、情報公開法（FOIA）に基づく公開の対象となります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgments</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The author would like to thank the members of the NIST Risk Management Framework team and the Zero Trust Architecture project team for their input and review.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著者は、NIST リスク管理フレームワークチームおよびゼロトラストアーキテクチャプロジェクトチームのメンバーによる意見とレビューに感謝します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Audience</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+対象読者</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This document was written to help enterprise administrators, system operators and IT security officers understand how the various roles and tasks in the NIST Risk Management Framework (RMF) can be used when moving to a zero trust architecture. This document briefly introduces zero trust, and how the RMF process can be used in a zero trust migration process. It is assumed that the reader is familiar with the concepts of zero trust as described in NIST SP 800-207 and has had exposure to federal information security practices.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本文書は、エンタープライズの管理者、システム運用者、および IT セキュリティ責任者が、ゼロトラストアーキテクチャへ移行する際に、NIST リスク管理フレームワーク（RMF）のさまざまな役割とタスクをどのように活用できるかを理解する助けとなるよう作成されました。本文書では、ゼロトラストと、ゼロトラストへの移行プロセスで RMF のプロセスをどのように活用できるかを簡潔に紹介します。読者は、NIST SP 800-207 で説明されているゼロトラストの概念に精通しており、連邦政府の情報セキュリティの実務に触れたことがあると想定しています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Trademark Information</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+商標情報</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All registered trademarks or trademarks belong to their respective organizations.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>すべての登録商標または商標は、それぞれの組織に帰属します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Table of Contents</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+目次</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0005-b0001">1 Zero Trust</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0005-b0001">1 ゼロトラスト</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0006-b0006">1.1 Tenets of Zero Trust</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0006-b0006">1.1 ゼロトラストの原則</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0008-b0004">2 Getting Started on the Journey</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0008-b0004">2 取り組みの開始</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0009-b0002">2.1 The Process</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0009-b0002">2.1 プロセス</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0016-b0001">3 Conclusion</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0016-b0001">3 結論</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0017-b0001">References</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0017-b0001">参考文献</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>1 Zero Trust</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+1 ゼロトラスト</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Zero trust provides a collection of concepts designed to minimize uncertainty in enforcing accurate, least privilege per-request access decisions in information systems and services in the face of a network viewed as contested. That is, there may be a malicious actor on the network that can intercept or initiate communication. Zero trust is fundamentally comprised of a set of principles upon which information technology architectures are planned, deployed, and operated [1]. Zero trust uses a holistic view that considers potential risks to a given mission or business process and how they are mitigated. As such, there is no single specific zero trust infrastructure implementation or architecture. zero trust solutions depend on the workflow (i.e., part of the enterprise mission) being analyzed and the resources that are used in performing that workflow. zero trust strategic thinking can be used to plan and implement an enterprise IT infrastructure, this plan is called a zero trust architecture (ZTA).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ゼロトラストは、ネットワークが敵対的なものとみなされる状況において、情報システムおよびサービスで、要求ごとに、正確で最小権限のアクセス決定を実施する際の不確実性を最小限に抑えるよう設計された概念の集合です。つまり、ネットワーク上には、通信を傍受したり開始したりできる悪意ある行為者が存在する場合があります。ゼロトラストは基本的に、情報技術アーキテクチャを計画、展開、運用するための一連の原則から成ります [1]。ゼロトラストは、特定の使命または業務プロセスに対する潜在的なリスクと、それらをどのように緩和するかを考慮する全体的な視点を用います。そのため、ゼロトラストの特定のインフラストラクチャ実装やアーキテクチャが 1 つに定まっているわけではありません。ゼロトラストソリューションは、分析対象のワークフロー（すなわちエンタープライズの使命の一部）と、そのワークフローの実行に使用されるリソースによって異なります。ゼロトラストの戦略的な考え方をエンタープライズ IT インフラストラクチャの計画と実装に用いることができ、この計画はゼロトラストアーキテクチャ（ZTA）と呼ばれます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Enterprise administrators and system operators need to be involved in the planning and deployment for a ZTA to be successful. ZTA planning requires input and analysis from system and workflow owners as well as professional security architects. Zero trust cannot be simply added onto an existing workflow but needs to be integrated into all aspects of the enterprise. This document introduces NIST Risk Management Framework (RMF) [2] concepts for administrators and operators who are in the process of migrating to a ZTA. The RMF lays out an approach that includes set of steps and tasks that is integrated into enterprise risk analysis, planning, development, and operations. Administrators who normally do not perform the steps and tasks detailed in the RMF may find that they will need to become familiar with them as they migrate to a ZTA.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ZTA を成功させるには、エンタープライズの管理者とシステム運用者が計画と展開に関与する必要があります。ZTA の計画には、システムおよびワークフローの所有者と、専門のセキュリティアーキテクトからの意見と分析が必要です。ゼロトラストは、既存のワークフローに単純に付け加えられるものではなく、エンタープライズのあらゆる側面に統合する必要があります。本文書では、ZTA への移行を進めている管理者と運用者に向けて、NIST リスク管理フレームワーク（RMF）[2] の概念を紹介します。RMF は、エンタープライズのリスク分析、計画、開発、運用に統合される一連の手順とタスクを含むアプローチを示しています。通常、RMF で詳述される手順やタスクを実施しない管理者も、ZTA へ移行する際には、それらに習熟する必要が出てくるかもしれません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Special Publication 800-207 [1] provides a conceptual framework for zero trust. While not comprehensive to all information technology this conceptual framework can be used as a tool to understand and develop a ZTA for an enterprise. This publication also provides an abstract logical architecture that can be used to map solutions and gaps upon. The abstract architecture is reproduced in figure 1 below.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST Special Publication 800-207 [1] は、ゼロトラストの概念的なフレームワークを提供しています。この概念的フレームワークは、情報技術のすべてを網羅するものではありませんが、エンタープライズ向けの ZTA を理解し開発するためのツールとして使用できます。同出版物は、ソリューションとギャップを対応づけるために使用できる抽象的な論理アーキテクチャも示しています。この抽象アーキテクチャを、以下の図 1 に再掲します。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0005-b0005" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 623px"><img loading="lazy" decoding="async" src="assets/cswp-20/p0005-figure-01.png" alt="PDF原本のp.5にある図" width="946" height="365"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=5">原本 PDF p.5</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 1: Core Zero Trust Logical Components</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1：ゼロトラストの中核となる論理コンポーネント</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In this diagram, the components are depicted by logical function, and thus do not necessarily represent the composition of capabilities in operational systems. It is possible that multiple components may serve one logical function in a distributed manner, or a single solution may fulfill multiple logical roles. The roles are described in NIST SP 800-207, but are summarized below:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この図では、コンポーネントは論理的な機能ごとに描かれており、運用システムにおける能力の構成を必ずしも表すものではありません。複数のコンポーネントが分散して 1 つの論理機能を担うことも、単一のソリューションが複数の論理的な役割を果たすこともあり得ます。これらの役割は NIST SP 800-207 で説明されていますが、以下に要約します。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Policy Engine (PE): The “brain” of a ZTA implementation and the components that ultimately evaluate resource access requests. The PE relies on information from the various data sources (access logs, threat intelligence, endpoint health, and network ID authentication, etc.)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ポリシーエンジン（PE）：ZTA 実装の「頭脳」であり、リソースへのアクセス要求を最終的に評価するコンポーネントです。PE は、さまざまなデータソース（アクセスログ、脅威インテリジェンス、エンドポイントの健全性、ネットワーク ID 認証など）からの情報に依拠します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Policy Administrator (PA): The executor function of the PE. The PA’s role is to establish, maintain and ultimately terminate sessions<sup class="fnref"><a href="#pdf-p0006-b0010" data-fn="pdf-p0006-b0010" aria-label="脚注 1">1</a></sup> in the data plane between the subject and the resource. The PA, PE and PEP communicate on a logically (or physically) separate set of channels called the control plane. The control plane is used to establish and configure the data plane channels used to send application traffic.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ポリシー管理者（PA）：PE の実行機能です。PA の役割は、サブジェクトとリソースの間のデータプレーンにおけるセッション<sup class="fnref"><a href="#pdf-p0006-b0010" data-fn="pdf-p0006-b0010" aria-label="脚注 1">1</a></sup>を確立、維持し、最終的に終了させることです。PA、PE、PEP は、制御プレーンと呼ばれる、論理的（または物理的）に分離された一連のチャネルで通信します。制御プレーンは、アプリケーショントラフィックの送信に使用されるデータプレーンのチャネルを確立し、設定するために使用されます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Policy Enforcement Point (PEP): The component that applications, endpoints, etc. will interact with to be granted access permission to a resource. The PEP is responsible for gathering information for the PE and following the instructions issued by the PA to establish and terminate communication sessions. All data plane communications between enterprise resources must be managed by a PEP.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ポリシー実施ポイント（PEP）：アプリケーションやエンドポイントなどが、リソースへのアクセス許可を得るためにやり取りするコンポーネントです。PEP は、PE のための情報を収集し、PA が発行する指示に従って通信セッションを確立、終了する役割を担います。エンタープライズのリソース間のデータプレーン上のすべての通信は、PEP によって管理される必要があります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Information feeds (left and right): Sometimes called policy information points (PIPs). These are not “core” functional ZTA components themselves but used to support the PE. These feeds include the set of codified policies, identity and endpoint attributes, environmental factors and historical data used by the PE to generate resource access decisions.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">情報フィード（左右）：ポリシー情報ポイント（PIP）と呼ばれることもあります。これらは ZTA の「中核」となる機能コンポーネントそのものではありませんが、PE を支援するために使用されます。これらのフィードには、PE がリソースへのアクセス決定を生成するために使用する、体系化されたポリシー、ID およびエンドポイントの属性、環境要因、履歴データの集合が含まれます。</span></p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0006-b0010" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">1</span>The unit of “session” can be nebulous and differ depending on tools, architecture, etc. The basic definition in a zero trust context is a connection to one resource utilizing one network identity and one privilege for that identity (e.g. read, write, delete, etc.) or even a single operation (similar to an API call). This would be the ideal case, but implementations may not allow this fine grain of control and may define sessions as broadly as “connection to a resource by a network identity with set privileges for a period of time” with reauthentication and reauthorization needed for increased privilege, after a set time period, or an operational change is detected.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=6">原本 PDF p.6</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">1</span>「セッション」の単位は曖昧で、ツールやアーキテクチャなどによって異なる場合があります。ゼロトラストの文脈での基本的な定義は、1 つのネットワーク ID と、その ID に対する 1 つの権限（読み取り、書き込み、削除など）を用いた 1 つのリソースへの接続、あるいは単一の操作（API 呼び出しに類するもの）です。これが理想的なケースですが、実装によってはこれほど細かな制御ができない場合があり、セッションを「ネットワーク ID が設定された権限で一定期間リソースに接続すること」のように広く定義し、権限の引き上げ時、設定された期間が経過した後、または運用上の変更が検知された場合に再認証と再認可を必要とすることもあります。<div class="fn-backrefs"><a href="#pdf-p0006-b0003" aria-label="脚注 1 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>1.1 Tenets of Zero Trust</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+1.1 ゼロトラストの原則</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Zero trust could be summarized as a set of principles (or tenets) used to plan and implement an IT architecture. The tenets below were originally defined in NIST SP 800-207 [1] but are repeated and expanded upon here and grouped as relating to network identity, endpoint health, or data flows. Some discussion of the tenets is included, and some considerations that planners should keep in mind when developing a zero trust architecture.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ゼロトラストは、IT アーキテクチャの計画と実装に用いられる一連の原則（tenet）として要約できます。以下の原則は、もともと NIST SP 800-207 [1] で定義されたものですが、ここで再掲して詳しく説明し、ネットワーク ID、エンドポイントの健全性、データフローのいずれに関係するかによって分類しています。原則についての議論に加え、ゼロトラストアーキテクチャを開発する際に計画担当者が念頭に置くべきいくつかの考慮事項も示します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>1.1.1 Tenets that Deal with Network Identity Governance</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+1.1.1 ネットワーク ID のガバナンスに関する原則</h5>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">I.</span><span class="list-body">All resource authentication and authorization are dynamic and strictly enforced before access is allowed. A typical enterprise has a wide collection of network identities: end users, accounts used by processes and services, etc. Some end users may have multiple network identities, and some identities may only be used by hardware/software components. The enterprise needs to have a governance policy and structure in place so that only authorized operations are performed, and only when the identity has properly authenticated itself. The enterprise needs to consider if their current identity governance policies are mature enough and where and how are authentication and authorization checks currently performed. Dynamic enforcement means that other factors such as endpoint and environmental factors impact authentication and authorization policies.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">I.</span><span class="list-body">すべてのリソースの認証と認可は動的であり、アクセスが許可される前に厳格に実施されます。一般的なエンタープライズには、エンドユーザー、プロセスやサービスが使用するアカウントなど、幅広いネットワーク ID があります。エンドユーザーの中には複数のネットワーク ID を持つ人もおり、ID の中にはハードウェア／ソフトウェアのコンポーネントだけが使用するものもあります。エンタープライズは、許可された操作だけが、かつ ID が適切に自身を認証した場合にのみ実行されるよう、ガバナンスのポリシーと体制を整備する必要があります。エンタープライズは、現在の ID ガバナンスのポリシーが十分に成熟しているか、また認証と認可のチェックが現在どこでどのように実施されているかを検討する必要があります。動的な実施とは、エンドポイントや環境の要因などの他の要因が、認証および認可のポリシーに影響を与えることを意味します。</span></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>1.1.2 Tenets that Deal with Endpoints</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+1.1.2 エンドポイントに関する原則</h5>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">I.</span><span class="list-body">All data sources and computing services are considered resources. An enterprise relies on different resources to perform its mission: mobile devices, data stores, compute resources (including virtual), remote sensors/actuators, etc. All these components are resources and need to be considered in a ZTA. Some components (e.g., IoT sensors) may not be able to support some solutions such as configuration agents, application sandboxing, etc. so compensating technologies or alternative mitigations may be needed. If the resource lacks certain security capabilities, the enterprise may need to add a PEP component to provide that functionality.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">I.</span><span class="list-body">すべてのデータソースとコンピューティングサービスはリソースとみなされます。エンタープライズは、使命を遂行するためにさまざまなリソースに依存しています。モバイルデバイス、データストア、コンピューティングリソース（仮想のものを含む）、リモートのセンサー／アクチュエーターなどです。これらのコンポーネントはすべてリソースであり、ZTA で考慮する必要があります。一部のコンポーネント（IoT センサーなど）は、構成エージェントやアプリケーションのサンドボックス化といった一部のソリューションをサポートできない場合があるため、補完的な技術や代替の緩和策が必要になることがあります。リソースに特定のセキュリティ能力が欠けている場合、エンタープライズは、その機能を提供するために PEP コンポーネントを追加する必要があるかもしれません。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">II.</span><span class="list-body">The enterprise monitors and measures the integrity and security posture of all owned and associated resources. This tenet deals with the aspects of cyber hygiene for both enterprise-owned resources and those that may not be owned, but used in an enterprise workflow such as configuration, patching, application loading, etc. The state of resources should be monitored, and appropriate action taken when new information such as a new vulnerability or attack is reported or observed. The confidentiality and integrity of data on the resource should be protected. This requires enterprise admins to know how resources are configured, maintained, and monitored.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">II.</span><span class="list-body">エンタープライズは、所有するすべてのリソースおよび関連するリソースの完全性とセキュリティ態勢を監視し、測定します。この原則は、エンタープライズが所有するリソースと、所有してはいないもののエンタープライズのワークフローで使用されるリソースの双方について、構成、パッチ適用、アプリケーションのロードなどのサイバーハイジーンの側面を扱います。リソースの状態を監視すべきであり、新たな脆弱性や攻撃が報告または観測されたなどの新しい情報があれば、適切な対応を取る必要があります。リソース上のデータの機密性と完全性は保護されるべきです。これには、エンタープライズの管理者が、リソースがどのように構成、保守、監視されているかを把握している必要があります。</span></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>1.1.3 Tenets that Apply to Data Flows</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+1.1.3 データフローに適用される原則</h5>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">I.</span><span class="list-body">All communication is secured regardless of network location. In zero trust, the network is always considered contested. A ZTA should be designed with the assumption that an attacker is present on the network and could observe/modify communications. Appropriate safeguards should be in place to protect the confidentiality and integrity of data in transit. If a resource cannot provide this functionality natively, a separate PEP component may be necessary.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">I.</span><span class="list-body">すべての通信は、ネットワークの場所に関係なく保護されます。ゼロトラストでは、ネットワークは常に敵対的な環境（contested）にあるとみなされます。ZTA は、攻撃者がネットワーク上に存在し、通信を観察または改変し得るという想定で設計すべきです。転送中のデータの機密性と完全性を保護するため、適切な保護措置を講じるべきです。リソースがこの機能をネイティブに提供できない場合は、別の PEP コンポーネントが必要になることがあります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">II.</span><span class="list-body">Access to individual enterprise resources is granted on a per-session basis. In an ideal zero trust architecture, every unique operation would undergo authentication and authorization before the operation is performed. For example, a delete operation following a read operation to a database should trigger an additional authentication and authorization check. This level of granularity may not always possible and other mitigating solutions such as logging and backups, may be needed to detect and recover from unauthorized operations. Enterprise administrators will need to plan how to enforce fine grain access policies on individual resources. If the security tools used by the enterprise do not allow this, other solutions such as logging, versioning tools, or backups may help achieve the desired access control outcome and manage this risk.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">II.</span><span class="list-body">個々のエンタープライズリソースへのアクセスは、セッション単位で許可されます。理想的なゼロトラストアーキテクチャでは、固有の操作ごとに、その操作が実行される前に認証と認可が行われます。たとえば、データベースに対する読み取り操作に続く削除操作は、追加の認証と認可のチェックを引き起こすべきです。このレベルの粒度が常に可能とは限らず、許可されていない操作を検知して回復するために、ロギングやバックアップなどの他の緩和策が必要になることがあります。エンタープライズの管理者は、個々のリソースに対してきめ細かなアクセスポリシーをどのように実施するかを計画する必要があります。エンタープライズが使用するセキュリティツールがこれを許さない場合は、ロギング、バージョン管理ツール、バックアップなどの他の解決策が、望ましいアクセス制御の成果を達成し、このリスクを管理する助けとなる場合があります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">III.</span><span class="list-body">Access to resources is determined by dynamic policy—including the observable state of client identity, application/service, and the requesting asset—and may include other behavioral and environmental attributes. In zero trust, the default behavior for all resources is to deny all connections and only accept connections that are explicitly allowed by policy. Those authorized to access the resource must still authenticate themselves and prove they meet the enterprise policy to be granted the session. This may include meeting requirements such as client software versions, patch level, geolocation, historical request patterns, etc. Note that it may not be possible to perform all checks at the time of each access request, some policy check may be performed on an independent schedule (e.g., daily software versioning checks).</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">III.</span><span class="list-body">リソースへのアクセスは、クライアント ID、アプリケーション／サービス、要求元の資産の観測可能な状態を含む動的なポリシーによって決定され、その他の行動属性や環境属性を含む場合があります。ゼロトラストでは、すべてのリソースの既定の動作は、すべての接続を拒否し、ポリシーによって明示的に許可された接続のみを受け入れることです。リソースへのアクセスを許可された者であっても、セッションを許可されるためには、自身を認証し、エンタープライズのポリシーを満たしていることを証明しなければなりません。これには、クライアントソフトウェアのバージョン、パッチレベル、地理的位置、過去の要求パターンなどの要件を満たすことが含まれる場合があります。すべてのチェックをアクセス要求のたびに実行することはできない場合があり、一部のポリシーチェックは独立したスケジュールで実行される場合がある（たとえば、毎日のソフトウェアバージョンのチェック）点に注意してください。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">IV.</span><span class="list-body">The enterprise collects as much information as possible about the current state of assets, network infrastructure and communications and uses it to improve its security posture. Zero trust adds a dynamic response factor that was typically lacking (or not possible) in previous perimeter-based architectures. This requires the enterprise to monitor all traffic to the extent feasible and restricted (or required) by policy, regulation or legal requirement. System logs and threat intelligence are used to refine or change policy in response to new information. For example, a new vulnerability in a software component in use in the enterprise is announced. A zero trust enterprise could move quickly to quarantine the affected resources until they can be patched or modified to mitigate the newly discovered vulnerability. Administrators will need to set up and maintain a comprehensive monitoring and patching program for the enterprise and should consider how automated tools could assist in responding to newly discovered threats.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">IV.</span><span class="list-body">エンタープライズは、資産、ネットワークインフラストラクチャ、通信の現在の状態について可能な限り多くの情報を収集し、それをセキュリティ態勢の改善に利用します。ゼロトラストは、従来の境界ベースのアーキテクチャには通常欠けていた（または不可能だった）動的な対応の要素を加えます。このためには、エンタープライズは、ポリシー、規制、または法的要件によって制限（または要求）される範囲で、実行可能な限りすべてのトラフィックを監視する必要があります。システムログと脅威インテリジェンスは、新しい情報に応じてポリシーを洗練または変更するために使用されます。たとえば、エンタープライズで使用されているソフトウェアコンポーネントに新たな脆弱性が公表されたとします。ゼロトラストを採用するエンタープライズは、新たに発見された脆弱性を緩和するために影響を受けるリソースにパッチを適用するか変更できるようになるまで、それらを迅速に隔離できます。管理者は、エンタープライズ向けに包括的な監視およびパッチ適用のプログラムを整備して維持する必要があり、新たに発見された脅威への対応に自動化ツールがどのように役立つかを検討すべきです。</span></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>2 Getting Started on the Journey</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+2 取り組みの開始</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Moving to a zero trust architecture will likely never start from scratch but will involve a series of upgrades and changes over time. Some changes may be simple configuration changes, and some may involve the purchase and deployment of new infrastructure; it all depends on what tools are currently used and available to the enterprise.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ゼロトラストアーキテクチャへの移行は、おそらく白紙の状態から始まることはなく、時間をかけた一連のアップグレードと変更を伴います。変更の中には単純な構成変更もあれば、新しいインフラストラクチャの購入と展開を伴うものもあります。すべては、現在エンタープライズが使用し、利用できるツールに依存します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The process of migrating to a ZTA is not a unique process and is similar to other cybersecurity upgrades or improvements but guided by zero trust principles in the planning and implementation. Existing frameworks such as the NIST Risk Management Framework (RMF) [2] and Cybersecurity Framework (CSF) [3] can help an enterprise discuss, develop, and implement a ZTA. In the following sections, the RMF will be used to describe a series of steps and processes that could be used to migrate a workflow to a ZTA.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ZTA への移行プロセスは特別なものではなく、他のサイバーセキュリティのアップグレードや改善と似ていますが、計画と実装がゼロトラストの原則に導かれる点が異なります。NIST リスク管理フレームワーク（RMF）[2] やサイバーセキュリティフレームワーク（CSF）[3] などの既存のフレームワークは、エンタープライズが ZTA について議論し、開発し、実装する助けとなります。以降の節では、ワークフローを ZTA に移行する際に用いることができる一連のステップとプロセスを、RMF を使って説明します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additionally, there is the Federal CIO Handbook [4] that provides information and links to relevant policies, mandates and programs that apply to federal agencies. This includes programs like the Continuous Diagnostics and Mitigation (CDM)<sup class="fnref"><a href="#pdf-p0009-b0012" data-fn="pdf-p0009-b0012" aria-label="脚注 2">2</a></sup> program and the Trusted Internet Connection (TIC)<sup class="fnref"><a href="#pdf-p0009-b0013" data-fn="pdf-p0009-b0013" aria-label="脚注 3">3</a></sup> policy that can provide additional guidance and tools for federal agency administrators as well as planners and managers.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>さらに、連邦機関に適用される関連ポリシー、指令、プログラムに関する情報とリンクを提供する Federal CIO Handbook [4] があります。これには、Continuous Diagnostics and Mitigation（CDM）<sup class="fnref"><a href="#pdf-p0009-b0012" data-fn="pdf-p0009-b0012" aria-label="脚注 2">2</a></sup> プログラムや Trusted Internet Connection（TIC）<sup class="fnref"><a href="#pdf-p0009-b0013" data-fn="pdf-p0009-b0013" aria-label="脚注 3">3</a></sup> ポリシーなどが含まれ、連邦機関の管理者のほか、計画担当者やマネージャーに追加のガイダンスやツールを提供します。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0012" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">2</span>https://www.cisa.gov/cdm for more information<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">2</span>詳細は https://www.cisa.gov/cdm を参照してください<div class="fn-backrefs"><a href="#pdf-p0008-b0007" aria-label="脚注 2 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0009-b0013" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">3</span>https://www.cisa.gov/trusted-internet-connections for more information<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">3</span>詳細は https://www.cisa.gov/trusted-internet-connections を参照してください<div class="fn-backrefs"><a href="#pdf-p0008-b0007" aria-label="脚注 3 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.1 The Process</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.1 プロセス</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST SP 800-37 Revision 2, Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy, [2] describes the Risk Management Framework (RMF) methodology and its seven steps:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST SP 800-37 Revision 2, Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy, [2] は、リスク管理フレームワーク（RMF）の方法論と、その 7 つのステップを説明しています。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Organizational and system preparation (PREPARE step)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">組織とシステムの準備（PREPARE ステップ）</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">System categorization (CATEGORIZE step)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">システムのカテゴリ化（CATEGORIZE ステップ）</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Control selection (SELECT step)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">管理策の選択（SELECT ステップ）</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Control implementation (IMPLEMENT step)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">管理策の実装（IMPLEMENT ステップ）</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Control assessment (ASSESS step)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">管理策の評価（ASSESS ステップ）</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">System authorization (AUTHORIZE step)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">システムの認可（AUTHORIZE ステップ）</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Control monitoring (MONITOR step)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">管理策の監視（MONITOR ステップ）</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>While the RMF steps are described in order, after initial implementation, they may be carried out or revisited in any sequence. The individual tasks that make up the seven steps could be conducted and revisited as needed, and possibly in parallel with other steps and tasks. The transitions between steps can be fluid (see figure 2). This is true when developing and implementing a ZTA, as the dynamic nature of zero trust may require revisiting RMF steps to respond to new information or technology changes. The details of the individual steps are documented in NIST SP 800-37 Rev 2 [2] and the accompanying RMF Quick Start Guides [5].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>RMF のステップは順に説明されていますが、初期の実装の後は、任意の順序で実施または見直すことができます。7 つのステップを構成する個々のタスクは、必要に応じて実施および見直しができ、ほかのステップやタスクと並行して実施される場合もあります。ステップ間の遷移は流動的であってかまいません（図 2 を参照）。これは ZTA の開発と実装にも当てはまります。ゼロトラストの動的な性質により、新しい情報や技術の変化に対応するために RMF のステップを見直す必要が生じる場合があるためです。個々のステップの詳細は、NIST SP 800-37 Rev 2 [2] と、付属の RMF クイックスタートガイド [5] に記載されています。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0010-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 359px"><img loading="lazy" decoding="async" src="assets/cswp-20/p0010-figure-01.png" alt="PDF原本のp.10にある図" width="551" height="431"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=10">原本 PDF p.10</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 2: Risk Management Framework Steps</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 2：リスク管理フレームワークのステップ</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For an initial zero trust migration, the steps are usually followed in order (but as stated above, it is not necessary for subsequent implementation). The RMF steps are very similar to the high-level steps developed for zero trust by John Kindervag [6-7] and are partially mapped below. This process assumes the authorization boundary<sup class="fnref"><a href="#pdf-p0010-b0009" data-fn="pdf-p0010-b0009" aria-label="脚注 4">4</a></sup> has been created and the system components used in the workflow are known (i.e., the PREPARE step has been performed and data collected). There is no explicit CATEGORIZE step in Kindervag’s original high-level description as it was not developed with federal agency policies in mind. The Kindervag steps are:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最初のゼロトラストへの移行では、通常、ステップは順番に従います（ただし、前述のとおり、その後の実装では必須ではありません）。RMF のステップは、John Kindervag が策定したゼロトラストの高レベルのステップ [6-7] と非常によく似ており、以下に部分的に対応づけています。このプロセスは、認可境界<sup class="fnref"><a href="#pdf-p0010-b0009" data-fn="pdf-p0010-b0009" aria-label="脚注 4">4</a></sup>が作成済みで、ワークフローで使用されるシステムコンポーネントが判明している（すなわち、PREPARE ステップが実施され、データが収集されている）ことを前提とします。Kindervag の元の高レベルの記述は連邦機関のポリシーを念頭に策定されたものではないため、明示的な CATEGORIZE ステップはありません。Kindervag のステップは次のとおりです。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0010-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">Map the attack surface (referred to defining the protect surface [6]) of the resource(s) and identify the key parts that could be targeted by a malicious actor. This activity will be covered by the tasks in the PREPARE and SELECT step.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">リソースの攻撃対象領域（保護対象領域の定義 [6] と呼ばれる）をマッピングし、悪意ある行為者に標的とされ得る主要な部分を特定します。この活動は、PREPARE ステップと SELECT ステップのタスクで扱われます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0010-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">From the PREPARE step (tasks P-12 and P-13), the data flows should be identified and mapped.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">PREPARE ステップ（タスク P-12 および P-13）から、データフローを特定し、マッピングする必要があります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0010-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">The IMPLEMENT step: Focus on implementing the controls from the SELECT phase on the resource and related PEP. The PEP may be a separate component from the resource itself and used to meet authentication/authorization related controls. The underlying network should not be considered trusted, so links between individual resources must pass through a PEP.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">IMPLEMENT ステップ：SELECT フェーズで選択した管理策を、リソースと関連する PEP に実装することに重点を置きます。PEP は、リソース自体とは別のコンポーネントである場合があり、認証／認可に関連する管理策を満たすために使用されます。基盤となるネットワークは信頼できるものとみなすべきではありません。そのため、個々のリソース間のリンクは PEP を通過しなければなりません。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0010-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body">The ASSESS Step: Make sure all access policies developed and put in place during the IMPLEMENT step are implemented and operating as intended. This would conclude with the AUTHORIZE step, where the system and workflow is in a state to begin actual operation.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body">ASSESS ステップ：IMPLEMENT ステップで策定され導入されたすべてのアクセスポリシーが、意図どおりに実装され、運用されていることを確認します。この工程は、システムとワークフローが実際の運用を開始できる状態となる AUTHORIZE ステップで終わります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0010-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">5.</span><span class="list-body">The MONITOR step: Implement the monitoring and management process for the resource (and its security posture).</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">5.</span><span class="list-body">MONITOR ステップ：リソース（およびそのセキュリティ態勢）の監視および管理のプロセスを実装します。</span></p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0010-b0009" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">4</span>All components of an information system to be authorized for operation by an authorizing official.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=10">原本 PDF p.10</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">4</span>認可権限者によって運用が認可される、情報システムのすべてのコンポーネント。<div class="fn-backrefs"><a href="#pdf-p0010-b0003" aria-label="脚注 4 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.1.1 Prepare</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.1.1 準備（Prepare）</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The first step in the RMF process is PREPARE. When starting the zero trust transition, this step is foundational as a full inventory of resources, network identities and roles/privileges are necessary for zero trust. The PREPARE step includes tasks applicable to the organization and mission/business process levels and at the system level. System architects, administrators and operators will likely focus on the system level-based tasks in the PREPARE step but may have valuable input to the organization and mission/business process level tasks. Business process owners may also provide input to system administrators on how resources are utilized in workflows that may also help scope the security requirements. The PREPARE step is primarily focused on preparing the organization to manage its security and privacy risks using the NIST RMF, and establishing essential activities at the organization, mission and business process, and system levels.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>RMF プロセスの最初のステップは PREPARE です。ゼロトラストへの移行を開始する際、ゼロトラストにはリソース、ネットワーク ID、ロール／権限の完全なインベントリが必要であるため、このステップは基礎となります。PREPARE ステップには、組織レベルおよび使命／業務プロセスレベルに適用されるタスクと、システムレベルに適用されるタスクが含まれます。システムアーキテクト、管理者、運用者は、PREPARE ステップのうちシステムレベルのタスクに主に注力することになりますが、組織レベルおよび使命／業務プロセスレベルのタスクにも貴重な意見を提供できる場合があります。業務プロセスの所有者も、ワークフローでリソースがどのように利用されているかについて、システム管理者に意見を提供することができ、それがセキュリティ要件の範囲を定める助けにもなります。PREPARE ステップは主に、NIST RMF を用いてセキュリティおよびプライバシーのリスクを管理するための組織の準備を整えることと、組織、使命および業務プロセス、システムの各レベルで不可欠な活動を確立することに重点を置いています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The enterprise architecture team should focus on identifying relevant business processes (workflows) and systems at the RMF mission/business level. A risk analysis should be done on each workflow including the possible impact of new operations or components added for the proposed ZTA. The owners and key personnel involved in the workflow should be identified and have input in the analysis, as they may have knowledge and experience about the workflows that deviate from existing workflow or system documentation. This maps to the organization and mission/business process level tasks (P-3 to P-7) of the PREPARE step (table 1 of NIST SP 800-37r2) [2]. System administrators and operators should focus on identifying the resources that are used to conduct the identified business processes. This focus maps to the system level tasks (P-8 through P-18) of the PREPARE step (table 2 of NIST SP 800-37r2) [2].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>エンタープライズアーキテクチャチームは、RMF の使命／業務レベルで、関連する業務プロセス（ワークフロー）とシステムの特定に注力すべきです。各ワークフローについて、提案される ZTA のために追加される新しい操作やコンポーネントが及ぼす可能性のある影響を含め、リスク分析を行うべきです。ワークフローの所有者およびワークフローに関与する主要な担当者を特定し、分析に意見を述べてもらうべきです。彼らは、既存のワークフローやシステムの文書から逸脱したワークフローについての知識や経験を持っている可能性があるためです。これは、PREPARE ステップの組織レベルおよび使命／業務プロセスレベルのタスク（P-3 から P-7）（NIST SP 800-37r2 の表 1）[2] に対応します。システム管理者と運用者は、特定された業務プロセスの遂行に使用されるリソースの特定に注力すべきです。この注力は、PREPARE ステップのシステムレベルのタスク（P-8 から P-18）（NIST SP 800-37r2 の表 2）[2] に対応します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Resources involved in each workflow will be the subject of the security plan. A security plan is “[a] formal document that provides an overview of the security requirements for an information system and describes the security controls<sup class="fnref"><a href="#pdf-p0011-b0008" data-fn="pdf-p0011-b0008" aria-label="脚注 5">5</a></sup> in place or planned for meeting those requirements” [2]. This can potentially cover:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>各ワークフローに関与するリソースは、セキュリティ計画の対象となります。セキュリティ計画とは、「情報システムのセキュリティ要件の概要を示し、それらの要件を満たすために実施中または計画中のセキュリティ管理策<sup class="fnref"><a href="#pdf-p0011-b0008" data-fn="pdf-p0011-b0008" aria-label="脚注 5">5</a></sup>を説明する正式な文書」[2] です。これは、潜在的に次のものを対象とします。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0011-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Resources falling under two different categories:</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">次の 2 つの異なるカテゴリに該当するリソース：</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0011-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Workflow specific resources that are used to directly support the given workflow. Examples would include a single purpose report database and cloud-based application used to submit reports to that database.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">特定のワークフローを直接支援するために使用される、ワークフロー固有のリソース。たとえば、単一目的のレポートデータベースや、そのデータベースにレポートを提出するために使用されるクラウドベースのアプリケーションなどです。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0011-b0005-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">General infrastructure resources that are shared by several (or all) workflows. Examples include network infrastructure (switches, wireless network access points, etc.), and general network services (DNS, email, etc.)</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">複数の（またはすべての）ワークフローで共有される、汎用のインフラストラクチャリソース。たとえば、ネットワークインフラストラクチャ（スイッチ、無線ネットワークのアクセスポイントなど）や、汎用のネットワークサービス（DNS、電子メールなど）です。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0011-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Network identities and governance tools used within the organization. This is not just a list of end user accounts, but includes service accounts used by software components, endpoint IDs, etc.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">組織内で使用されるネットワーク ID とガバナンスのツール。これは単なるエンドユーザーアカウントの一覧ではなく、ソフトウェアコンポーネントが使用するサービスアカウントや、エンドポイント ID なども含まれます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0011-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Any data classification programs and procedures used within the organization.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">組織内で使用されるデータ分類のプログラムと手順。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">The current state of monitoring of enterprise resources. One of the foundations of zero trust is understanding and monitoring of data flows in the enterprise. It is vital that an enterprise have a solid continuous monitoring plan and toolset that can be leveraged before implementing a ZTA.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">エンタープライズのリソースの監視の現状。ゼロトラストの基盤の 1 つは、エンタープライズ内のデータフローを把握し、監視することです。ZTA を実装する前に、活用できる確かな継続的監視の計画とツールセットを整えておくことが不可欠です。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Once the foundational work of identifying unique workflows and enterprise resources has been completed, the RMF authorization boundaries can be determined (task P-11). The authorizing official determines the authorization boundary with input from other stakeholders, including enterprise architects, the mission or business owner, and system owner. The authorization boundary includes all system components and will likely include any PEP component that provides security capabilities. Connection between resources within the authorization boundary must also be secure and not implicitly trusted. zero trust principles consider the network contested and so connections between resources within the authorization boundary are subject to the same controls as connections crossing the authorization boundary (e.g. from the outside Internet to within the boundary and vice versa). Controls that are covered by PEP components may be reusable in other systems if the same PEP solution is used with other resources, such as some cloud access security broker (CASB) or similar solutions when used to provide the PEP component for multiple different resources (see NIST SP 800-37r2 Appendix G [2]).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>固有のワークフローとエンタープライズのリソースを特定する基礎作業が完了したら、RMF の認可境界を決定できます（タスク P-11）。認可権限者は、エンタープライズアーキテクト、使命または業務の所有者、システム所有者を含む他の利害関係者の意見を踏まえて、認可境界を決定します。認可境界にはすべてのシステムコンポーネントが含まれ、セキュリティ能力を提供する PEP コンポーネントも含まれる可能性が高いです。認可境界内のリソース間の接続も、保護されている必要があり、暗黙的に信頼されてはなりません。ゼロトラストの原則はネットワークを敵対的な環境（contested）とみなすため、認可境界内のリソース間の接続は、認可境界をまたぐ接続（たとえば、外部のインターネットから境界内へ、またはその逆）と同じ管理策の対象となります。PEP コンポーネントでカバーされる管理策は、同じ PEP ソリューションが他のリソースでも使用される場合、他のシステムで再利用できる可能性があります。たとえば、複数の異なるリソースに PEP コンポーネントを提供するために使用される、クラウドアクセスセキュリティブローカー（CASB）や類似のソリューションなどです（NIST SP 800-37r2 付録 G [2] を参照）。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0011-b0008" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">5</span>A safeguard or countermeasure prescribed for an information system or an organization designed to protect the confidentiality, integrity, and availability of its information and to meet a set of defined security requirements.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=11">原本 PDF p.11</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">5</span>情報システムまたは組織に対して規定される保護措置または対抗措置で、その情報の機密性、完全性、可用性を保護し、定義されたセキュリティ要件を満たすよう設計されたもの。<div class="fn-backrefs"><a href="#pdf-p0011-b0004" aria-label="脚注 5 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.1.2 Categorize</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.1.2 カテゴリ化（Categorize）</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This step does not change in a zero trust planning process. FIPS 199 [8] and FIPS 200 [9] are used to place resources in a LOW, MODERATE or HIGH category based on its confidentiality, integrity, and availability requirements in the workflows. The owners of the resource and workflows that use the resource can be valuable input in this set of tasks. Like in the PREPARE step, system administrators will likely be vital to task C-1 (table 3 of NIST SP 800-37r2) [2]. This is the task that documents the characteristics of a system, both the resource and relevant workflows.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このステップは、ゼロトラストの計画プロセスでも変わりません。FIPS 199 [8] と FIPS 200 [9] は、ワークフローにおけるリソースの機密性、完全性、可用性の要件に基づいて、リソースを LOW、MODERATE、HIGH のカテゴリに分類するために使用されます。リソースの所有者と、そのリソースを使用するワークフローの所有者は、この一連のタスクに貴重な意見を提供できます。PREPARE ステップと同様に、システム管理者は、タスク C-1（NIST SP 800-37r2 の表 3）[2] にとって不可欠な存在となる可能性が高いです。このタスクは、システムの特性、すなわちリソースと関連するワークフローの双方を文書化するものです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.1.3 Select</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.1.3 選択（Select）</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This step also does not change in a zero trust planning process. The baseline controls for LOW, MODERATE and HIGH-impact systems are listed in NIST SP 800-53B [10]. Additional controls may be added or removed as part of control tailoring, adjusting the controls to manage risk to the resource, its known attack surface, and its position in the workflow. The use of control overlays<sup class="fnref"><a href="#pdf-p0012-b0007" data-fn="pdf-p0012-b0007" aria-label="脚注 6">6</a></sup> may assist in this, but the overlay should not be considered immutable and should be tailored for the unique resource, workflow, and proposed or added ZTA components. The planners should also consider what controls will be met by the PEP, and what may need to be implemented in the resource itself. As with the CATEGORIZE step, the resource owners and owners of the workflows that use the resource may provide valuable input in this step. As zero trust places importance on continuous monitoring and updating of security postures, cybersecurity architects and administrators need to develop a comprehensive monitoring process that can handle the volume of data needed for the dynamic nature of zero trust.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このステップも、ゼロトラストの計画プロセスでは変わりません。LOW、MODERATE、HIGH の影響度のシステムに対するベースライン管理策は、NIST SP 800-53B [10] に記載されています。管理策のテーラリングの一環として、追加の管理策を加えたり、管理策を削除したりすることができます。テーラリングとは、リソースに対するリスク、既知の攻撃対象領域、ワークフロー内でのリソースの位置づけを管理するよう管理策を調整することです。管理策のオーバーレイ<sup class="fnref"><a href="#pdf-p0012-b0007" data-fn="pdf-p0012-b0007" aria-label="脚注 6">6</a></sup>の使用はこれに役立つ場合がありますが、オーバーレイを不変のものとみなすべきではなく、固有のリソース、ワークフロー、提案または追加される ZTA コンポーネントに合わせてテーラリングすべきです。計画担当者は、どの管理策が PEP で満たされ、どの管理策をリソース自体に実装する必要があるかも検討すべきです。CATEGORIZE ステップと同様に、リソースの所有者と、そのリソースを使用するワークフローの所有者が、このステップに貴重な意見を提供できる場合があります。ゼロトラストはセキュリティ態勢の継続的な監視と更新を重視するため、サイバーセキュリティアーキテクトと管理者は、ゼロトラストの動的な性質に必要となるデータ量を扱える、包括的な監視プロセスを整備する必要があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In addition to NIST SP 800-53 [11] and SP 800-53B [10], enterprise architects and administrators may wish to consult other resources as necessary such as the Federal CIO Handbook [4] and TIC 3.0 documents and use cases [12] for other requirements. The TIC 3.0 use case documents may provide a high level, initial playbook for a potential architecture. The concept of “trust zones” in the TIC 3.0 documents may influence the process of defining authorization boundaries. These documents may help in developing the desired set of requirements and security properties for the resource.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST SP 800-53 [11] と SP 800-53B [10] に加えて、エンタープライズアーキテクトと管理者は、他の要件について、必要に応じて Federal CIO Handbook [4] や TIC 3.0 の文書およびユースケース [12] などの他の資料を参照するとよいでしょう。TIC 3.0 のユースケース文書は、潜在的なアーキテクチャのための、高レベルの初期プレイブックとなる場合があります。TIC 3.0 文書の「トラストゾーン」の概念は、認可境界を定義するプロセスに影響を与える場合があります。これらの文書は、リソースに求められる要件とセキュリティ特性の集合を策定する助けとなる場合があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>System administrators should provide necessary input for the relevant tasks (in table 4 of NIST SP 800-37r2 [2]). Tasks S-4 and S-5 will likely require the most input as administrators and operators have the most knowledge about the resources comprising the system.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>システム管理者は、関連するタスク（NIST SP 800-37r2 の表 4）[2] に必要な情報を提供すべきです。タスク S-4 と S-5 は、システムを構成するリソースについて管理者と運用者が最も多くの知識を持っているため、最も多くの情報提供を必要とする可能性が高いです。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0012-b0007" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">6</span>An overlay offers organizations additional customization options for control baselines and may be a fully specified set of controls, control enhancements, and other supporting information (e.g., parameter values) derived from the application of tailoring guidance. Overlays also provide an opportunity to build consensus across communities of interest and develop a starting point of controls that have broad-based support for very specific circumstances, situations, and/or conditions.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=12">原本 PDF p.12</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">6</span>オーバーレイは、組織に対して管理策ベースラインの追加のカスタマイズの選択肢を提供するものであり、テーラリングのガイダンスの適用から導き出された、管理策、管理策の強化、その他の補助情報（パラメーター値など）の、完全に規定された集合である場合があります。また、オーバーレイは、関係者のコミュニティ間で合意を形成し、非常に特定の状況、事態、条件に対して幅広い支持を得られる管理策の出発点を築く機会にもなります。<div class="fn-backrefs"><a href="#pdf-p0012-b0006" aria-label="脚注 6 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.1.4 Implement</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.1.4 実装（Implement）</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The IMPLEMENT step, like the two previous steps, does not have any zero trust specific concerns. However, as with the RMF and zero trust, future monitoring/maintenance operations should be kept in mind. Administrators may want to avoid solutions that involve frequent human required actions or do not easily fit into proposed or existing monitoring systems. zero trust encourages automation to have dynamic responses to changing security concerns and manual changes may not be able to keep up with frequent changes. Both tasks in the step (table 5 of NIST SP 800-37r2 [2]) involve the administrators and operators of a given resource.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IMPLEMENT ステップには、先の 2 つのステップと同様に、ゼロトラスト固有の懸念事項はありません。しかし、RMF とゼロトラストのいずれにおいても、将来の監視／保守の運用を念頭に置くべきです。管理者は、人間による頻繁な操作を必要とするソリューションや、提案中または既存の監視システムに容易に適合しないソリューションを避けたいと考えるかもしれません。ゼロトラストは、変化するセキュリティ上の懸念に動的に対応するため自動化を推奨しており、手作業による変更では頻繁な変化に追随できない場合があります。このステップの 2 つのタスク（NIST SP 800-37r2 の表 5）[2] は、いずれも特定のリソースの管理者と運用者が関与します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.1.5 Assess</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.1.5 評価（Assess）</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In a ZTA, the assessment of controls should be continual to address the ever changing environment. Modern IT environments and trends like DevOps/DevSecOps mean that a singular assessment of an operating system quickly becomes outdated as improvements and configuration changes are done to mitigate newly discovered threats or changes to the enterprise infrastructure. Administrators and operators may not have specific tasks in this step but may be needed to supply information about resources or workflows in a system.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ZTA では、絶えず変化する環境に対応するため、管理策の評価は継続的であるべきです。最新の IT 環境や DevOps／DevSecOps のような潮流のもとでは、新たに発見された脅威やエンタープライズのインフラストラクチャの変更に対処するために改善や構成変更が行われるため、運用システムに対する 1 回限りの評価はすぐに時代遅れになります。管理者と運用者は、このステップに固有のタスクを持たないかもしれませんが、リソースやワークフローについての情報を提供するために必要とされる場合があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In response, the ASSESS step should be thought of as comprising two assessment processes: continual assessment of the system (also part of the MONITOR step below), and of the processes used to manage the system. The management process must be assessed as the dynamic nature of zero trust means that the system itself will likely change more quickly than a human performed assessment program can manage at scale. This assessment takes factors such as the change process into consideration to assess how the system is modified.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これを受けて、ASSESS ステップは、システムの継続的な評価（後述の MONITOR ステップの一部でもあります）と、システムの管理に用いられるプロセスの評価という 2 つの評価プロセスから成るものと考えるべきです。ゼロトラストの動的な性質により、システム自体が、人間が実施する評価プログラムが大規模に対応できるよりも速く変化する可能性が高いため、管理プロセスを評価しなければなりません。この評価では、システムがどのように変更されるかを評価するため、変更プロセスなどの要因を考慮します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Assessing the SP 800-53controls of the system itself should ideally have a continual assessment component utilizing a monitoring program [13]. Frequent automated checks or scans should be conducted to detect changes in the system (as part of the MONITOR step below). Logging data should be used to detect possible malicious behavior that requires further investigations or remediation. This assessment may also include active processes such as red team testing of the system as input into the assessments.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>システム自体の SP 800-53 の管理策の評価には、理想的には、監視プログラム [13] を活用した継続的な評価の要素を含めるべきです。システムの変化を検知するために、頻繁な自動チェックやスキャンを実施すべきです（後述の MONITOR ステップの一部として）。ログデータは、さらなる調査や是正が必要な悪意ある行動の可能性を検知するために使用すべきです。この評価には、評価への入力として、システムに対するレッドチームのテストなどの能動的なプロセスを含めることもあります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0014-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.1.6 Authorize</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.1.6 認可（Authorize）</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This step’s goal remains the same in any architecture with the view that a system is more than just its current operating deployment. A ZTA should be dynamic and fluid to respond to changing network conditions. Authorizations should not be viewed as applying to the operation of a static system but applying to both the system and its processes for changes or updates.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このステップの目標は、システムが現在の運用展開だけのものではないという考え方のもと、どのようなアーキテクチャでも変わりません。ZTA は、変化するネットワークの状況に対応できるよう、動的で流動的であるべきです。認可は、静的なシステムの運用に適用されるものとしてではなく、システムと、その変更や更新のプロセスの両方に適用されるものとして捉えるべきです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0014-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.1.7 Monitor</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.1.7 監視（Monitor）</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>As stated previously, zero trust requires the enterprise to monitor the resources used to conduct its primary mission(s). This encompasses endpoint hygiene and user behavior as well as network traffic. This maps to task M-1 in table 8 of NIST SP 800-37r2 [2]. Exactly how this is done depends on the technology solutions in place in the enterprise. However, regardless of the technology, the enterprise should have policies in place to trigger actions based on behaviors observed through monitoring. This may include reacting to security events or tied to a DevOps process to modify or improve the system.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>前述のとおり、ゼロトラストでは、エンタープライズが主要な使命を遂行するために使用するリソースを監視する必要があります。これには、ネットワークトラフィックだけでなく、エンドポイントのハイジーンとユーザーの行動も含まれます。これは、NIST SP 800-37r2 の表 8 のタスク M-1 [2] に対応します。これをどのように行うかは、エンタープライズに導入されている技術的ソリューションによって決まります。ただし、技術にかかわらず、エンタープライズは、監視を通じて観測された行動に基づいて対応を起こすためのポリシーを整備しておくべきです。これには、セキュリティイベントへの対応や、システムを変更または改善する DevOps プロセスとの連携が含まれる場合があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In addition to monitoring the current activity and state of enterprise resources, cybersecurity planners should consider how external threat intelligence can help in pre-emptive responses to new conditions (task M-3). A tool like the .GOVCAR [14] may be useful in prioritizing threats to be addressed. For federal agencies there are also additional monitoring programs that may assist such as CDM dashboards [15] and the AWARE [16] program.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>エンタープライズのリソースの現在の活動と状態を監視することに加えて、サイバーセキュリティの計画担当者は、新しい状況への先制的な対応に、外部の脅威インテリジェンスがどのように役立つかを検討すべきです（タスク M-3）。.GOVCAR [14] のようなツールは、対処すべき脅威の優先順位づけに役立つ場合があります。連邦機関には、CDM ダッシュボード [15] や AWARE [16] プログラムなど、役立つ可能性のある追加の監視プログラムもあります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0014-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.1.8 RMF Operational Loops</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.1.8 RMF の運用ループ</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Zero trust lends itself to the use of more dynamic development and operations (DevOps) [17] and DevOps and security (DevSecOps) style operations. The cycles of security updates and reviews could be described as involving a subset of the RMF process. For example, a DevOps cycle for the cybersecurity posture could be expressed as figure 3 below:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ゼロトラストは、より動的な開発運用（DevOps）[17] や、DevOps とセキュリティ（DevSecOps）の形式の運用に適しています。セキュリティの更新とレビューのサイクルは、RMF プロセスのサブセットを含むものと表現できます。たとえば、サイバーセキュリティ態勢のための DevOps サイクルは、以下の図 3 のように表すことができます。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0015-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 359px"><img loading="lazy" decoding="async" src="assets/cswp-20/p0015-figure-02.png" alt="PDF原本のp.15にある図" width="551" height="439"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=15">原本 PDF p.15</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 3: DevOps Cycle</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 3：DevOps サイクル</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In this loop, the data collected in the MONITOR step then feeds back into the IMPLEMENTATION step. As improvements and refinements are implemented, they are then assessed and follow the continual AUTHORIZE step to enter operations. If necessary, the DevOps/DevSecOps team may even fall back to the SELECT step if new information leads to new controls to be added or existing controls to be removed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このループでは、MONITOR ステップで収集されたデータが IMPLEMENTATION ステップへフィードバックされます。改善と洗練が実装されると、それらは評価され、継続的な AUTHORIZE ステップを経て運用に入ります。必要であれば、新しい情報によって新たな管理策の追加や既存の管理策の削除が必要になった場合、DevOps／DevSecOps チームは SELECT ステップまで戻ることもあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Even in a more static IT operational environment (i.e., not using DevOps), a zero trust model could be seen as a loop of only three RMF steps. In this loop, there is no DevOps component so the ASSESS and AUTHORIZE steps are continually cycled as new information is gathered from system logs, threat intelligence, etc. This may lead to new configuration changes or policy updates. Larger changes to the operations will be less frequent and involve a longer cycle as other steps outside of the loop (steps IMPLEMENT and others) are performed if new information requires a larger change.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>より静的な IT 運用環境（すなわち DevOps を使用しない環境）でも、ゼロトラストのモデルは、RMF の 3 つのステップだけのループとして捉えることができます。このループには DevOps の要素がないため、システムログや脅威インテリジェンスなどから新たな情報が収集されるたびに、ASSESS ステップと AUTHORIZE ステップが継続的に繰り返されます。これにより、新たな構成変更やポリシーの更新が行われる場合があります。運用に対するより大きな変更は頻度が低く、新しい情報によってより大きな変更が必要になった場合には、ループの外にある他のステップ（IMPLEMENT ステップなど）が実施されるため、より長いサイクルを伴います。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0015-b0005" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 364px"><img loading="lazy" decoding="async" src="assets/cswp-20/p0015-figure-01.png" alt="PDF原本のp.15にある図" width="558" height="380"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=15">原本 PDF p.15</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 4: Operations Cycle</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 4：運用サイクル</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0016-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>3 Conclusion</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+3 結論</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Zero trust is not a single technology solution, but a larger cybersecurity strategy and operational practice. A successful zero trust architecture requires the cooperation of cybersecurity planners, management, and administration/operations. Zero trust also requires the involvement of system, data, and process owners who may not traditionally provide input on the risks to their charges. This input is vital; zero trust is a holistic approach to enterprise cybersecurity and requires support from managers, IT staff and general enterprise users.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ゼロトラストは単一の技術的ソリューションではなく、より大きなサイバーセキュリティ戦略であり、運用上の実践です。ゼロトラストアーキテクチャを成功させるには、サイバーセキュリティの計画担当者、経営層、管理／運用の協力が必要です。ゼロトラストには、システム、データ、プロセスの所有者の関与も必要です。彼らは、自らが担当するものに対するリスクについて、従来は意見を述べることがなかったかもしれません。この意見は不可欠です。ゼロトラストはエンタープライズのサイバーセキュリティに対する全体的なアプローチであり、経営層、IT スタッフ、一般のエンタープライズユーザーからの支持を必要とします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The NIST Risk Management Framework provides a holistic process to manage cybersecurity and privacy risk to systems and organizations. It can also help administrators and operators and others that do not primarily focus on cybersecurity. This white paper provides an overview of the NIST RMF and provides links and pointers on how administrator and operators can begin understanding the steps of RMF and how these steps support zero trust. The goal is to provide pointers to IT staff to help them understand how their roles may evolve in a ZTA and where risk management staff need to bring in other IT staff to assist in their analysis. As the steps in the RMF are not required to be executed in a set order, each enterprise will need to develop their own set of procedures to perform the tasks in each RMF step.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST リスク管理フレームワークは、システムと組織に対するサイバーセキュリティとプライバシーのリスクを管理するための、全体的なプロセスを提供します。これは、サイバーセキュリティを主な業務としない管理者、運用者、その他の人々にとっても役立ちます。本ホワイトペーパーは、NIST RMF の概要を示し、管理者と運用者が RMF のステップとそれらがゼロトラストをどのように支えるかを理解し始めるための、リンクと手がかりを提供します。目的は、IT スタッフが ZTA で自らの役割がどのように変化し得るかを理解し、リスク管理担当者が分析を支援してもらうためにどこで他の IT スタッフを巻き込む必要があるかを理解できるよう、手がかりを示すことです。RMF のステップは決まった順序で実行する必要がないため、各エンタープライズは、各 RMF ステップのタスクを実施するための独自の手順を策定する必要があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0017-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] Rose S, Borchert O, Connelly S, Mitchel S (2020) Zero Trust Architecture. (National Institute of Standards and Technology, Gaithersburg MD), NIST Special Publication (SP) 800-207. https://doi.org/10.6028/NIST.SP.800-207</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] Rose S, Borchert O, Connelly S, Mitchel S (2020) Zero Trust Architecture. (National Institute of Standards and Technology, Gaithersburg MD), NIST Special Publication (SP) 800-207. https://doi.org/10.6028/NIST.SP.800-207</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] Joint Task Force (2018) Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-37, Rev. 2. https://doi.org/10.6028/NIST.SP.800-37r2</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] Joint Task Force (2018) Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-37, Rev. 2. https://doi.org/10.6028/NIST.SP.800-37r2</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] National Institute of Standards and Technology (2018) Framework for Improving Critical Infrastructure Cybersecurity, Version 1.1. (National Institute of Standards and Technology, Gaithersburg, MD). https://doi.org/10.6028/NIST.CSWP.04162018</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] National Institute of Standards and Technology (2018) Framework for Improving Critical Infrastructure Cybersecurity, Version 1.1. (National Institute of Standards and Technology, Gaithersburg, MD). https://doi.org/10.6028/NIST.CSWP.04162018</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] Chief Information Officers Council (2021), CIO Handbook. Available at https://www.cio.gov/cio-handbook/</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] Chief Information Officers Council (2021), CIO Handbook. 入手先: https://www.cio.gov/cio-handbook/</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[5] National Institute of Standards and Technology (2021) About the NIST Risk Management Framework (RMF). Available at https://csrc.nist.gov/projects/risk-management/about-rmf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[5] National Institute of Standards and Technology (2021) About the NIST Risk Management Framework (RMF). 入手先: https://csrc.nist.gov/projects/risk-management/about-rmf</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[6] ON2IT (2020) A hands-on-approach to Zero Trust implementation. Available at https://on2it.net/wp-content/uploads/2020/01/hands-on-approach-zero-trust-implementation.pdf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[6] ON2IT (2020) A hands-on-approach to Zero Trust implementation. 入手先: https://on2it.net/wp-content/uploads/2020/01/hands-on-approach-zero-trust-implementation.pdf</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[7] Kindervag J (2017) ‘Zero Trust’: The Way Forward in Cybersecurity (DarkReading). Available at https://www.darkreading.com/attacks-breaches/zero-trust-the-way-forward-in-cybersecurity/a/d-id/1327827</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[7] Kindervag J (2017) ‘Zero Trust’: The Way Forward in Cybersecurity (DarkReading). 入手先: https://www.darkreading.com/attacks-breaches/zero-trust-the-way-forward-in-cybersecurity/a/d-id/1327827</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[8] National Institute of Standards and Technology (2004), Standards for Security Categorization of Federal Information and Information Systems. (U.S. Department of Commerce, Washington, DC), Federal Information Processing Standards Publication (FIPS) 199. https://doi.org/10.6028/NIST.FIPS.199</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[8] National Institute of Standards and Technology (2004), Standards for Security Categorization of Federal Information and Information Systems. (U.S. Department of Commerce, Washington, DC), Federal Information Processing Standards Publication (FIPS) 199. https://doi.org/10.6028/NIST.FIPS.199</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[9] National Institute of Standards and Technology (2006), Minimum Security Requirements for Federal Information and Information Systems. (U.S. Department of Commerce, Washington, DC), Federal Information Processing Standards Publication (FIPS) 200. https://doi.org/10.6028/NIST.FIPS.200</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[9] National Institute of Standards and Technology (2006), Minimum Security Requirements for Federal Information and Information Systems. (U.S. Department of Commerce, Washington, DC), Federal Information Processing Standards Publication (FIPS) 200. https://doi.org/10.6028/NIST.FIPS.200</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[10] Joint Task Force (2020) Control Baselines for Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-53B, Includes updates as of December 10, 2020. https://doi.org/10.6028/NIST.SP.800-53B</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[10] Joint Task Force (2020) Control Baselines for Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-53B, Includes updates as of December 10, 2020. https://doi.org/10.6028/NIST.SP.800-53B</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[11] Joint Task Force (2020) Security and Privacy Controls for Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-53, Rev. 5. Includes updates as of December 10, 2020. https://doi.org/10.6028/NIST.SP.800-53r5</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[11] Joint Task Force (2020) Security and Privacy Controls for Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-53, Rev. 5. Includes updates as of December 10, 2020. https://doi.org/10.6028/NIST.SP.800-53r5</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[12] Department of Homeland Security, Cybersecurity &amp; Infrastructure Security Agency (2021). TIC 3.0 Core Guidance Documents. Available at https://www.cisa.gov/publication/tic-30-core-guidance-documents</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[12] Department of Homeland Security, Cybersecurity &amp; Infrastructure Security Agency (2021). TIC 3.0 Core Guidance Documents. 入手先: https://www.cisa.gov/publication/tic-30-core-guidance-documents</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[13] Dempsey K, Chawla NS, Johnson A, Johnston R, Jones AC, Orebaugh A, Scholl M, and Stein K. Information Security Continuous Monitoring (ISCM) for Federal Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg MD), NIST SP 800-137. https://doi.org/10.6028/NIST.SP.800-137</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[13] Dempsey K, Chawla NS, Johnson A, Johnston R, Jones AC, Orebaugh A, Scholl M, and Stein K. Information Security Continuous Monitoring (ISCM) for Federal Information Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg MD), NIST SP 800-137. https://doi.org/10.6028/NIST.SP.800-137</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[14] Department of Homeland Security, Cybersecurity &amp; Infrastructure Security Agency (2020) CDM Program: What is .govCAR? Fact Sheet. Available at</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[14] Department of Homeland Security, Cybersecurity &amp; Infrastructure Security Agency (2020) CDM Program: What is .govCAR? Fact Sheet. 入手先:</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>https://www.cisa.gov/publication/cdm-program-what-govcar</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>https://www.cisa.gov/publication/cdm-program-what-govcar</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[15] Department of Homeland Security, Cybersecurity &amp; Infrastructure Security Agency (2020) CDM Program: Dashboard Ecosystem Fact Sheet. Available at https://www.cisa.gov/publication/cdm-program-dashboard-ecosystem</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[15] Department of Homeland Security, Cybersecurity &amp; Infrastructure Security Agency (2020) CDM Program: Dashboard Ecosystem Fact Sheet. 入手先: https://www.cisa.gov/publication/cdm-program-dashboard-ecosystem</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[16] Department of Homeland Security, Cybersecurity &amp; Infrastructure Security Agency (2020) CDM Program: AWARE Scoring Fact Sheet. Available at https://www.cisa.gov/publication/cdm-program-aware-scoring-fact-sheet</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[16] Department of Homeland Security, Cybersecurity &amp; Infrastructure Security Agency (2020) CDM Program: AWARE Scoring Fact Sheet. 入手先: https://www.cisa.gov/publication/cdm-program-aware-scoring-fact-sheet</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[17] Davis J, Daniels R (2016) Effective DevOps: Building a Culture of Collaboration, Affinity, and Tooling at Scale. (O’Reilly Media Inc., Sebastopol, CA), 1st Ed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[17] Davis J, Daniels R (2016) Effective DevOps: Building a Culture of Collaboration, Affinity, and Tooling at Scale. (O’Reilly Media Inc., Sebastopol, CA), 1st Ed.</p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.20.pdf">National Institute of Standards and Technology, CSWP 20</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 20";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
