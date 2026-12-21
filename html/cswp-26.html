@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 26『状態ベースシステムのテストのための順序付き t-way 組合せ』は、2022年に公開された、入力値の組合せが現れる順序まで考慮した組合せテストの考え方を示した白書です。障害の検出が、最終的に故障につながる状態を確立する入力の特定の順序に依存することがあるため、入力値の組合せのカバレッジを補う指標として、t-way 組合せの s-order（順序付き組合せ）をすべて網羅する順序付き組合せカバー（OCC）を定義しています。テストセットが t-way 組合せの s-order を網羅するのは、強度 t の被覆配列を s 個順序どおりに並べた系列を含む場合であり、かつその場合に限ることを証明し、これにより被覆配列の連結で任意の順序長までの OCC を効率的に生成できると述べています。任意のテストセットの順序カバレッジを測定するツール Corder を紹介し、静的カバレッジと動的カバレッジの違いを説明するとともに、この考え方を実行時検証やアサーション監視などに適用できる可能性があると結論づけています。">
+  <title>状態ベースシステムのテストのための順序付き t-way 組合せ | NIST CSWP 26 | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0002" title="Ordered t-way Combinations for Testing State-based Systems" data-search="状態ベースシステムのテストのための順序付き t-way 組合せ ordered t-way combinations for testing state-based systems">状態ベースシステムのテストのための順序付き t-way 組合せ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0001" title="Abstract" data-search="概要 abstract">概要</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0003" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0005" title="Disclaimer" data-search="免責事項 disclaimer">免責事項</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0007" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0002" title="1 Introduction" data-search="1 はじめに 1 introduction">1 はじめに</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0003" title="2 Related Work" data-search="2 関連研究 2 related work">2 関連研究</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0012" title="3 Ordered Combination Covering" data-search="3 順序付き組合せのカバリング 3 ordered combination covering">3 順序付き組合せのカバリング</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0006-b0012" title="3.1 Combination Sequence Covering Arrays in Testing" data-search="3.1 テストにおける組合せシーケンス被覆配列 3.1 combination sequence covering arrays in testing">3.1 テストにおける組合せシーケンス被覆配列</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0007-b0042" title="3.2 Combination Order Coverage Measurement" data-search="3.2 組合せ順序カバレッジの測定 3.2 combination order coverage measurement">3.2 組合せ順序カバレッジの測定</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0009-b0024" title="4 Conclusions" data-search="4 結論 4 conclusions">4 結論</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0009-b0042" title="5 References" data-search="5 参考文献 5 references">5 参考文献</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2022-06-13</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 26 日本語訳</span><span class="doc-panel-title" lang="en">Ordered t-way Combinations for Testing State-based Systems</span></h1>
+<p class="doc-panel-title-ja">状態ベースシステムのテストのための順序付き t-way 組合せ</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/26/ordered-t-way-combinations-for-testing-state-based/final">https://csrc.nist.gov/pubs/cswp/26/ordered-t-way-combinations-for-testing-state-based/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.26">https://doi.org/10.6028/NIST.CSWP.26</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 26『状態ベースシステムのテストのための順序付き t-way 組合せ』は、2022年に公開された、入力値の組合せが現れる順序まで考慮した組合せテストの考え方を示した白書です。障害の検出が、最終的に故障につながる状態を確立する入力の特定の順序に依存することがあるため、入力値の組合せのカバレッジを補う指標として、t-way 組合せの s-order（順序付き組合せ）をすべて網羅する順序付き組合せカバー（OCC）を定義しています。テストセットが t-way 組合せの s-order を網羅するのは、強度 t の被覆配列を s 個順序どおりに並べた系列を含む場合であり、かつその場合に限ることを証明し、これにより被覆配列の連結で任意の順序長までの OCC を効率的に生成できると述べています。任意のテストセットの順序カバレッジを測定するツール Corder を紹介し、静的カバレッジと動的カバレッジの違いを説明するとともに、この考え方を実行時検証やアサーション監視などに適用できる可能性があると結論づけています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST CYBERSECURITY WHITE PAPER NIST CSWP 26</p><details class="source-image"><summary>原本PDFの抜粋画像</summary><img loading="lazy" decoding="async" src="assets/cswp-26/p0001-table-01.png" alt="原本 PDF p.1 の画像抜粋" width="998" height="25"></details><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティホワイトペーパー NIST CSWP 26</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Ordered t-way Combinations for Testing State-based Systems</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+状態ベースシステムのテストのための順序付き t-way 組合せ</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>D. Richard Kuhn M S Raunak Computer Security Division Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>D. Richard Kuhn M S Raunak コンピューターセキュリティ部門 情報技術研究所</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Raghu N. Kacker Applied and Computational Mathematics Division Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Raghu N. Kacker 応用・計算数学部門 情報技術研究所</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>June 13, 2022</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2022年6月13日</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from: https://doi.org/10.6028/NIST.CSWP.26</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物は次の場所から無償で入手できます。 https://doi.org/10.6028/NIST.CSWP.26</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Abstract</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+概要</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fault detection often depends on the specific order of inputs that establish states which eventually lead to a failure. However, beyond basic structural coverage metrics, it is often difficult to determine if code has been exercised sufficiently to ensure confidence in its functions. Measures are needed to ensure that relevant combinations of input values have been tested with adequate diversity of ordering to ensure correct operation. Combinatorial testing and combinatorial coverage measures have been applied to many types of applications but have some deficiencies for verifying and testing state-based systems where the response depends on both input values and the current system state. In such systems, internal states change as input values are processed. Examples include network protocols, which may be in listening, partial connection, full connection, disconnected, and many other states depending on the values of packet fields and the order of packets received. Similarly, merchant account balances in credit card systems change continuously as transactions are processed. This publication introduces a notion of ordered t-way combinations, proves a result regarding the construction of adequate blocks of test inputs, and discusses the application of the results to verify and test state-based systems.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>障害の検出は、最終的に故障につながる状態を確立する入力の特定の順序に依存することがよくあります。しかし、基本的な構造カバレッジ指標を超えると、コードが機能に対する確信を得るのに十分に実行されたかどうかを判断することは、しばしば困難です。正しい動作を確保するには、関連する入力値の組合せが、十分に多様な順序でテストされたことを確かめる指標が必要です。組合せテストと組合せカバレッジ指標は、多くの種類のアプリケーションに適用されてきましたが、応答が入力値と現在のシステム状態の両方に依存する状態ベースシステムの検証とテストには、いくつかの欠点があります。このようなシステムでは、入力値が処理されるにつれて内部状態が変化します。たとえばネットワークプロトコルは、パケットのフィールド値と受信したパケットの順序に応じて、リッスン、部分接続、完全接続、切断など、さまざまな状態になることがあります。同様に、クレジットカードシステムの加盟店口座の残高は、取引が処理されるたびに継続的に変化します。本刊行物は、順序付き t-way 組合せという概念を導入し、テスト入力の適切なブロックの構成に関する結果を証明し、その結果を状態ベースシステムの検証とテストに適用することを論じます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Keywords</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+キーワード</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>combinatorial coverage; combinatorial methods; combinatorial testing; software testing; structural coverage; test coverage.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>組合せカバレッジ；組合せ手法；組合せテスト；ソフトウェアテスト；構造カバレッジ；テストカバレッジ。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Disclaimer</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+免責事項</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Any mention of commercial products or reference to commercial organizations is for information only; it does not imply recommendation or endorsement by NIST, nor does it imply that the products mentioned are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>商用製品への言及や商業組織への参照は情報提供のみを目的としており、NIST による推奨や承認を意味するものではなく、言及された製品がその目的に対して必ずしも最良であることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Additional Information</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+追加情報</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For additional information on NIST’s Cybersecurity programs, projects and publications, visit the Computer Security Resource Center. Information on other efforts at NIST and in the Information Technology Laboratory (ITL) is also available.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST のサイバーセキュリティのプログラム、プロジェクト、刊行物に関する追加情報は、Computer Security Resource Center をご覧ください。NIST および情報技術研究所（ITL）におけるその他の取り組みに関する情報も入手できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>Submit comments on this publication to:</strong> cfdwp@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>本刊行物へのコメントの送付先:</strong> cfdwp@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology Attn: Computer Security Division, Information Technology Laboratory 100 Bureau Drive (Mail Stop 8930) Gaithersburg, MD 20899-8930</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology Attn: Computer Security Division, Information Technology Laboratory 100 Bureau Drive (Mail Stop 8930) Gaithersburg, MD 20899-8930</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>1 Introduction</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+1 はじめに</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Vulnerability and fault detection often depend on the specific order of inputs that establish states which eventually lead to a failure. That is, many software processes are not deterministic functions where an input produces the same output whenever the process is invoked irrespective of previous invocations. This is particularly true of real-time systems, which are designed to run continuously, maintain states, and respond to a changing series of inputs. Such systems are typically driven by a loop function that accepts input values, processes and responds to those inputs, and updates its current state. Examples include network protocols and data servers. The system state may change, depending on input, and the system may subsequently respond differently to the same input. That is, the response of the process to a particular set of input values may depend on its current state, such as whether a communication protocol is in a listen or connection-open state. The current state depends on the order of input values that were contained in previously received packets. The same sort of state-dependent behavior occurs in many other types of systems as well.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>脆弱性や障害の検出は、最終的に故障につながる状態を確立する入力の特定の順序に依存することがよくあります。つまり、多くのソフトウェアプロセスは、以前の呼び出しにかかわらず、呼び出されるたびに入力が同じ出力を生む決定論的関数ではありません。これは特にリアルタイムシステムに当てはまります。リアルタイムシステムは、継続的に動作し、状態を維持し、変化し続ける入力の系列に応答するように設計されています。このようなシステムは通常、入力値を受け付け、その入力を処理して応答し、現在の状態を更新するループ関数によって駆動されます。例として、ネットワークプロトコルやデータサーバーがあります。システムの状態は入力に応じて変化することがあり、その後、システムは同じ入力に対して異なる応答を返す場合があります。つまり、特定の入力値の集合に対するプロセスの応答は、通信プロトコルがリッスン状態か接続確立状態かといった、現在の状態に依存することがあります。現在の状態は、以前に受信したパケットに含まれていた入力値の順序に依存します。同様の状態依存の挙動は、ほかの多くの種類のシステムでも発生します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Ensuring that inputs and system states in testing are sufficiently representative of what will be encountered in practice is critical to any form of effective software testing. The common practice for evaluating how thoroughly software has been tested is by using some sort of structural coverage metrics, such as statement coverage, branch coverage, or MC/DC coverage [13] . Test cases selected using only structural coverage criteria are often not very effective as they are not designed to include corner cases with specific combinations of input values that may cause a failure. Looking beyond these commonly used metrics, it is often difficult to determine if the code has been adequately tested and even more difficult to ensure that a sufficient diversity of inputs has been achieved. This is particularly true of assertion-based testing or runtime verification, where program states and properties are monitored to verify correct processing. For runtime assertions to discover bugs, the software needs to be exercised with a set of values in a particular order that leads to the failure. Consequently, for strong software assurance, measures are needed to verify that <em>combinations of input values</em> and <em>combinations of input orders</em> in a test suite are sufficient.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>テストにおける入力とシステム状態が、実運用で遭遇するものを十分に代表していることを確保することは、あらゆる形態の効果的なソフトウェアテストにとって重要です。ソフトウェアがどれだけ徹底的にテストされたかを評価する一般的な方法は、文カバレッジ、分岐カバレッジ、MC/DC カバレッジ [13] など、何らかの構造カバレッジ指標を使うことです。構造カバレッジ基準だけで選択されたテストケースは、故障を引き起こす可能性のある特定の入力値の組合せを含む稀なケースを対象に設計されていないため、あまり効果的でないことがよくあります。こうした一般的な指標を超えて見ても、コードが十分にテストされたかどうかを判断することはしばしば困難であり、十分に多様な入力が得られたことを確保するのはさらに困難です。これは特に、プログラムの状態や特性を監視して正しい処理を検証する、アサーションベースのテストや実行時検証に当てはまります。実行時アサーションがバグを発見するには、故障につながる特定の順序で値を用いてソフトウェアを実行する必要があります。したがって、強力なソフトウェア保証のためには、テストスイートにおける<em>入力値の組合せ</em>と<em>入力順序の組合せ</em>が十分であることを検証する手段が必要です。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Combinatorial coverage measures provide an effective method for quantifying the thoroughness of test input values [26] . A number of measures have been defined for the coverage of (static) input value combinations. For example, with four binary variables, there are a total of <em>2<sup>2</sup> * C(4,2) = 24</em> possible settings of the four variables taken two at a time. If a test set includes tests that cover 19 of the 24, the simple combinatorial coverage is 19/24 = 0.79. These measures quantify the degree to which input values cover the potential space of parameter value combinations without regard for the <em>order</em> in which these inputs occur in a test set or in normal operations. However, if a system state is affected or determined by the order of inputs, even thorough coverage of the input space may not detect some failure conditions. Thus, it is desirable to supplement measures of input space coverage with measures of the input value combination ordering.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>組合せカバレッジ指標は、テスト入力値の網羅度を定量化する効果的な方法を提供します [26] 。（静的な）入力値の組合せのカバレッジについては、これまでに多くの指標が定義されています。たとえば、4 つの 2 値変数がある場合、4 つの変数から 2 つずつ取り出した設定は全部で <em>2<sup>2</sup> * C(4,2) = 24</em> 通りあります。テストセットに含まれるテストがこのうち 19 通りを網羅する場合、単純な組合せカバレッジは 19/24 = 0.79 です。これらの指標は、入力がテストセット内や通常の運用で発生する<em>順序</em>を考慮せずに、入力値がパラメーター値の組合せの潜在的な空間をどの程度網羅しているかを定量化します。しかし、システムの状態が入力の順序によって影響されたり決まったりする場合は、入力空間を徹底的に網羅しても、一部の故障条件を検出できないことがあります。したがって、入力空間のカバレッジ指標を、入力値の組合せの順序に関する指標で補うべきです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>2 Related Work</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+2 関連研究</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Combinatorial aspects of input ordering have been studied in the context of <em>event sequences</em>. Sequence covering arrays (SCAs) were introduced in [1] and [2] and further developed in [3] , [4] , [5] , [7] , [8] [9] , [10] , and [11] .</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>入力順序の組合せ論的な側面は、<em>イベントシーケンス</em>の文脈で研究されてきました。シーケンス被覆配列（SCA）は [1] と [2] で導入され、[3] 、[4] 、[5] 、[7] 、[8] [9] 、[10] 、[11] でさらに発展しました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Definition. A <em>sequence covering array</em> [2] , SCA(<em>N, S, t</em>) is an <em>N</em> x <em>S</em> matrix where entries are from a finite set <em>S</em> of <em>s</em> symbols, such that every <em>t</em>-way permutation of symbols from <em>S</em> occurs in at least one row. The <em>t</em> symbols in the permutation are not required to be adjacent.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>定義。<em>シーケンス被覆配列</em> [2] SCA(<em>N, S, t</em>) は、要素が <em>s</em> 個の記号からなる有限集合 <em>S</em> から取られる <em>N</em> x <em>S</em> 行列であり、<em>S</em> の記号の <em>t</em>-way 順列がすべて少なくとも 1 つの行に現れるものです。順列に含まれる <em>t</em> 個の記号は、隣接している必要はありません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For example, Fig. 1 shows an <em>event</em> sequence <em>a</em> *→ <em>b</em> *→ <em>c</em> in test 1 and an event sequence of <em>d</em>* → <em>c</em>* → <em>a</em> in test 3, where <em>x</em> *→ <em>y</em> denotes <em>x</em> is eventually followed by <em>y</em>, with possible interleaving. Note that the event sequence array has <em>sequences of events</em> in each <em>row</em>. Event sequences are made up of a value in a column followed by values in columns to the right.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>たとえば、Fig. 1 は、テスト 1 の<em>イベント</em>シーケンス <em>a</em> *→ <em>b</em> *→ <em>c</em> と、テスト 3 のイベントシーケンス <em>d</em>* → <em>c</em>* → <em>a</em> を示しています。ここで <em>x</em> *→ <em>y</em> は、<em>x</em> の後に、間に他のものが挟まる可能性はあるものの、最終的に <em>y</em> が続くことを表します。イベントシーケンス配列では、各<em>行</em>に<em>イベントのシーケンス</em>があることに注意してください。イベントシーケンスは、ある列の値と、それより右の列の値からなります。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0003-b0025" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 131px"><img loading="lazy" decoding="async" src="assets/cswp-26/p0003-figure-01.png" alt="Fig. 1 event sequence array with columns Test, p0, p1, p2, p3. Rows: 1: a d b c; 2: b a c d; 3: b d c a; 4: c a b d; 5: c d b a; 6: d a c b. In row 1 the cells a, b and c (p0, p2, p3) are shaded; in row 3 the cells d, c and a (p1, p2, p3) are shaded." width="196" height="159"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=3">原本 PDF p.3</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0028">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 1. Event sequence</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fig. 1. イベントシーケンス</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Combinatorial testing with constraints on the order in which values and combinations are applied in tests was analyzed extensively in [5] . Extended covering arrays that consider the sequence of values in each test were defined in [6] . Combination sequences were studied in [20] , combining configuration and the order of combinations while also considering constraints. Another structure defined as a sequence covering array of <em>t</em>-way combinations has been termed a multi-valued sequence covering array, introduced in [25] .</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>値や組合せをテストで適用する順序に制約がある組合せテストは、[5] で広範に分析されました。各テストにおける値の並びを考慮する拡張被覆配列は [6] で定義されました。組合せシーケンスは [20] で研究され、構成と組合せの順序を、制約も考慮しながら組み合わせています。<em>t</em>-way 組合せのシーケンス被覆配列として定義された別の構造は、マルチバリュー・シーケンス被覆配列と呼ばれ、[25] で導入されました。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>3 Ordered Combination Covering</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+3 順序付き組合せのカバリング</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>A combination order is different from an event sequence. As noted in the previous section, an event sequence is a possibly interleaved sequence of symbols in a single row of a test array. A combination order, as defined below, is across multiple rows, given in the order in which tests will be executed. A <em>t</em>-way permutation of symbols is referred to as a <em>t-way order</em>, which will be called a <em>t</em>-order for brevity. The <em>t</em> events in the order may be interleaved with others (i.e., the order <em>a</em>→<em>b</em>→<em>c</em> covers three 2-event orders: <em>a</em> followed by <em>b</em> and <em>b</em> followed by <em>c</em>, and <em>a</em> followed by <em>c</em>). Denoting event <em>a</em> eventually followed by event <em>b</em>, possibly with other events interleaved, is written as <em>a</em>*→<em>b</em>.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>組合せ順序は、イベントシーケンスとは異なります。前節で述べたとおり、イベントシーケンスは、テスト配列の 1 つの行の中にある、他のものが挟まる可能性のある記号の並びです。以下で定義する組合せ順序は、複数の行にまたがり、テストが実行される順序で与えられます。記号の <em>t</em>-way 順列は <em>t-way 順序</em>と呼ばれ、簡潔さのために <em>t</em>-order と呼びます。順序に含まれる <em>t</em> 個のイベントには、他のイベントが挟まってもかまいません（つまり、順序 <em>a</em>→<em>b</em>→<em>c</em> は、<em>a</em> の後に <em>b</em>、<em>b</em> の後に <em>c</em>、<em>a</em> の後に <em>c</em> という 3 つの 2 イベント順序を網羅します）。イベント <em>a</em> の後に、他のイベントが挟まる可能性はあるものの、最終的にイベント <em>b</em> が続くことを、<em>a</em>*→<em>b</em> と書きます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Consider the notion of an <em>s</em>-order of <em>t</em>-way combinations of the input parameters as a series of rows of test data that contain a particular set of t-way combinations in a specified order, with possibly interleaved rows.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>入力パラメーターの <em>t</em>-way 組合せの <em>s</em>-order という概念を、特定の t-way 組合せの集合を指定された順序で含む一連のテストデータの行（間に他の行が挟まる可能性があります）として考えます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0024">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>Definition 1.</strong> The notation <em>a</em>*→<em>b</em> denotes the presence of combination <em>a</em> eventually followed by combination <em>b</em>, possibly with other rows interleaved. A combination order <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> *→ …*→<em>c<sub>s</sub></em> of <em>s</em> sequence of <em>t</em>-way combinations, abbreviated <em>s</em>-order, is a set of <em>t</em>-way combinations in <em>s</em> rows. Each <em>c<sub>i</sub></em> is a <em>t</em>-way combination of parameter values.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>定義 1.</strong> 表記 <em>a</em>*→<em>b</em> は、組合せ <em>a</em> の後に、他の行が挟まる可能性はあるものの、最終的に組合せ <em>b</em> が続くことを表します。<em>t</em>-way 組合せの <em>s</em> 個の系列である組合せ順序 <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> *→ …*→<em>c<sub>s</sub></em> は、<em>s</em>-order と略され、<em>s</em> 個の行にある <em>t</em>-way 組合せの集合です。各 <em>c<sub>i</sub></em> は、パラメーター値の <em>t</em>-way 組合せです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0026">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>Example.</strong> Fig. 2 shows <em>combination</em> order <em>p</em><sub>0</sub><em>p</em><sub>1</sub> = <em>ad</em> *→ <em>p</em><sub>0</sub><em>p</em><sub>3</sub> = <em>ba</em> *→ <em>p</em><sub>1</sub><em>p</em><sub>3</sub> = <em>ab</em>, which is a 3-order of 2-way combinations. Thus, the term <em>ordered combinations</em> refers to combinations in a row followed by combinations in rows below.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>例.</strong> Fig. 2 は、<em>組合せ</em>順序 <em>p</em><sub>0</sub><em>p</em><sub>1</sub> = <em>ad</em> *→ <em>p</em><sub>0</sub><em>p</em><sub>3</sub> = <em>ba</em> *→ <em>p</em><sub>1</sub><em>p</em><sub>3</sub> = <em>ab</em> を示しており、これは 2-way 組合せの 3-order です。したがって、<em>順序付き組合せ</em>という用語は、ある行の組合せと、その下の行の組合せが続くものを指します。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0004-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 141px"><img loading="lazy" decoding="async" src="assets/cswp-26/p0004-figure-01.png" alt="Fig. 2 test array with columns Test, p0, p1, p2, p3. Rows: 1: a d b c; 2: b a c d; 3: b d c a; 4: c a b d; 5: c d b a; 6: d a c b. Shaded bold cells: a and d (p0, p1) in row 1, b (p0) and a (p3) in row 3, a (p1) and b (p3) in row 6." width="212" height="159"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 2. Ordered combinations</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fig. 2. 順序付き組合せ</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>When all <em>s</em>-orders of <em>t</em>-way combinations of the input parameters have been covered, it is referred to as an <em>ordered combination cover</em> (OCC). For the OCCs, the combination orders are treated across rows (i.e., a combination in a row followed by combinations in rows below). A t-way combination occurs in some row and is eventually followed by other t-way combinations in other rows. For three Boolean parameters <em>a, b, c</em> in Fig. 3, <em>ab</em>=00 is followed by <em>ab</em>=10 <em>ab</em>=00 <em>ac</em>=11 <em>ac</em>=01 <em>bc</em>=01 (<em>ac</em>=01 and <em>bc</em>=01 are also followed by this group).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>入力パラメーターの <em>t</em>-way 組合せのすべての <em>s</em>-order が網羅されたものを、<em>順序付き組合せカバー</em>（OCC）と呼びます。OCC では、組合せ順序は行をまたいで扱われます（つまり、ある行の組合せの後に、その下の行の組合せが続きます）。t-way 組合せはある行に現れ、最終的に他の行にある別の t-way 組合せが続きます。Fig. 3 の 3 つのブール値パラメーター <em>a, b, c</em> では、<em>ab</em>=00 の後に、<em>ab</em>=10、<em>ab</em>=00、<em>ac</em>=11、<em>ac</em>=01、<em>bc</em>=01 が続きます（<em>ac</em>=01 と <em>bc</em>=01 の後にも、このグループが続きます）。</p>        </div>
+      </section>
+      <section class="row pair table" id="pdf-p0004-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<table><thead><tr><th><em>a</em></th><th><em>b</em></th><th><em>c</em></th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></tbody></table>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<table><thead><tr><th><em>a</em></th><th><em>b</em></th><th><em>c</em></th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></tbody></table>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig 3. Ordered combinations of parameter values</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fig 3. パラメーター値の順序付き組合せ</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Combinations of parameter values such as this can be significant in protocol verification and testing, such as with combinations of values in each packet affecting the state where later packets produce different responses depending on the state that resulted from previous packet orders.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このようなパラメーター値の組合せは、プロトコルの検証とテストにおいて重要になりえます。たとえば、各パケットの値の組合せが状態に影響し、後続のパケットが、それ以前のパケットの順序によって生じた状態に応じて異なる応答を生む場合があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>Definition 2.</strong> An <em>ordered combination cover</em>, OCC(<em>N,s,t,p,v</em>), covers all <em>s</em>-orders of <em>t</em>-way combinations of the <em>v</em> values of <em>p</em> parameters, where <em>t</em> is the number of parameters in combinations and <em>s</em> is the number of combinations in an ordered series. Permutations of parameter value combinations may appear multiple times in a combination order. For example, a particular 2-order of 2-way combinations may be (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 01) *→ (<em>p</em><sub>2</sub><em>p</em><sub>4</sub> = 11).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>定義 2.</strong> <em>順序付き組合せカバー</em> OCC(<em>N,s,t,p,v</em>) は、<em>p</em> 個のパラメーターの <em>v</em> 個の値の <em>t</em>-way 組合せのすべての <em>s</em>-order を網羅します。ここで <em>t</em> は組合せに含まれるパラメーターの数、<em>s</em> は順序付けられた系列に含まれる組合せの数です。パラメーター値の組合せの順列は、組合せ順序の中に複数回現れてもかまいません。たとえば、2-way 組合せの特定の 2-order は (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 01) *→ (<em>p</em><sub>2</sub><em>p</em><sub>4</sub> = 11) のようになります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0022">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The utility of combination order covering can be illustrated with an example. Consider the covering array in Fig. 4, which includes all 2-way combinations of four Boolean variables.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>組合せ順序カバリングの有用性は、例を使って説明できます。4 つのブール変数のすべての 2-way 組合せを含む、Fig. 4 の被覆配列を考えます。</p>        </div>
+      </section>
+      <section class="row pair table" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<table><thead><tr><th>Test</th><th>p<sub>1</sub></th><th>p<sub>2</sub></th><th>p<sub>3</sub></th><th>p<sub>4</sub></th></tr></thead><tbody><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>2</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>3</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>4</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>5</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>6</td><td>0</td><td>0</td><td>1</td><td>1</td></tr></tbody></table>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<table><thead><tr><th>テスト</th><th>p<sub>1</sub></th><th>p<sub>2</sub></th><th>p<sub>3</sub></th><th>p<sub>4</sub></th></tr></thead><tbody><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>2</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>3</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>4</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>5</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>6</td><td>0</td><td>0</td><td>1</td><td>1</td></tr></tbody></table>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 4. 2-way covering array of Boolean variables.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fig. 4. ブール変数の 2-way 被覆配列。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Suppose these six tests are applied to the system modeled with a finite state machine diagram in Fig. 5, and tests are run in the order 1..6. If condition A = “p<sub>1</sub> ∧ p<sub>2</sub>” and condition B = “p<sub>1</sub> ∧ ~p<sub>2</sub>”, then the error in state 2 will not be discovered. The system returns to state 0 for tests 1 through 3, then enters state 1 with test 4 and moves to state 3 with test 5. Because the test array does not include the ordered combinations p<sub>1</sub>, p<sub>2</sub> = 11 *→ p<sub>1</sub>, p<sub>2</sub> = 10, the error is not exposed. However, if the tests are run in the order [1, 2, 4, 3, 5, 6], then the error in state 2 will be discovered because the third test (row 4 in Fig. 4) leads to state 1, the fourth test (row 3) causes condition B to evaluate to true, and the system enters state 2, exposing the error.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これら 6 つのテストを、Fig. 5 の有限状態機械の図でモデル化されたシステムに適用し、テストを 1..6 の順に実行するとします。条件 A = 「p<sub>1</sub> ∧ p<sub>2</sub>」、条件 B = 「p<sub>1</sub> ∧ ~p<sub>2</sub>」であれば、状態 2 のエラーは発見されません。システムはテスト 1 から 3 では状態 0 に戻り、テスト 4 で状態 1 に入り、テスト 5 で状態 3 に移ります。テスト配列には順序付き組合せ p<sub>1</sub>, p<sub>2</sub> = 11 *→ p<sub>1</sub>, p<sub>2</sub> = 10 が含まれていないため、エラーは露呈しません。しかし、テストを [1, 2, 4, 3, 5, 6] の順に実行すれば、状態 2 のエラーは発見されます。3 番目のテスト（Fig. 4 の行 4）が状態 1 に至り、4 番目のテスト（行 3）が条件 B を真と評価させ、システムが状態 2 に入ってエラーを露呈するためです。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0005-b0021" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 127px"><img loading="lazy" decoding="async" src="assets/cswp-26/p0005-figure-01.png" alt="PDF原本のp.5にある図" width="190" height="298"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0026">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 5. Example Finite State Machine.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fig. 5. 有限状態機械の例。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0034">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Note that the definition includes the repetition of a value combination in the OCC. The possibility of repeated occurrences of a value combination in an order is allowed based on the assumption that a particular combination may occur in multiple tests, and this sequence may be relevant to the system or software under test (SUT). For example, a function call to create a new file ‘<code>f1</code>’ followed by a duplicate call to create ‘<code>f1</code>’ may trigger some behavior other than an expected error message. So the 3-way combination (<code>create, f1, 256</code>) may be desirable to include more than once in a series of test inputs.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この定義が、OCC における値の組合せの繰り返しを含むことに注意してください。値の組合せが順序の中で繰り返し現れることを許すのは、特定の組合せが複数のテストに現れることがあり、この並びがテスト対象のシステムまたはソフトウェア（SUT）に関係する可能性があるという前提に基づいています。たとえば、新しいファイル「<code>f1</code>」を作成する関数呼び出しの後に、「<code>f1</code>」を作成する重複した呼び出しが続くと、想定されるエラーメッセージ以外の挙動が引き起こされる場合があります。そのため、3-way 組合せ（<code>create, f1, 256</code>）を、一連のテスト入力に複数回含めることが望ましい場合があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Returning to the example in Fig. 4 and Fig. 5, suppose that a file system is being tested, where <em>p</em><sub>1</sub> is <em>function</em> with values {0 = read, 1 = write}, and <em>p</em><sub>2</sub> is <em>rewind</em>, which indicates if the pointer to the starting block is reset to 0 {0 = start from last position, 1 = start from block 0}. A read or write test processes from the starting block indicated by <em>p</em><sub>2</sub> and continues to the end of the file. So tests 1 to 4 represent ‘read from last read position,’ ‘read from start,’ ‘write from last write position,’ and ‘write from start.’ State 1 is entered when the file is filled by writing to the end after rewinding to start. The failure represented by state 2 is only exposed when a write is attempted on a file starting from the end. Then, as noted previously, running tests in the order 1..6 will not detect the error. However, when test 4 is run before test 3, the error will be detected because a write is attempted from the last position (end of file), as indicated by the value of <em>p</em><sub>2</sub>.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fig. 4 と Fig. 5 の例に戻り、ファイルシステムをテストしているとします。<em>p</em><sub>1</sub> は値 {0 = read, 1 = write} をとる<em>関数</em>で、<em>p</em><sub>2</sub> は開始ブロックへのポインターが 0 にリセットされるかどうかを示す <em>rewind</em> です {0 = 最後の位置から開始, 1 = ブロック 0 から開始}。読み取りまたは書き込みのテストは、<em>p</em><sub>2</sub> が示す開始ブロックから処理を行い、ファイルの末尾まで続けます。したがって、テスト 1 から 4 は、「最後に読み取った位置から読み取る」、「先頭から読み取る」、「最後に書き込んだ位置から書き込む」、「先頭から書き込む」を表します。状態 1 には、先頭に巻き戻した後、末尾まで書き込んでファイルがいっぱいになったときに入ります。状態 2 が表す故障は、ファイルの末尾から書き込みを試みたときにのみ露呈します。したがって、先に述べたように、テストを 1..6 の順に実行してもエラーは検出されません。しかし、テスト 4 をテスト 3 より先に実行すると、<em>p</em><sub>2</sub> の値が示すとおり最後の位置（ファイルの末尾）から書き込みが試みられるため、エラーが検出されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>When tests are executed in sequence with each individual <em>t-way</em> combination considered an event, an order of <em>t</em>-way combinations containing <em>s</em> combinations input in sequence with possible interleaving is an <em>s</em>-sequence of <em>t</em>-way combinations. For example, a 2-sequence of 3-way combinations could be</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>個々の <em>t-way</em> 組合せをイベントと見なしてテストを順に実行するとき、間に他のものが挟まる可能性はあるものの、<em>s</em> 個の組合せを順に入力する <em>t</em>-way 組合せの順序は、<em>t</em>-way 組合せの <em>s</em>-シーケンスです。たとえば、3-way 組合せの 2-シーケンスは次のようになります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0022">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>abd</em> = 001 *→ <em>bcd</em> = 100,</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>abd</em> = 001 *→ <em>bcd</em> = 100,</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0023">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>and a 3-sequence of 2-way combinations could be</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2-way 組合せの 3-シーケンスは次のようになります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0024">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>bc</em> = 01 *→ <em>ad</em> = 11 *→ <em>bc</em> = 10.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>bc</em> = 01 *→ <em>ad</em> = 11 *→ <em>bc</em> = 10.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0025">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>An OCC covers all <em>s</em>-sequences of <em>t</em>-way combinations of the <em>v</em> values of the <em>p</em> parameters. Because a <em>t</em>-tuple is included <em>s</em> times in an <em>s</em>-sequence, and the number of <em>t</em>-way combinations of <em>p</em> parameters is \(C(p,t)\), for <em>v</em><sup><em>t</em></sup> settings of each combination, the total number of combination sequence tuples to be covered is</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>OCC は、<em>p</em> 個のパラメーターの <em>v</em> 個の値の <em>t</em>-way 組合せのすべての <em>s</em>-シーケンスを網羅します。<em>t</em> タプルは <em>s</em>-シーケンスに <em>s</em> 回含まれ、<em>p</em> 個のパラメーターの <em>t</em>-way 組合せの数は \(C(p,t)\) であり、各組合せには <em>v</em><sup><em>t</em></sup> 通りの設定があるため、網羅すべき組合せシーケンスのタプルの総数は次のとおりです。</p>        </div>
+      </section>
+      <section class="row pair math" id="pdf-p0005-b0032">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+\[(v^{t}\,C(p,t))^{s}. \tag{1}\]
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+\[(v^{t}\,C(p,t))^{s}. \tag{1}\]        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0036">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The number of combination sequences to be covered grows rapidly with <em>s</em> and <em>t</em>, so methods for the efficient construction of OCCs are of interest.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>網羅すべき組合せシーケンスの数は <em>s</em> と <em>t</em> とともに急速に増大するため、OCC を効率的に構成する方法が重要になります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0039">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong><em>Example.</em></strong> Fig. 6 shows a test array that covers all 2-way combinations of values for four parameters, as well as all 2-sequences of 2-way parameter combinations.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong><em>例.</em></strong> Fig. 6 は、4 つのパラメーターの値のすべての 2-way 組合せと、2-way パラメーター組合せのすべての 2-シーケンスを網羅するテスト配列を示しています。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0006-b0002" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 137px"><img loading="lazy" decoding="async" src="assets/cswp-26/p0006-figure-01.png" alt="Fig. 6 test array of 20 rows with columns p1, p2, p3, p4. Rows (p1 p2 p3 p4): 1: 1 1 1 0; 2: 0 0 0 0; 3: 1 1 0 1; 4: 0 0 1 1; 5: 1 1 0 0; 6: 1 1 1 1; 7: 0 1 1 0; 8: 0 1 1 0; 9: 0 1 0 1; 10: 1 1 1 1; 11: 1 0 1 0; 12: 1 1 0 1; 13: 0 1 1 1; 14: 0 0 0 0; 15: 0 0 0 1; 16: 0 0 1 0; 17: 1 1 1 0; 18: 0 1 0 1; 19: 1 1 1 0; 20: 1 0 1 1. Highlighted in yellow: p1 p2 in rows 1 and 2, p3 p4 in rows 3, 4, 5 and 7. Green: p1 p2 in row 7, p3 p4 in rows 8, 9 and 10. Blue: p1 p2 in row 11, p3 p4 in rows 12, 13 and 16. Row 14 p3 p4 is in a blue-green color." width="206" height="495"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=6">原本 PDF p.6</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig.6. Tests for four parameters, OCC(20,2,4,2)</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fig.6. 4 つのパラメーターのテスト、OCC(20,2,4,2)</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>That is, the test array includes every solution of (<em>p<sub>w</sub>p<sub>x</sub></em> = <em>v</em><sub>1</sub><em>v</em><sub>2</sub>) *→ (<em>p<sub>y</sub>p<sub>z</sub></em> = <em>v</em><sub>1</sub><em>v</em><sub>2</sub>), of which there are \((C(4,2)x\ 2^{2})^{2}\)= 576 instances. For example, each of the four possible settings of <em>p</em><sub>1</sub><em>p</em><sub>2</sub> is followed by each of the four possible settings of <em>p</em><sub>3</sub><em>p</em><sub>4</sub> somewhere in the table (distinguished by color). That is, (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 11) in line 1 is followed by (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 01), (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 01), (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 11), (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 00), (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 10) in lines 3, 4, 5, and 7, respectively, highlighted in yellow (also for (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 00)). Sequences for (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 01) are shown in green, plus line 14, which provides a (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 00) for both (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 01) and (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 10). Sequences for (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 10) are highlighted in blue.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>つまり、このテスト配列には、(<em>p<sub>w</sub>p<sub>x</sub></em> = <em>v</em><sub>1</sub><em>v</em><sub>2</sub>) *→ (<em>p<sub>y</sub>p<sub>z</sub></em> = <em>v</em><sub>1</sub><em>v</em><sub>2</sub>) のすべての解が含まれており、その数は \((C(4,2)x\ 2^{2})^{2}\)= 576 通りです。たとえば、<em>p</em><sub>1</sub><em>p</em><sub>2</sub> の 4 通りの設定のそれぞれは、表のどこかで、<em>p</em><sub>3</sub><em>p</em><sub>4</sub> の 4 通りの設定のそれぞれの前にあります（色で区別されています）。つまり、行 1 の (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 11) の後には、行 3、4、5、7 にそれぞれ (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 01)、(<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 01)、(<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 11)、(<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 00)、(<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 10) が続き、黄色で強調されています（(<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 00) も同様です）。(<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 01) のシーケンスは緑で示されており、さらに行 14 が、(<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 01) と (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 10) の両方に対する (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 00) を提供します。(<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 10) のシーケンスは青で強調されています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>3.1 Combination Sequence Covering Arrays in Testing</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+3.1 テストにおける組合せシーケンス被覆配列</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>As seen in Fig. 6, the numbers of combination sequences to be covered will become very large with realistic testing problems as a result of the exponents in expression (1). Consequently, measuring combination sequence coverage can be inefficient and resource intensive. Fortunately, the problem of ensuring combination sequence coverage can be reduced to ensuring coverage of <em>t</em>-way covering arrays, as shown in the following proof. Checking that a test array is a covering array can be done efficiently, making it practical to ensure s-sequences of <em>t</em>-way combinations in large-scale testing.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fig. 6 に見られるように、式 (1) の指数のために、現実的なテスト問題では網羅すべき組合せシーケンスの数が非常に大きくなります。そのため、組合せシーケンスカバレッジの測定は非効率になり、多くのリソースを要する可能性があります。幸いなことに、以下の証明が示すように、組合せシーケンスカバレッジを確保する問題は、<em>t</em>-way 被覆配列のカバレッジを確保する問題に帰着できます。テスト配列が被覆配列であることの確認は効率的に行えるため、大規模なテストにおいて <em>t</em>-way 組合せの s-シーケンスを確保することが現実的になります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong><em>Theorem:</em></strong> A test set covers <em>s</em>-orders of <em>t</em>-way combinations if and only if it includes an ordered series containing a total of <em>s</em> covering arrays, each of strength <em>t</em>.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong><em>定理:</em></strong> テストセットが <em>t</em>-way 組合せの <em>s</em>-order を網羅するのは、強度 <em>t</em> の被覆配列を合計 <em>s</em> 個含む順序付きの系列を含む場合であり、かつその場合に限ります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong><em>Proof:</em></strong> From Definition 2, a sufficient process for generating an <em>s</em>-order <em>t</em>-way OCC is to concatenate <em>s</em> covering arrays of strength <em>t</em>, as shown below in Fig. 7. Because a covering array includes every <em>t</em>-way combination, any order of at least <em>s</em> combinations will occur by taking the rows of <em>s</em> covering arrays from CA<sub>1</sub>, CA<sub>2</sub>, …, CA<sub>s</sub>., where CA<sub><em>i</em></sub> are <em>t</em>-way covering arrays. Clearly, for any <em>s</em>-order of <em>s</em> combinations, <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> *→ …*→<em>c<sub>s</sub></em> , <em>c</em><sub>1</sub> must be present in CA<sub>1</sub>, <em>c</em><sub>2</sub> in CA<sub>2</sub>, etc. because they cover all <em>t</em>-way value combinations by definition, giving the required order.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong><em>証明:</em></strong> 定義 2 より、<em>s</em>-order の <em>t</em>-way OCC を生成する十分な手順は、Fig. 7 に示すように、強度 <em>t</em> の被覆配列を <em>s</em> 個連結することです。被覆配列はすべての <em>t</em>-way 組合せを含むため、CA<sub>1</sub>, CA<sub>2</sub>, …, CA<sub>s</sub>. の <em>s</em> 個の被覆配列の行をとることで、少なくとも <em>s</em> 個の組合せからなるあらゆる順序が現れます。ここで CA<sub><em>i</em></sub> は <em>t</em>-way 被覆配列です。<em>s</em> 個の組合せからなる任意の <em>s</em>-order <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> *→ …*→<em>c<sub>s</sub></em> について、これらは定義上すべての <em>t</em>-way 値の組合せを網羅するため、<em>c</em><sub>1</sub> は CA<sub>1</sub> に、<em>c</em><sub>2</sub> は CA<sub>2</sub> に、というように必ず存在し、要求される順序が得られることは明らかです。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0006-b0006" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 184px"><img loading="lazy" decoding="async" src="assets/cswp-26/p0006-figure-02.png" alt="Fig. 7 diagram: a tall box divided into stacked sections. The top section is labeled CA1 and its last line, A1 … A2 … Ak, is marked row i. The next section starts at row i+1, is labeled CA2, and its last line, B1 … B2 … Bl, is marked row x. A section containing “…” follows, and the bottom section is labeled CAs." width="276" height="296"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=6">原本 PDF p.6</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig.7. OCC constructed from covering arrays.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fig.7. 被覆配列から構成した OCC。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To show necessity, consider a series of rows in a test array. There must be at least one combination order that can only exist if the test array can be divided into subarrays, each of which is a covering array. Each row covers some number of <em>t</em>-way combinations. For each row, add the combinations covered to a set, and continue adding non-covered combinations from each successive row. Eventually, a row will be reached that covers the last remaining previously uncovered combinations. Label these previously uncovered combinations A<sub>1</sub> … A<sub>2</sub> … A<sub><em>k</em></sub> and the row containing these combinations as row <em>i</em>. A<sub>1</sub> … A<sub>2</sub> … A<sub><em>k</em></sub> do not occur in any row prior to row <em>i</em>. The subarray of rows from the first row to and including row <em>i</em> forms a covering array that will be labeled CA<sub>1</sub>. With the inclusion of row <em>i</em>, CA<sub>1</sub> includes all <em>t</em>-way combinations, so it is a <em>t</em>-way covering array.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>必要性を示すために、テスト配列の一連の行を考えます。テスト配列を、それぞれが被覆配列であるサブ配列に分割できる場合にのみ存在しうる組合せ順序が、少なくとも 1 つあります。各行は、ある数の <em>t</em>-way 組合せを網羅します。各行について、網羅された組合せを集合に追加し、後続の各行から、網羅されていない組合せを追加し続けます。やがて、それまで網羅されていなかった最後の組合せを網羅する行に到達します。これらのそれまで網羅されていなかった組合せを A<sub>1</sub> … A<sub>2</sub> … A<sub><em>k</em></sub> とし、これらの組合せを含む行を行 <em>i</em> とします。A<sub>1</sub> … A<sub>2</sub> … A<sub><em>k</em></sub> は、行 <em>i</em> より前のどの行にも現れません。最初の行から行 <em>i</em> まで（この行を含む）の行からなるサブ配列は、被覆配列を形成し、これを CA<sub>1</sub> とします。行 <em>i</em> を含めることで、CA<sub>1</sub> はすべての <em>t</em>-way 組合せを含むため、<em>t</em>-way 被覆配列です。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>At row <em>i</em>+1, start a new set of combinations covered in rows <em>i</em>+1 and following rows. Continue adding combinations covered in each successive row until a row is reached that covers the last remaining previously uncovered combinations after row <em>i</em>+1. Label these previously uncovered combinations B<sub>1</sub> … B<sub>2</sub> … B<sub><em>l</em></sub> and the row containing these combinations as row <em>x</em>. B<sub>1</sub> … B<sub>2</sub> … B<sub><em>l</em></sub> do not occur in any row after row <em>i</em> and prior to row <em>x</em>. The subarray beginning with row <em>i</em>+1 and ending with row <em>x</em> forms a covering array that will be labeled CA<sub>2</sub>. CA<sub>2</sub> includes all <em>t</em>-way combinations, with the inclusion of row <em>x</em>, so it is a <em>t</em>-way covering array. Any combination in A<sub>1</sub> … A<sub>2</sub> … A<sub><em>k</em></sub> must be followed by any <em>t</em>-way combination in some row of CA<sub>2</sub>.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>行 <em>i</em>+1 から、行 <em>i</em>+1 以降の行で網羅される組合せの新しい集合を開始します。行 <em>i</em>+1 の後で、それまで網羅されていなかった最後の組合せを網羅する行に到達するまで、後続の各行で網羅される組合せを追加し続けます。これらのそれまで網羅されていなかった組合せを B<sub>1</sub> … B<sub>2</sub> … B<sub><em>l</em></sub> とし、これらの組合せを含む行を行 <em>x</em> とします。B<sub>1</sub> … B<sub>2</sub> … B<sub><em>l</em></sub> は、行 <em>i</em> より後で行 <em>x</em> より前のどの行にも現れません。行 <em>i</em>+1 から始まり行 <em>x</em> で終わるサブ配列は、被覆配列を形成し、これを CA<sub>2</sub> とします。行 <em>x</em> を含めることで、CA<sub>2</sub> はすべての <em>t</em>-way 組合せを含むため、<em>t</em>-way 被覆配列です。A<sub>1</sub> … A<sub>2</sub> … A<sub><em>k</em></sub> の任意の組合せの後には、CA<sub>2</sub> のいずれかの行にある任意の <em>t</em>-way 組合せが続かなければなりません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Note that any 2-order <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> where <em>c</em><sub>1</sub> is one of A<sub>i</sub> and <em>c</em><sub>2</sub> is one of B<sub>i</sub> could not have been covered until row <em>x</em> of CA<sub>2</sub> because the B<sub>i</sub> tuples are those that had not been covered in CA<sub>2</sub> before row <em>x</em> (and after row <em>i</em>). Assume that <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> is covered before row <em>x</em> in the combined array CA<sub>1</sub> || CA<sub>2</sub>. Since <em>c</em><sub>2</sub> is not in subarray CA<sub>2</sub> before row <em>x</em>, it must be in subarray CA<sub>1</sub>. However, <em>c</em><sub>1</sub> is in the last row of CA<sub>1</sub>, so <em>c</em><sub>2</sub> must be in a row of CA<sub>1</sub> following the last row of CA<sub>1</sub>, which is a contradiction.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>c</em><sub>1</sub> が A<sub>i</sub> の 1 つであり <em>c</em><sub>2</sub> が B<sub>i</sub> の 1 つである任意の 2-order <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> は、CA<sub>2</sub> の行 <em>x</em> までは網羅されえないことに注意してください。B<sub>i</sub> のタプルは、行 <em>x</em> より前（かつ行 <em>i</em> より後）の CA<sub>2</sub> では網羅されていなかったものだからです。<em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> が、結合した配列 CA<sub>1</sub> || CA<sub>2</sub> の行 <em>x</em> より前で網羅されていると仮定します。<em>c</em><sub>2</sub> は行 <em>x</em> より前のサブ配列 CA<sub>2</sub> にはないため、サブ配列 CA<sub>1</sub> になければなりません。しかし、<em>c</em><sub>1</sub> は CA<sub>1</sub> の最後の行にあるため、<em>c</em><sub>2</sub> は CA<sub>1</sub> の最後の行より後の CA<sub>1</sub> の行にあることになり、これは矛盾です。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0030">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Therefore <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> can be covered only if CA<sub>1</sub> and CA<sub>2</sub> are covering arrays. Continuing in this manner shows that orders of <em>s</em> combinations of strength <em>t</em> can be covered only if the subarrays of the set of test rows form <em>s</em> covering arrays (<em>end proof</em>).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>したがって、<em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> が網羅されうるのは、CA<sub>1</sub> と CA<sub>2</sub> が被覆配列である場合に限られます。この方法を続けると、強度 <em>t</em> の <em>s</em> 個の組合せの順序が網羅されうるのは、テスト行の集合のサブ配列が <em>s</em> 個の被覆配列を形成する場合に限られることがわかります（<em>証明終</em>）。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0032">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong><em>Example.</em></strong> Fig. 8 shows the concatenation of two 2-way covering arrays for four binary parameters. Any 2-order of 2-way combinations occurs somewhere in the rows of Fig. 6. For example, (<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 10) (row 3) is followed by <em>p</em><sub>1</sub><em>p</em><sub>3</sub> = 00, 01, 10, 11 in rows 5, 6, 9, and 4, respectively. If row 12 is removed, there must be at least one combination order <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> where <em>c</em><sub>2</sub> = (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 11) that is not covered because (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 11) is covered only in the last row of CA<sub>1</sub> and CA<sub>2</sub> (row 12). Removing row 12 would result in losing (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 11) *→ (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 11). Similarly, (<em>p</em><sub>1</sub><em>p</em><sub>4</sub> = 10) is covered only in the third-to-last row (row 10) of CA<sub>1</sub> and CA<sub>2</sub>, so there must be at least one combination order <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> where <em>c</em><sub>2</sub>= (<em>p</em><sub>1</sub><em>p</em><sub>4</sub> = 10) that is not covered if row 10 is removed. Removing row 10 would result in losing (<em>p</em><sub>1</sub><em>p</em><sub>3</sub> = 11) *→ (<em>p</em><sub>1</sub><em>p</em><sub>4</sub> = 10), (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 00) *→ (<em>p</em><sub>1</sub><em>p</em><sub>4</sub> = 10), and others.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong><em>例.</em></strong> Fig. 8 は、4 つの 2 値パラメーターに対する 2 つの 2-way 被覆配列の連結を示しています。2-way 組合せの任意の 2-order は、Fig. 6 の行のどこかに現れます。たとえば、(<em>p</em><sub>1</sub><em>p</em><sub>2</sub> = 10)（行 3）の後には、行 5、6、9、4 にそれぞれ <em>p</em><sub>1</sub><em>p</em><sub>3</sub> = 00, 01, 10, 11 が続きます。行 12 を取り除くと、<em>c</em><sub>2</sub> = (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 11) である組合せ順序 <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> のうち、網羅されないものが少なくとも 1 つ生じます。(<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 11) は CA<sub>1</sub> と CA<sub>2</sub> の最後の行（行 12）でのみ網羅されているためです。行 12 を取り除くと、(<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 11) *→ (<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 11) が失われます。同様に、(<em>p</em><sub>1</sub><em>p</em><sub>4</sub> = 10) は CA<sub>1</sub> と CA<sub>2</sub> の末尾から 3 番目の行（行 10）でのみ網羅されているため、行 10 を取り除くと、<em>c</em><sub>2</sub>= (<em>p</em><sub>1</sub><em>p</em><sub>4</sub> = 10) である組合せ順序 <em>c</em><sub>1</sub> *→ <em>c</em><sub>2</sub> のうち、網羅されないものが少なくとも 1 つ生じます。行 10 を取り除くと、(<em>p</em><sub>1</sub><em>p</em><sub>3</sub> = 11) *→ (<em>p</em><sub>1</sub><em>p</em><sub>4</sub> = 10)、(<em>p</em><sub>3</sub><em>p</em><sub>4</sub> = 00) *→ (<em>p</em><sub>1</sub><em>p</em><sub>4</sub> = 10)、およびその他が失われます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The practical utility of this result is that it shows one can efficiently produce tests that cover all orders of <em>t</em>-way combinations up to any necessary order length by concatenating <em>t</em>-way covering arrays. It also shows that the minimum size of the OCC is determined by the minimum size of the relevant <em>t</em>-way covering arrays. From a testing perspective, producing full coverage of <em>t</em>-way combinations in <em>s</em> length orders makes it possible to detect faults that are only detectable when a system is in a particular state that can only be reached by an order of input combinations.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この結果の実用上の有用性は、<em>t</em>-way 被覆配列を連結することで、必要な任意の順序長までの <em>t</em>-way 組合せのすべての順序を網羅するテストを効率的に生成できることを示している点にあります。また、OCC の最小サイズが、関連する <em>t</em>-way 被覆配列の最小サイズによって決まることも示しています。テストの観点では、長さ <em>s</em> の順序で <em>t</em>-way 組合せを完全に網羅することで、入力組合せの順序によってのみ到達できる特定の状態にシステムがあるときにのみ検出できる故障を、検出できるようになります。</p>        </div>
+      </section>
+      <section class="row pair table" id="pdf-p0007-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<table><thead><tr><th></th><th>p1</th><th>p2</th><th>p3</th><th>p4</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>2</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>3</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>4</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>5</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>6</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>7</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>8</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>9</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>10</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>11</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>12</td><td>0</td><td>0</td><td>1</td><td>1</td></tr></tbody></table>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<table><thead><tr><th></th><th>p1</th><th>p2</th><th>p3</th><th>p4</th></tr></thead><tbody><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>2</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>3</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>4</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>5</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>6</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>7</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>8</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>9</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>10</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>11</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>12</td><td>0</td><td>0</td><td>1</td><td>1</td></tr></tbody></table>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0027">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 8. Two concatenated covering arrays.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fig. 8. 連結した 2 つの被覆配列。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0029">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This result can also be useful for runtime verification, assertion monitoring, and other methods that rely on checking program properties and states as code is executed. If inputs are monitored and recorded, then it is possible to verify whether a covering array series of desired length has been applied in testing. The system should run long enough to enter all major states and allow detection of errors that occur only in particular states. The use of covering arrays gives stronger assurance that relevant states have been reached, as program states depend on the order of inputs, and the coverage of input value combinations can be measured.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この結果は、コードの実行中にプログラムの特性や状態を確認する、実行時検証、アサーション監視、その他の手法にも役立ちます。入力を監視して記録していれば、目的の長さの被覆配列の系列がテストで適用されたかどうかを検証できます。システムは、すべての主要な状態に入り、特定の状態でのみ発生するエラーを検出できるだけの時間、動作させるべきです。被覆配列を使うことで、プログラムの状態が入力の順序に依存し、入力値の組合せのカバレッジを測定できるため、関連する状態に到達したことをより強く保証できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0042">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>3.2 Combination Order Coverage Measurement</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+3.2 組合せ順序カバレッジの測定</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0053">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>A combination order tool for OCCs, Corder, has been developed, allowing for the order coverage of any test set to be measured. It may also be used in generating OCCs using random test generation, measuring coverage, and extending the test array until sufficient coverage is achieved.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>OCC のための組合せ順序ツール Corder が開発されており、任意のテストセットの順序カバレッジを測定できます。また、ランダムなテスト生成を使って OCC を生成し、カバレッジを測定し、十分なカバレッジが得られるまでテスト配列を拡張する際にも使えます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In its current form, the tool assumes that all single values of input variables have been included in the input test array and computes <em>t</em>-way coverage for <em>t</em> = 2..4 in the same manner as the CCM tool for combination coverage [26] . This is referred to in the output report as <em>static</em> coverage and measures the coverage of combinations in each row of the array where any t-way covering array will have 100 % coverage of t-way combinations. A second output provides coverage, referred to as <em>dynamic</em>, of <em>s</em>-orders of <em>t</em>-way combinations in the test array.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>現行の形では、このツールは、入力変数のすべての単一の値が入力テスト配列に含まれていると仮定し、組合せカバレッジ用の CCM ツールと同じ方法で <em>t</em> = 2..4 の <em>t</em> 通り組合せカバレッジを計算します [26] 。これは出力レポートでは<em>静的</em>カバレッジと呼ばれ、配列の各行における組合せのカバレッジを測定します。任意の t 通り被覆配列は、t 通り組合せのカバレッジが 100 % になります。2 つ目の出力は、テスト配列における <em>t</em> 通り組合せの <em>s</em> 順序に対するカバレッジを提供し、<em>動的</em>カバレッジと呼ばれます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For example, the test array in Fig. 9 (a) shows 12 tests with four binary parameters or variables. If these are executed in order, the first test includes C(4,2) = 6 events defined as 2-way combinations: <em>ab</em> = 00, <em>ac</em> = 01, <em>ad</em> = 00, <em>bc</em> = 01, <em>bd</em> = 00, and <em>cd</em> = 10. For 2-orders containing ab, there are four possible settings of <em>ab</em>. Each of these may followed by value combinations of <em>ab</em>, <em>ac</em>, <em>ad</em>, <em>bc</em>, <em>bd</em>, and <em>cd</em>. Completely covering all 2-way 2-orders (i.e., orders of length 2 of 2-way combinations) would produce 4 * C(4,2) * 4 * C(4,2) orders. One can measure the degree to which these orders are covered and output any missing orders, as shown in Fig. 4(b). Note that <em>ab</em> = 11 is followed by <em>cd</em> = 01 and <em>cd</em> = 10, but <em>cd</em> = 00 and <em>cd</em> = 11 do not follow <em>ab</em> = 11 in the test series, as shown in Fig 5(c), which shows <code>&lt;parameter numbers&gt; : &lt;order&gt; → &lt;parameter numbers&gt; : &lt;order&gt;</code> for 2-way orders.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>たとえば、図 9 (a) のテスト配列は、4 つの 2 値パラメーター（変数）に対する 12 件のテストを示しています。これらを順に実行する場合、最初のテストには、2-way 組合せとして定義される C(4,2) = 6 個のイベントが含まれます。すなわち <em>ab</em> = 00、<em>ac</em> = 01、<em>ad</em> = 00、<em>bc</em> = 01、<em>bd</em> = 00、および <em>cd</em> = 10 です。ab を含む 2-order では、<em>ab</em> の設定は 4 通りあります。それぞれの後には、<em>ab</em>、<em>ac</em>、<em>ad</em>、<em>bc</em>、<em>bd</em>、<em>cd</em> の値の組合せが続く場合があります。2-way 組合せの長さ 2 の順序、すなわち 2-way 2-order をすべて網羅するには、4 * C(4,2) * 4 * C(4,2) 個の順序が必要になります。これらの順序がどの程度網羅されているかを測定し、図 4(b) に示すように欠けている順序を出力できます。図 5(c) に示すとおり、<em>ab</em> = 11 の後には <em>cd</em> = 01 と <em>cd</em> = 10 が続きますが、テスト系列中では <em>cd</em> = 00 と <em>cd</em> = 11 は <em>ab</em> = 11 の後に続かないことに注意してください。図 5(c) は、2-way 順序について <code>&lt;parameter numbers&gt; : &lt;order&gt; → &lt;parameter numbers&gt; : &lt;order&gt;</code> を示しています。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0008-b0058" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 320px"><img loading="lazy" decoding="async" src="assets/cswp-26/p0008-figure-01.png" alt="Fig. 9 (Missing combination orders), three panels. (a) A 12-row test array with columns a, b, c, d: 0010, 0101, 1001, 0011, 1100, 1110, 1001, 0101, 0010, 1001, 0101, 0010. (b) The same array; the a and b cells of rows 5 and 6 (1 1) are outlined in red, and the c and d cells of rows 7 to 12 are outlined in green. (c) Corder output listing missing orders: 0,1: (&#x27;1&#x27;, &#x27;1&#x27;) -&gt; 2,3: (&#x27;1&#x27;, &#x27;1&#x27;); 0,1: (&#x27;1&#x27;, &#x27;1&#x27;) -&gt; 2,3: (&#x27;0&#x27;, &#x27;0&#x27;); 0,2: (&#x27;1&#x27;, &#x27;1&#x27;) -&gt; 0,1: (&#x27;1&#x27;, &#x27;1&#x27;); 0,2: (&#x27;1&#x27;, &#x27;1&#x27;) -&gt; 0,2: (&#x27;1&#x27;, &#x27;1&#x27;); 0,2: (&#x27;1&#x27;, &#x27;1&#x27;) -&gt; 0,3: (&#x27;1&#x27;, &#x27;0&#x27;); 0,2: (&#x27;1&#x27;, &#x27;1&#x27;) -&gt; 1,2: (&#x27;1&#x27;, &#x27;1&#x27;); 0,2: (&#x27;1&#x27;, &#x27;1&#x27;) -&gt; 1,3: (&#x27;1&#x27;, &#x27;0&#x27;); 0,2: (&#x27;1&#x27;, &#x27;1&#x27;) -&gt; 2,3: (&#x27;1&#x27;, &#x27;1&#x27;); 0,2: (&#x27;1&#x27;, &#x27;1&#x27;) -&gt; 2,3: (&#x27;0&#x27;, &#x27;0&#x27;); 0,3: (&#x27;1&#x27;, &#x27;0&#x27;) -&gt; 2,3: (&#x27;1&#x27;, &#x27;1&#x27;). In the first two lines, the left part is outlined in red and the right part in green." width="480" height="342"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0065">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 9 Missing combination orders</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 9 欠けている組合せ順序</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0067">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 8 illustrates the output of the Corder tool for the matrix shown in Fig. 4. Basic static coverage measures are shown in the top half of the results to provide an overview of input space coverage. For more detailed data on input space coverage, the CCM tool measuring combination coverage can be used [26] . An example is shown in Fig. 11 for a larger, more realistic array of 10 parameters with 6 values each in a file of 263 tests.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 8 は、図 4 に示した行列に対する Corder ツールの出力を示しています。結果の上半分には、入力空間のカバレッジの概要を示すため、基本的な静的カバレッジの尺度が表示されています。入力空間のカバレッジに関するより詳細なデータについては、組合せカバレッジを測定する CCM ツールを使用できます [26] 。例を図 11 に示します。これは、各 6 値の 10 個のパラメーターからなる、より大規模で現実的な配列を、263 件のテストを含むファイルで測定したものです。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0008-b0002" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 321px"><img loading="lazy" decoding="async" src="assets/cswp-26/p0008-figure-02.png" alt="Fig. 9 (Output of Corder tool), a boxed text listing: &quot;file = t9.csv Nvars: 4 Nrows: 12&quot;. Static - input space coverage, columns t | covered | max possible | coverage: 1 | 8 | 8 | 1.0000; 2 | 24 | 24 | 1.0000; 3 | 22 | 32 | 0.6875; 4 | 6 | 16 | 0.3750. Dynamic - order coverage, columns | covered | max possible | coverage: 1-way | 2-seq | 64 | 64 | 1.0000; 1-way | 3-seq | 512 | 512 | 1.0000; 2-way | 2-seq | 553 | 576 | 0.9601; 2-way | 3-seq | 11,069 | 13,824 | 0.8007." width="482" height="248"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0034">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 9. Output of Corder tool for matrix shown in Fig. 4</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 9. 図 4 に示した行列に対する Corder ツールの出力</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0035">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The Corder tool provides the following output:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Corder ツールは次の出力を提供します。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0036">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><em>file</em> = input file name containing the test vectors to be analyzed</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><em>file</em> = 分析対象のテストベクトルを含む入力ファイル名</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0038">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><em>Nvars</em> = number of variables; each column of the input .csv file corresponds to a single variable</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><em>Nvars</em> = 変数の数。入力 .csv ファイルの各列が 1 つの変数に対応します</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0042">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><em>Nrows</em> = number of rows of input file</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><em>Nrows</em> = 入力ファイルの行数</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0044">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><em>Static-input space coverage</em>: coverage statistics for t-way combination coverage of the input file for levels of t specified in first column</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><em>静的入力空間カバレッジ</em>: 第 1 列で指定された t の水準について、入力ファイルの t 要因組合せカバレッジに関する統計</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0050">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><em>Dynamic-order coverage</em>: coverage statistics for orders of combinations as described in this section</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><em>動的順序カバレッジ</em>: 本節で説明する組合せの順序に関するカバレッジ統計</span></p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0008-b0060" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 321px"><img loading="lazy" decoding="async" src="assets/cswp-26/p0008-figure-03.png" alt="Fig. 11 text listing between horizontal rules: &quot;file = g10.6.263.csv Nvars: 10 Nrows: 263&quot;. Static - input space coverage, columns t | covered | max possible | coverage: 1 | 60 | 60 | 1.0000; 2 | 1,618 | 1,620 | 0.9988; 3 | 18,268 | 25,920 | 0.7048; 4 | 50,044 | 272,160 | 0.1839. Dynamic - order coverage, columns | covered | max possible | coverage: 1-way | 2-seq | 3,600 | 3,600 | 1.0000; 1-way | 3-seq | 216,000 | 216,000 | 1.0000; 2-way | 2-seq | 2,606,616 | 2,617,924 | 0.9957; 2-way | 3-seq | 4,143,537,228 | 4,235,801,032 | 0.9782." width="482" height="277"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0063">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 11. 10-parameter combination order cover measurement</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 11. 10 パラメーターの組合せ順序カバレッジの測定</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0064">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>It is important to understand the difference between static and dynamic coverage as defined here. Essentially, static coverage is based on the presence or absence of <em>t</em>-way settings of the input variables, and dynamic coverage refers to the coverage of possible orders of these combinations.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ここで定義する静的カバレッジと動的カバレッジの違いを理解することが重要です。本質的には、静的カバレッジは入力変数の <em>t</em> 通りの設定が存在するか否かに基づき、動的カバレッジはこれらの組合せの可能な順序のカバレッジを指します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Static coverage corresponds to combination coverage measures defined in [26] and other publications. In this case, there are four variables with two values each, so for single-variable coverage (t=1), there are 4x2 = 8 possible settings. The tool assumes that all single values of variables are included in the input file. For 2-way combinations, there are C(4,2) = 6 possible combinations, each of which has 2x2 = 4 possible settings, so the number of combinations to be covered is 24, all of which are covered at least once. Similarly, for 3-way combinations there are C(4,3) = 4 combinations, which may have 2x2x2 = 8 settings for a total of 32 possible settings to be covered. Of the possible settings, there are 22 covered (for example, <em>abc</em> = 000 is missing, as is <em>acd</em> = 000) for a coverage figure of .6875.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>静的カバレッジは、[26] およびその他の文献で定義されている組合せカバレッジ指標に対応します。この場合、各変数が 2 つの値を取る変数が 4 つあるため、単一変数カバレッジ（t=1）では 4x2 = 8 通りの設定が可能です。このツールは、各変数のすべての単一値が入力ファイルに含まれていると仮定します。2-way 組合せでは、C(4,2) = 6 通りの組合せがあり、それぞれに 2x2 = 4 通りの設定が可能なので、網羅対象となる組合せは 24 通りであり、そのすべてが少なくとも 1 回網羅されています。同様に、3-way 組合せでは C(4,3) = 4 通りの組合せがあり、それぞれに 2x2x2 = 8 通りの設定が可能なので、網羅対象となる設定は合計 32 通りになります。可能な設定のうち 22 通りが網羅されており（たとえば、<em>abc</em> = 000 は欠けており、<em>acd</em> = 000 も同様です）、カバレッジ値は .6875 です。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For dynamic coverage, the interaction strength (level of <em>t</em>) for the combinations included in orders and the number of combinations in an order need to be specified.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>動的カバレッジでは、順序に含まれる組合せの相互作用強度（<em>t</em> の水準）と、順序に含まれる組合せの数を指定する必要があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0024">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>4 Conclusions</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+4 結論</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0026">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This report considers practical methods for testing complex orders of all t-way combinations up to some specified level of t. It is shown that the test set covers <em>s</em>-orders of <em>t</em>-way combinations if and only if it includes an ordered series of <em>s</em> covering arrays of strength <em>t</em>. This result can efficiently produce tests that cover all orders of <em>t</em>-way combinations up to any necessary order length by concatenating <em>t</em>-way covering arrays. The notion of ordered combination covers may be applied in runtime verification, assertion monitoring, and other verification and test methods that rely on checking program properties and states as code is executed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本報告書は、指定された t の水準までのすべての t 通り組合せの複雑な順序をテストする実用的な方法を検討しました。テスト集合が <em>t</em> 通り組合せの <em>s</em> 順序をカバーするのは、強度 <em>t</em> の被覆配列を <em>s</em> 個順序どおりに並べた系列を含む場合であり、かつその場合に限ることを示しました。この結果により、<em>t</em> 通り被覆配列を連結することで、必要な任意の順序長までの <em>t</em> 通り組合せのすべての順序をカバーするテストを効率的に生成できます。順序付き組合せ被覆の概念は、実行時検証、アサーション監視、ならびにコードの実行中にプログラムの性質や状態を確認することに依拠するその他の検証手法およびテスト手法に適用できる場合があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0042">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>5 References</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+5 参考文献</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0044">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] Kuhn DR, Higdon JM. Combinatorial Testing for Event Sequences. http://csrc.nist.gov/groups/SNS/acts/sequence_covarrays.html, Feb 1, 2010.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] Kuhn DR, Higdon JM. Combinatorial Testing for Event Sequences. http://csrc.nist.gov/groups/SNS/acts/sequence_covarrays.html, Feb 1, 2010.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0046">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] Kuhn DR, Higdon JM, Lawrence JF, Kacker RN, Lei Y. Combinatorial methods for event sequence testing. 2012 IEEE Fifth International Conference on Software Testing, Verification and Validation 2012 Apr 17 (pp. 601-609). IEEE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] Kuhn DR, Higdon JM, Lawrence JF, Kacker RN, Lei Y. Combinatorial methods for event sequence testing. 2012 IEEE Fifth International Conference on Software Testing, Verification and Validation 2012 Apr 17 (pp. 601-609). IEEE.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0049">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] Kuhn, D. R., Kacker, R. N., &amp; Lei, Y. (2013). <em>Introduction to combinatorial testing</em>. CRC press.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] Kuhn, D. R., Kacker, R. N., &amp; Lei, Y. (2013). <em>Introduction to combinatorial testing</em>. CRC press.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] Chee YM, Colbourn CJ, Horsley D, Zhou J. Sequence covering arrays. SIAM Journal on Discrete Mathematics. 2013;27(4):1844-61.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] Chee YM, Colbourn CJ, Horsley D, Zhou J. Sequence covering arrays. SIAM Journal on Discrete Mathematics. 2013;27(4):1844-61.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[5] Farchi E, Segall I, Tzoref-Brill R, Zlotnick A. Combinatorial testing with order requirements. In2014 IEEE Seventh International Conference on Software Testing, Verification and Validation Workshops 2014 Mar 31 (pp. 118-127). IEEE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[5] Farchi E, Segall I, Tzoref-Brill R, Zlotnick A. Combinatorial testing with order requirements. In2014 IEEE Seventh International Conference on Software Testing, Verification and Validation Workshops 2014 Mar 31 (pp. 118-127). IEEE.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[6] Sheng, Y., Sun, C., Jiang, S., &amp; Wei, C. A. (2018). Extended covering arrays for sequence coverage. <em>Symmetry</em>, <em>10</em>(5), 146.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[6] Sheng, Y., Sun, C., Jiang, S., &amp; Wei, C. A. (2018). Extended covering arrays for sequence coverage. <em>Symmetry</em>, <em>10</em>(5), 146.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[7] Margalit O. Better bounds for event sequencing testing. In2013 IEEE Sixth International Conference on Software Testing, Verification and Validation Workshops 2013 Mar 18 (pp. 281-284). IEEE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[7] Margalit O. Better bounds for event sequencing testing. In2013 IEEE Sixth International Conference on Software Testing, Verification and Validation Workshops 2013 Mar 18 (pp. 281-284). IEEE.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[8] Murray PC, Colbourn CJ. Sequence covering arrays and linear extensions. International Workshop on Combinatorial Algorithms 2014 Oct 15 (pp. 274-285). Springer, Cham.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[8] Murray PC, Colbourn CJ. Sequence covering arrays and linear extensions. International Workshop on Combinatorial Algorithms 2014 Oct 15 (pp. 274-285). Springer, Cham.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[9] Yang CP, Dhadyalla G, Marco J, Jennings P. The effect of time-between-events for sequence interaction testing of a real-time system. In2018 IEEE International Conference on Software Testing, Verification and Validation Workshops (ICSTW) 2018 Apr 9 (pp. 332-340). IEEE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[9] Yang CP, Dhadyalla G, Marco J, Jennings P. The effect of time-between-events for sequence interaction testing of a real-time system. In2018 IEEE International Conference on Software Testing, Verification and Validation Workshops (ICSTW) 2018 Apr 9 (pp. 332-340). IEEE.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[10] Binder RV. Optimal scheduling for combinatorial software testing and design of experiments. In2018 IEEE International Conference on Software Testing, Verification and Validation Workshops (ICSTW) 2018 Apr 9 (pp. 295-301). IEEE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[10] Binder RV. Optimal scheduling for combinatorial software testing and design of experiments. In2018 IEEE International Conference on Software Testing, Verification and Validation Workshops (ICSTW) 2018 Apr 9 (pp. 295-301). IEEE.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0023">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[11] Z. Ratliff, CSCM Manual. NIST. (<em>Note: this coverage measurement tool was originally named CSCM. It has been renamed Eseq to more easily distinguish between the two forms of sequence coverage.</em>)</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[11] Z. Ratliff, CSCM Manual. NIST. (<em>注: このカバレッジ測定ツールは、もともと CSCM という名称でした。2 種類の系列カバレッジを区別しやすくするため、Eseq に改称されました。</em>)</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0029">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[12] Kuhn, D.R., Wallace, D.R. and Gallo Jr, A.M., 2004. Software fault interactions and implications for software testing. <em>IEEE Trans Soft Eng</em>,<em>30</em>(6), pp.418-421.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[12] Kuhn, D.R., Wallace, D.R. and Gallo Jr, A.M., 2004. Software fault interactions and implications for software testing. <em>IEEE Trans Soft Eng</em>,<em>30</em>(6), pp.418-421.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0030">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[13] Chilenski, J. J., &amp; Miller, S. P. (1994). Applicability of modified condition/decision coverage to software testing. <em>Software Engineering Journal</em>, <em>9</em>(5), 193-200.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[13] Chilenski, J. J., &amp; Miller, S. P. (1994). Applicability of modified condition/decision coverage to software testing. <em>Software Engineering Journal</em>, <em>9</em>(5), 193-200.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0032">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[14] Rahman M, Sultana D, Khatun S, Jusof MF, Shaharum SM, Yusof NA, Qaiduzzaman KM, Hasan MH, Rahman MM, Hossen MA, Begum A. T-Way Strategy for Sequence Input Interaction Test Case Generation Adopting Fish Swarm Algorithm. InInECCE2019 2020 (pp. 87-99). Springer, Singapore.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[14] Rahman M, Sultana D, Khatun S, Jusof MF, Shaharum SM, Yusof NA, Qaiduzzaman KM, Hasan MH, Rahman MM, Hossen MA, Begum A. T-Way Strategy for Sequence Input Interaction Test Case Generation Adopting Fish Swarm Algorithm. InInECCE2019 2020 (pp. 87-99). Springer, Singapore.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0038">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[15] Erdem E, Inoue K, Oetsch J, Pührer J, Tompits H, Yılmaz C. Answer-set programming as a new approach to event-sequence testing.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[15] Erdem E, Inoue K, Oetsch J, Pührer J, Tompits H, Yılmaz C. Answer-set programming as a new approach to event-sequence testing.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0041">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[16] Brain M, Erdem E, Inoue K, Oetsch J, Pührer J, Tompits H, Yilmaz C. Event-sequence testing using answer-set programming. International Journal on Advances in Software Volume. 2012;5.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[16] Brain M, Erdem E, Inoue K, Oetsch J, Pührer J, Tompits H, Yilmaz C. Event-sequence testing using answer-set programming. International Journal on Advances in Software Volume. 2012;5.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0045">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[17] Rahman M, Othman RR, Ahmad RB, Rahman MM. Event driven input sequence t-way test strategy using simulated annealing. In2014 5th International Conference on Intelligent Systems, Modelling and Simulation 2014 Jan 27 (pp. 663-667). IEEE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[17] Rahman M, Othman RR, Ahmad RB, Rahman MM. Event driven input sequence t-way test strategy using simulated annealing. In2014 5th International Conference on Intelligent Systems, Modelling and Simulation 2014 Jan 27 (pp. 663-667). IEEE.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0047">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[18] Nasser AB, Zamli KZ, Alsewari AA, Ahmed BS. An elitist-flower pollination-based strategy for constructing sequence and sequence-less t-way test suite. International Journal of Bio-Inspired Computation. 2018;12(2):115-27.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[18] Nasser AB, Zamli KZ, Alsewari AA, Ahmed BS. An elitist-flower pollination-based strategy for constructing sequence and sequence-less t-way test suite. International Journal of Bio-Inspired Computation. 2018;12(2):115-27.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0052">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[19] Rabbi K, Mamun Q, Islam MR. A Novel Swarm Intelligence Based Sequence Generator. Intl Conference on Applications and Techniques in Cyber Security and Intelligence 2017 Jun 16 (pp. 238-246). Edizioni della Normale, Cham.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[19] Rabbi K, Mamun Q, Islam MR. A Novel Swarm Intelligence Based Sequence Generator. Intl Conference on Applications and Techniques in Cyber Security and Intelligence 2017 Jun 16 (pp. 238-246). Edizioni della Normale, Cham.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>Extensions</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>拡張</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[20] James M. Higdon, Gerald Oveson, Efficient Test of Configurations and Orders of Complex Operating Procedures Tech. Rpt., COLSA North Florida Ops, 96th Cyberspace Test Group, AFMC, Eglin AFB, FL, 4 Apr 2018.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[20] James M. Higdon, Gerald Oveson, Efficient Test of Configurations and Orders of Complex Operating Procedures Tech. Rpt., COLSA North Florida Ops, 96th Cyberspace Test Group, AFMC, Eglin AFB, FL, 4 Apr 2018.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[21] Duan F, Lei Y, Kacker RN, Kuhn DR. An Approach to T-Way Test Sequence Generation With Constraints. 2019 IEEE Intl Conference on Software Testing, Verification and Validation Workshops (ICSTW) 2019 Apr 22 (pp. 241-250). IEEE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[21] Duan F, Lei Y, Kacker RN, Kuhn DR. An Approach to T-Way Test Sequence Generation With Constraints. 2019 IEEE Intl Conference on Software Testing, Verification and Validation Workshops (ICSTW) 2019 Apr 22 (pp. 241-250). IEEE.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[22] Garn B, Simos DE, Duan F, Lei Y, Bozic J, Wotawa F. Weighted Combinatorial Sequence Testing for the TLS Protocol. In2019 IEEE International Conference on Software Testing, Verification and Validation Workshops (ICSTW) 2019 Apr 22 (pp. 46-51). IEEE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[22] Garn B, Simos DE, Duan F, Lei Y, Bozic J, Wotawa F. Weighted Combinatorial Sequence Testing for the TLS Protocol. In2019 IEEE International Conference on Software Testing, Verification and Validation Workshops (ICSTW) 2019 Apr 22 (pp. 46-51). IEEE.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[23] Oetsch J, Nieves JC. Stable-Ordered Models for Propositional Theories with Order Operators. InEuropean Conference on Logics in Artificial Intelligence 2019 May 7 (pp. 794-802). Springer, Cham.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[23] Oetsch J, Nieves JC. Stable-Ordered Models for Propositional Theories with Order Operators. InEuropean Conference on Logics in Artificial Intelligence 2019 May 7 (pp. 794-802). Springer, Cham.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[24] Yuster R. Perfect sequence covering arrays. Designs, Codes and Cryptography. 2020 Mar;88(3):585-93.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[24] Yuster R. Perfect sequence covering arrays. Designs, Codes and Cryptography. 2020 Mar;88(3):585-93.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s5">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[25] Younis MI. MVSCA: Multi-Valued Sequence Covering Array. Journal of Engineering. 2019 Oct 29;25(11):82-91.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[25] Younis MI. MVSCA: Multi-Valued Sequence Covering Array. Journal of Engineering. 2019 Oct 29;25(11):82-91.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s6">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[26] D.R. Kuhn, I. Dominguez, R.N. Kacker and Y. Lei. "Combinatorial Coverage Measurement Concepts and Applications", <em>2nd Intl Workshop on Combinatorial Testing</em>, Luxembourg, IWCT2013, IEEE, Mar. 2013.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[26] D.R. Kuhn, I. Dominguez, R.N. Kacker and Y. Lei. "Combinatorial Coverage Measurement Concepts and Applications", <em>2nd Intl Workshop on Combinatorial Testing</em>, Luxembourg, IWCT2013, IEEE, Mar. 2013.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s7">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[27] Zamli KZ, Othman RR, Zabil MH. On sequence based interaction testing. In2011 IEEE Symposium on Computers &amp; Informatics 2011 Mar 20 (pp. 662-667). IEEE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[27] Zamli KZ, Othman RR, Zabil MH. On sequence based interaction testing. In2011 IEEE Symposium on Computers &amp; Informatics 2011 Mar 20 (pp. 662-667). IEEE.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s8">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[28] Kuhn DR, Higdon JM, Lawrence JF, Kacker RN, Lei Y. Efficient methods for interoperability testing using event sequences. FLIGHT TEST SQUADRON (46TH) EGLIN AFB FL; 2012 Aug 1.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[28] Kuhn DR, Higdon JM, Lawrence JF, Kacker RN, Lei Y. Efficient methods for interoperability testing using event sequences. FLIGHT TEST SQUADRON (46TH) EGLIN AFB FL; 2012 Aug 1.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s9">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[29] Yilmaz C, Fouche S, Cohen MB, Porter A, Demiroz G, Koc U. Moving forward with combinatorial interaction testing. Computer. 2013 Dec 11;47(2):37-45.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[29] Yilmaz C, Fouche S, Cohen MB, Porter A, Demiroz G, Koc U. Moving forward with combinatorial interaction testing. Computer. 2013 Dec 11;47(2):37-45.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s10">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[30] Garn B, Simos DE, Zauner S, Kuhn R, Kacker R. Browser fingerprinting using combinatorial sequence testing. In Proceedings of the 6th Annual Symposium on Hot Topics in the Science of Security 2019 Apr 1 (pp. 1-9).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[30] Garn B, Simos DE, Zauner S, Kuhn R, Kacker R. Browser fingerprinting using combinatorial sequence testing. In Proceedings of the 6th Annual Symposium on Hot Topics in the Science of Security 2019 Apr 1 (pp. 1-9).</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s11">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[31] Ozcan M. An Industrial Study on Applications of Combinatorial Testing in Modern Web Development. In2019 IEEE International Conference on Software Testing, Verification and Validation Workshops (ICSTW) 2019 Apr 22 (pp. 210-213).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[31] Ozcan M. An Industrial Study on Applications of Combinatorial Testing in Modern Web Development. In2019 IEEE International Conference on Software Testing, Verification and Validation Workshops (ICSTW) 2019 Apr 22 (pp. 210-213).</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005-s12">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[32] Ratliff, Z. B. (2018). <em>Black-box Testing Mobile Applications Using Sequence Covering Arrays.</em> undergraduate thesis, Texas A&amp;M University.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[32] Ratliff, Z. B. (2018). <em>Black-box Testing Mobile Applications Using Sequence Covering Arrays.</em> undergraduate thesis, Texas A&amp;M University.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[33] Ratliff ZB, Kuhn DR, Ragsdale DJ. Detecting Vulnerabilities in Android Applications using Event Sequences. In2019 IEEE 19th International Conference on Software Quality, Reliability and Security (QRS) 2019 Jul 22 (pp. 159-166). IEEE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[33] Ratliff ZB, Kuhn DR, Ragsdale DJ. Detecting Vulnerabilities in Android Applications using Event Sequences. In2019 IEEE 19th International Conference on Software Quality, Reliability and Security (QRS) 2019 Jul 22 (pp. 159-166). IEEE.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[34] Elks DC, Deloglos C, Jayakumar A, Tantawy DA, Hite R, Gautham S. Realization Of An Automated T-Way Combinatorial Testing Approach For A Software Based Embedded Digital Device. Idaho National Lab.(INL), Idaho Falls, ID (United States); 2019 Jun 17.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[34] Elks DC, Deloglos C, Jayakumar A, Tantawy DA, Hite R, Gautham S. Realization Of An Automated T-Way Combinatorial Testing Approach For A Software Based Embedded Digital Device. Idaho National Lab.(INL), Idaho Falls, ID (United States); 2019 Jun 17.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0007-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[35] Becci G, Dhadyalla G, Mouzakitis A, Marco J, Moore AD. Robustness testing of real-time automotive systems using sequence covering arrays. SAE International Journal of Passenger Cars-Electronic and Electrical Systems. 2013 Apr 8;6(2013-01-1228):287-93.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[35] Becci G, Dhadyalla G, Mouzakitis A, Marco J, Moore AD. Robustness testing of real-time automotive systems using sequence covering arrays. SAE International Journal of Passenger Cars-Electronic and Electrical Systems. 2013 Apr 8;6(2013-01-1228):287-93.</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>Disclaimer</em>: Products may be identified in this document, but identification does not imply recommendation or endorsement by NIST, nor that the products identified are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>免責事項</em>: 本書では製品が特定されることがありますが、その特定は、NIST による推奨や承認を意味するものではなく、特定された製品がその目的に利用できる最良のものであることを意味するものでもありません。</p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.26.pdf">National Institute of Standards and Technology, CSWP 26</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      renderMathInElement(document.querySelector("main"), {
+        throwOnError: false,
+        strict: "ignore",
+        maxExpand: 20000,
+        trust: false
+      });
+    });
+  </script>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 26";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
