@@ -100,7 +100,7 @@ codex を使えないときは、Opus で代行して公開しません。ここ
 
 ## 6. 要約
 
-`data/<stem>-summary.json`（`number`、`model`、`created_at`、`summary`）を Sonnet が書きます。3〜4 文の です・ます調です。`data/<stem>-trans.json` に `title_ja`・`subtitle_ja`・`description` も入れます。`scripts/codex_summary_review.py <dir>/summary-review <stem>` で確認し（stem を省くと、フォルダに verdict の無い全資料の要約を確認し直します。`--apply` は使いません）、指摘は自動適用せず Opus が本文と照らして判断します。
+`data/<stem>-summary.json`（`number`、`model`、`created_at`、`summary`）を Sonnet が書きます。画面で 3〜4 行に収まる長さにします。**2 文**（`summary` は 2 要素）の です・ます調で、合計 150〜220 字、上限 240 字です。1 文目は資料番号を含めて何の資料かを（例: `NIST CSWP 15 は、…白書です。`）、2 文目は最も重要な内容（目的・主な構成・結論）を書きます。本文にない事実は足しません。`data/<stem>-trans.json` に `title_ja`・`subtitle_ja`・`description` も入れます。`scripts/codex_summary_review.py <dir>/summary-review <stem>` で確認し（stem を省くと、フォルダに verdict の無い全資料の要約を確認し直します。`--apply` は使いません）、指摘は自動適用せず Opus が本文と照らして判断します。
 
 ## 7. 生成と検証
 
