@@ -29,7 +29,8 @@ Judge only from the document text given below: the full list of section headings
 headings show those topics. Only flag a statement that contradicts the text or that nothing in it supports;
 do not rewrite a summary just to restate the opening paragraphs.
 Check: every statement is supported by the text (no invented facts, numbers, dates or claims);
-the first sentence names the document by its number; it is 3-4 sentences in polite です・ます style;
+the first sentence names the document by its number; it is exactly 2 sentences in polite です・ます style,
+at most 240 Japanese characters in total (a short summary is intended: never ask for more sentences or detail);
 terminology follows the Japanese translation excerpts shown; it does not present the site or the summary
 as official NIST material, and does not advise readers. Purely stylistic preferences are not issues.
 Answer with ONLY a JSON object: {"verdict": "ok" or "issue", "note": "" or a short Japanese explanation,
