@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 36A は、2026年に公開された『Subscription Concealed Identifier（SUCI）による加入者識別子の保護』で、5G の加入者識別子の秘匿を扱う白書です。永続識別子 SUPI が平文で送信され追跡される問題に対し、任意機能である SUCI による暗号化を有効にする方法を説明し、事業者は有効にしない場合のリスクを慎重に評価すべきだとしています。">
+  <title>Subscription Concealed Identifier（SUCI）による加入者識別子の保護：5G のサイバーセキュリティとプライバシーの機能の適用 | NIST CSWP 36A | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0003" title="Protecting Subscriber Identifiers with Subscription Concealed Identifier (SUCI)" data-search="subscription concealed identifier（suci）による加入者識別子の保護 protecting subscriber identifiers with subscription concealed identifier (suci)">Subscription Concealed Identifier（SUCI）による加入者識別子の保護</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0001" title="Abstract" data-search="要旨 abstract">要旨</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0003" title="Audience" data-search="想定読者 audience">想定読者</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0004" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0006" title="Acknowledgments" data-search="謝辞 acknowledgments">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Overview" data-search="概要 overview">概要</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0003" title="What’s the problem?" data-search="何が問題か what’s the problem?">何が問題か</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0004" title="How does SUCI address the problem?" data-search="suci は問題にどう対処するか how does suci address the problem?">SUCI は問題にどう対処するか</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0004" title="How can I use SUCI?" data-search="suci の利用方法 how can i use suci?">SUCI の利用方法</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001" title="What else should I know about SUCI?" data-search="suci に関するその他の留意点 what else should i know about suci?">SUCI に関するその他の留意点</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0001" title="Technical Details of SUCI Implementation and Use" data-search="技術詳細：suci の実装と利用 technical details of suci implementation and use">技術詳細：SUCI の実装と利用</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0004" title="Encrypting the SUPI into the SUCI" data-search="supi の suci への暗号化 encrypting the supi into the suci">SUPI の SUCI への暗号化</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0001" title="Configuration settings to enable SUCI" data-search="suci を有効にするための設定 configuration settings to enable suci">SUCI を有効にするための設定</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0003" title="Confirming that SUCI is enabled" data-search="suci が有効であることの確認 confirming that suci is enabled">SUCI が有効であることの確認</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0010-b0001" title="References" data-search="参考文献 references">参考文献</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0011-b0002" title="NIST Technical Series Policies" data-search="nist 技術シリーズのポリシー nist technical series policies">NIST 技術シリーズのポリシー</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0011-b0003" title="Author ORCID iDs" data-search="著者の orcid id author orcid ids">著者の ORCID iD</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0011-b0004" title="How to Cite this NIST Technical Series Publication:" data-search="本 nist 技術シリーズ刊行物の引用方法： how to cite this nist technical series publication:">本 NIST 技術シリーズ刊行物の引用方法：</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0011-b0005" title="Contact Information" data-search="連絡先 contact information">連絡先</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0011-b0007" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2026-03-19</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 36A 日本語訳</span><span class="doc-panel-title" lang="en">Protecting Subscriber Identifiers with Subscription Concealed Identifier (SUCI): Applying 5G Cybersecurity and Privacy Capabilities</span></h1>
+<p class="doc-panel-title-ja">Subscription Concealed Identifier（SUCI）による加入者識別子の保護：5G のサイバーセキュリティとプライバシーの機能の適用</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/36/a/protecting-subscriber-identifiers-with-suci-applyi/final">https://csrc.nist.gov/pubs/cswp/36/a/protecting-subscriber-identifiers-with-suci-applyi/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.36A">https://doi.org/10.6028/NIST.CSWP.36A</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 36A は、2026年に公開された『Subscription Concealed Identifier（SUCI）による加入者識別子の保護』で、5G の加入者識別子の秘匿を扱う白書です。永続識別子 SUPI が平文で送信され追跡される問題に対し、任意機能である SUCI による暗号化を有効にする方法を説明し、事業者は有効にしない場合のリスクを慎重に評価すべきだとしています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Cybersecurity White Paper<br>NIST CSWP 36A</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティホワイトペーパー<br>NIST CSWP 36A</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Protecting Subscriber Identifiers with Subscription Concealed Identifier (SUCI)</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+Subscription Concealed Identifier（SUCI）による加入者識別子の保護</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Applying 5G Cybersecurity and Privacy Capabilities</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G のサイバーセキュリティとプライバシーの機能の適用</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Michael Bartock<br>Jeffrey Cichonski<br>Murugiah Souppaya<sup>*</sup><br>Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Michael Bartock<br>Jeffrey Cichonski<br>Murugiah Souppaya<sup>*</sup><br>Information Technology Laboratory</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Karen Kent<br>Trusted Cyber Annex</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Karen Kent<br>Trusted Cyber Annex</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Parisa Grayeli<br>Sanjeev Sharma<br>Charles Teague<sup>*</sup><br>The MITRE Corporation</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Parisa Grayeli<br>Sanjeev Sharma<br>Charles Teague<sup>*</sup><br>The MITRE Corporation</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><sup>*</sup>Former employee; all work for this publication was done while at that organization</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><sup>*</sup>元職員。本刊行物に関するすべての作業は各組織在職中に行われました</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>March 2026<br>Final</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2026年3月<br>最終版</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from:<br>https://doi.org/10.6028/NIST.CSWP.36A</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物は、以下から無償で入手できます:<br>https://doi.org/10.6028/NIST.CSWP.36A</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+要旨</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This white paper describes how Subscription Concealed Identifier (SUCI) protection can be enabled in 5G networks. SUCI protection is defined by 5G standards as an optional security capability for operator deployments. Although it is optional, it provides important security and privacy protections for subscriber identifiers. By enabling SUCI on their 5G networks and subscriber SIMs, and configuring SUCI to use a non-null encryption cipher scheme, 5G network operators can provide their customers with the advantages of SUCI’s protections. The network operators should carefully evaluate the risks of not enabling this critical capability. This white paper is part of a series called Applying 5G Cybersecurity and Privacy Capabilities, which covers 5G cybersecurity and privacy-supporting capabilities that were demonstrated and verified on the National Cybersecurity Center of Excellence (NCCoE)’s 5G Cybersecurity testbed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本ホワイトペーパーでは、5G ネットワークで Subscription Concealed Identifier（SUCI）による保護を有効にする方法を説明します。SUCI による保護は、5G 標準において、事業者の展開における任意のセキュリティ機能として定義されています。任意の機能ではありますが、加入者識別子に対する重要なセキュリティとプライバシーの保護を提供します。5G ネットワーク事業者は、自社の 5G ネットワークと加入者の SIM で SUCI を有効にし、非 null の暗号化方式を使用するように SUCI を設定することで、SUCI による保護の利点を顧客に提供できます。ネットワーク事業者は、この重要な機能を有効にしない場合のリスクを慎重に評価すべきです。本ホワイトペーパーは、「Applying 5G Cybersecurity and Privacy Capabilities（5G のサイバーセキュリティとプライバシーの機能の適用）」と題するシリーズの一部です。このシリーズは、国立サイバーセキュリティ・センター・オブ・エクセレンス（NCCoE）の 5G Cybersecurity テストベッドで実証され、検証された、5G のサイバーセキュリティとプライバシーを支える機能を扱います。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Audience</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+想定読者</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Technology, cybersecurity, and privacy professionals who are involved in using, managing, or providing 5G-enabled services and products. This includes potential private 5G network operators, commercial mobile network operators, and end-user organizations. Readers should already be familiar with the basics of mobile network architectures and components</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G 対応のサービスや製品の利用、管理、提供に携わる、テクノロジー、サイバーセキュリティ、プライバシーの専門家。これには、プライベート 5G ネットワークの運用者となる可能性のある組織、商用モバイルネットワーク事業者、エンドユーザー組織が含まれます。読者は、モバイルネットワークのアーキテクチャとコンポーネントの基礎をすでに理解しているべきです</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>3GPP, 5G, cybersecurity, privacy, Subscription Concealed Identifier (SUCI), Subscription Permanent Identifier (SUPI)</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>3GPP、5G、サイバーセキュリティ、プライバシー、Subscription Concealed Identifier（SUCI）、Subscription Permanent Identifier（SUPI）</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgments</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>We are grateful to the following individuals for their generous contributions.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>多大なご貢献をいただいた次の方々に感謝いたします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>AMI: Muthukkumaran Ramalingam, Stefano Righi</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>AMI: Muthukkumaran Ramalingam, Stefano Righi</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>AT&amp;T: Jitendra Patel, Bogdan Ungureanu</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>AT&amp;T: Jitendra Patel, Bogdan Ungureanu</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>CableLabs: Tao Wan</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CableLabs: Tao Wan</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Cisco: Matt Hyatt, Kori Rongey, Steve Vetter *</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Cisco: Matt Hyatt, Kori Rongey, Steve Vetter *</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Dell Technologies: Dan Carroll</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Dell Technologies: Dan Carroll</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Intel Corporation: Steve Orrin</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Intel Corporation: Steve Orrin</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Keysight Technologies: Corey Piggott</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Keysight Technologies: Corey Piggott</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>MiTAC Computing Technology Corp.: Simon Hwang</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>MiTAC Computing Technology Corp.: Simon Hwang</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The MITRE Corporation: Sallie Edwards *, John Kent, Mary Raguso *, Theresa Suloway</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>The MITRE Corporation: Sallie Edwards *, John Kent, Mary Raguso *, Theresa Suloway</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST: Cherilyn Pascoe, Adam Sedgewick *, Kevin Stine</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST: Cherilyn Pascoe, Adam Sedgewick *, Kevin Stine</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Nokia: Gary Atkinson, Rajasekhar Bodanki, Robert Cranston, Jorge Escobar, Don McBride</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Nokia: Gary Atkinson, Rajasekhar Bodanki, Robert Cranston, Jorge Escobar, Don McBride</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks: Aarin Buskirk, Bryan Wenger</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks: Aarin Buskirk, Bryan Wenger</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>T-Mobile: Todd Gibson</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>T-Mobile: Todd Gibson</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><sup>*</sup> Former employee; all work for this publication was done while at that organization</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><sup>*</sup> 元職員。本刊行物に関するすべての作業は各組織在職中に行われました</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Overview</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+概要</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5G networks don’t associate users by their names; instead, users are managed by their subscription information and are often called subscribers. Networks use a permanent identifier called the Subscription Permanent Identifier (SUPI) that is associated with each user’s subscription. The SUPI is written into the Subscriber Identity Module (SIM), which is implemented as either a physical Universal Integrated Circuit Card (UICC) or an embedded SIM (eSIM). Since 3G days, these modules have evolved to support more secure features which are implemented as the Universal Subscriber Identity Module (USIM) application. SUPI is the 5G equivalent of 4G’s IMSI, short for International Mobile Subscriber Identity.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G ネットワークは、利用者を氏名と結び付けて扱いません。利用者は加入情報によって管理され、多くの場合、加入者と呼ばれます。ネットワークは、各利用者の加入契約に関連付けられた、Subscription Permanent Identifier（SUPI）と呼ばれる永続識別子を使用します。SUPI は Subscriber Identity Module（SIM）に書き込まれます。SIM は、物理的な Universal Integrated Circuit Card（UICC）または組み込み型 SIM（eSIM）のいずれかとして実装されます。3G の時代以降、これらのモジュールは、より安全な機能をサポートするように進化し、そうした機能は Universal Subscriber Identity Module（USIM）アプリケーションとして実装されています。SUPI は、4G の IMSI（International Mobile Subscriber Identity の略）に相当する 5G の識別子です。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>What’s the problem?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+何が問題か</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Without additional protections in place, the SUPI will be sent in the clear over the air from the subscriber’s device to the cell tower. This process would allow eavesdroppers to intercept and use it to track the subscriber’s location, which can lead to correlation of movement and may pose as a cybersecurity risk to organizations as well as a privacy risk to individuals. If subscribers’ identities are exploited in this manner, it can result in subscriber loss of trust in cellular networks and related consequences for operators (e.g., loss of reputation).<sup class="fnref"><a href="#pdf-p0003-b0006" data-fn="pdf-p0003-b0006" aria-label="脚注 1">1</a></sup> This isn’t a new issue; the same risk of capturing subscriber identifiers exists in 4G systems and is known as <em>IMSI catching</em>. Mobile handsets will attach to whichever base station is broadcasting as their preferred carrier network and is transmitting at the highest power level. A rogue base station<sup class="fnref"><a href="#pdf-p0003-b0006-s1" data-fn="pdf-p0003-b0006-s1" aria-label="脚注 2">2</a></sup> that is broadcasting at a higher power than a legitimate base station may trick a handset into attempting to connect to its malicious network, potentially sending the SUPI in clear text.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>追加の保護がなければ、SUPI は加入者のデバイスから基地局へ、無線区間で平文のまま送信されます。このプロセスにより、盗聴者は SUPI を傍受して加入者の位置追跡に利用でき、移動の相関付けにつながる可能性があります。また、組織にとってのサイバーセキュリティリスクとなるとともに、個人にとってのプライバシーリスクとなる場合があります。このように加入者の識別情報が悪用されると、加入者がセルラーネットワークへの信頼を失い、事業者にも関連する影響（たとえば評判の低下）が生じる可能性があります。<sup class="fnref"><a href="#pdf-p0003-b0006" data-fn="pdf-p0003-b0006" aria-label="脚注 1">1</a></sup>これは新しい問題ではありません。加入者識別子を捕捉する同じリスクは 4G システムにも存在し、<em>IMSI キャッチング</em>として知られています。携帯端末は、優先する通信事業者ネットワークとして報知し、最も高い電力レベルで送信している基地局に接続します。正規の基地局より高い電力で報知している不正基地局<sup class="fnref"><a href="#pdf-p0003-b0006-s1" data-fn="pdf-p0003-b0006-s1" aria-label="脚注 2">2</a></sup>は、携帯端末をだましてその悪意のあるネットワークへの接続を試みさせ、SUPI が平文で送信される可能性があります。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0003-b0006" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">1</span>The NIST “Catalogue of Problematic Data Actions and Problems” provides additional examples of problematic data actions and problems that individuals could experience as the result of data processing or their interactions with systems, products, or services, and describes surveillance, induced disclosure, and loss of trust. Available: https://github.com/usnistgov/PrivacyEngCollabSpace/blob/master/tools/risk- assessment/NIST-Privacy-Risk-Assessment-Methodology-PRAM/catalog-PDAP.md<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=3">原本 PDF p.3</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">1</span>NIST の「Catalogue of Problematic Data Actions and Problems」には、データ処理、または個人がシステム、製品、サービスとやり取りすることの結果として、個人が経験する可能性のある、問題のあるデータ操作や問題の例がほかにも示されています。また、監視、誘導による開示、信頼の喪失について説明しています。入手先: https://github.com/usnistgov/PrivacyEngCollabSpace/blob/master/tools/risk-assessment/NIST-Privacy-Risk-Assessment-Methodology-PRAM/catalog-PDAP.md<div class="fn-backrefs"><a href="#pdf-p0003-b0003-s1" aria-label="脚注 1 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0003-b0006-s1" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">2</span>The Electronic Frontier Foundation (EFF) provides in-depth technical details on how these rogue base stations operate. https://www.eff.org/wp/gotta-catch-em-all-understanding-how-imsi-catchers-exploit-cell-networks.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=3">原本 PDF p.3</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">2</span>Electronic Frontier Foundation（EFF）が、こうした不正基地局の動作について詳しい技術情報を提供しています。https://www.eff.org/wp/gotta-catch-em-all-understanding-how-imsi-catchers-exploit-cell-networks.<div class="fn-backrefs"><a href="#pdf-p0003-b0003-s1" aria-label="脚注 2 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How does SUCI address the problem?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+SUCI は問題にどう対処するか</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Starting with 3GPP release 15 in 2019, 5G standards support an optional feature that encrypts the SUPI with the public key of the home operator to create the <em>Subscription Concealed Identifier (SUCI)</em>. The SUCI is a ciphered version of the subscriber’s identity that is always unique; when this ciphered identity is used, an attacker can’t correlate it to the subscriber. The SUCI is calculated by the mobile device or SIM using elliptic curve cryptography. The SUCI is then sent over the air instead of the SUPI, so that only the Unified Data Management (UDM) for the subscriber’s network operator, which has access to the corresponding private key, can decrypt the identifier and know which subscriber is associated with it. Without using this optional 5G feature, the SUPI is sent in the clear [1].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2019 年の 3GPP リリース 15 以降、5G 標準は、ホーム事業者の公開鍵で SUPI を暗号化して <em>Subscription Concealed Identifier（SUCI）</em>を生成する任意の機能をサポートしています。SUCI は、加入者の識別情報を暗号化したもので、常に一意です。この暗号化された識別情報を使用すると、攻撃者はそれを加入者と相関付けることはできません。SUCI は、モバイルデバイスまたは SIM が楕円曲線暗号を使用して計算します。その後、SUPI の代わりに SUCI が無線で送信されるため、対応する秘密鍵にアクセスできる、加入者のネットワーク事業者の Unified Data Management（UDM）だけが、識別子を復号し、どの加入者がそれに関連付けられているかを知ることができます。この任意の 5G 機能を使用しない場合、SUPI は平文で送信されます [1]。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 1 shows a simplified version of the 5G architecture that highlights the architectural components involved in SUCI, with all other components omitted. When the SUCI is used instead of the SUPI, the components shown are the primary elements involved in its operation.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1 は、SUCI に関与するアーキテクチャコンポーネントを強調し、ほかのコンポーネントをすべて省略した、5G アーキテクチャの簡略版を示します。SUPI の代わりに SUCI を使用する場合、図に示すコンポーネントがその動作に関与する主な要素です。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0004-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 528px"><img loading="lazy" decoding="async" src="assets/cswp-36a/p0004-figure-01.png" alt="5G architecture components involved in SUCI: UE with SIM, RAN, and 5G Core Network (UDM, AUSF, AMF), with legend" width="792" height="400"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=4">原本 PDF p.4</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 1. 5G architecture components involved in the SUCI capability</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1. SUCI 機能に関与する 5G アーキテクチャコンポーネント</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How can I use SUCI?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+SUCI の利用方法</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5G devices and network functions compliant with 3GPP release 15 or later are required to support the SUCI security capability, but turning the capability on in 5G networks is optional for network operators. The SIM card being used in conjunction with the 5G device also needs to support SUCI calculation. If your 5G operator has enabled SUCI on their 5G network and on your SIM, SUCI will be used automatically when you connect to your 5G operator’s network. If the SUCI is generated with a null encryption cipher scheme, the SUPI will not actually be encrypted, so it is necessary for an operator to configure their network with a valid non-null protection scheme when enabling SUCI.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>3GPP リリース 15 以降に準拠する 5G デバイスとネットワーク機能は、SUCI セキュリティ機能をサポートする必要がありますが、5G ネットワークでこの機能を有効にするかどうかは、ネットワーク事業者の任意です。5G デバイスとともに使用する SIM カードも、SUCI の計算をサポートしている必要があります。利用している 5G 事業者が、その 5G ネットワークと利用者の SIM で SUCI を有効にしていれば、その 5G 事業者のネットワークに接続するときに SUCI が自動的に使用されます。SUCI を null の暗号化方式で生成すると、SUPI は実際には暗号化されません。そのため、事業者は SUCI を有効にするときに、有効な非 null の保護スキームをネットワークに設定する必要があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In addition, the Federal Communications Commission (FCC) has published recommendations that network operators configure networks to use “non-null” ciphers to conceal subscribers’ personal identifiers whenever possible. The FCC Communications Security, Reliability, and Interoperability Council (CSRIC) comprises a group of industry and government advisors to the FCC focusing on security and reliability for communications systems in the U.S. A 2021 report [2] from CSRIC recommends that U.S. operators use the SUCI capability and do not use a null encryption scheme except when the 5G device is unknown to the operator and is requesting emergency services.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>さらに、連邦通信委員会（FCC）は、ネットワーク事業者に対し、可能な限り「非 null」の暗号を使用して加入者の個人識別子を秘匿するようネットワークを設定することを推奨事項として公表しています。FCC の Communications Security, Reliability, and Interoperability Council（CSRIC）は、米国の通信システムのセキュリティと信頼性に重点を置いて FCC に助言する、産業界と政府の助言者の集まりで構成されています。CSRIC の 2021 年の報告書 [2] は、米国の事業者が SUCI 機能を使用すること、また、5G デバイスが事業者にとって未知のもので緊急サービスを要求している場合を除き、null の暗号化スキームを使用しないことを推奨しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To confirm SUCI protection is enabled, the following should be verified:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>SUCI による保護が有効になっていることを確認するには、次の事項を検証すべきです。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Network operators confirm that their 5G equipment vendors support SUCI.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ネットワーク事業者が、自社の 5G 機器ベンダーが SUCI をサポートしていることを確認します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">SUCI is enabled on the operator’s 5G networks.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">事業者の 5G ネットワークで SUCI が有効になっています。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0007-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">SUCI information is available on the subscribers’ SIMs.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">加入者の SIM で SUCI の情報が利用できます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0007-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">SUCI is configured to use a non-null encryption cipher scheme.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">非 null の暗号化方式を使用するように SUCI が設定されています。</span></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>What else should I know about SUCI?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+SUCI に関するその他の留意点</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0001-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>SUCI only protects 5G subscriber information when connecting to 5G networks; it does not offer any protection when devices are connected to previous generations of networks, such as 4G LTE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>SUCI が 5G の加入者情報を保護するのは、5G ネットワークに接続する場合だけです。デバイスが 4G LTE などの以前の世代のネットワークに接続している場合には、何の保護も提供しません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In some scenarios, like visiting another country, also known as roaming, the 5G device may have to gain radio access via the visited network having a roaming agreement with the user’s home network. The visited network may only be supporting the null protection scheme for its subscribers, which is a security concern. However, the UDM function of the roaming subscriber resides in the subscriber’s home network. Its SUCI is transferred from the visited network to the home network for de-concealment, and the home network proceeds with the access authorization. This ensures that the subscriber identity remains protected in the normal roaming case, independent of the visited network’s capabilities.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ローミングとも呼ばれる、ほかの国を訪れる場合などには、5G デバイスは、利用者のホームネットワークとローミング協定を結んでいる訪問先ネットワークを経由して無線アクセスを得る必要がある場合があります。訪問先ネットワークは、自らの加入者に対して null 保護スキームしかサポートしていない可能性があり、これはセキュリティ上の懸念となります。しかし、ローミング中の加入者の UDM 機能は、その加入者のホームネットワークに置かれています。加入者の SUCI は、秘匿解除のために訪問先ネットワークからホームネットワークへ転送され、ホームネットワークがアクセス認可を進めます。これにより、通常のローミングでは、訪問先ネットワークの機能にかかわらず、加入者の識別情報が保護されたままになります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>However, as seen in Figure 2, SUCI always includes the subscriber’s network operator and country information (i.e., Home Network Identifier) in clear text, even when the permanent identifier is encrypted. These clear text information elements are used as routing information and can validate subscribers’ access eligibility. In this roaming scenario, these identifiers could be used by an adversary in detecting an outlier among other subscribers’ network identifiers [3].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>しかし、図 2 に示すように、永続識別子が暗号化されている場合でも、SUCI には常に、加入者のネットワーク事業者と国の情報（すなわち Home Network Identifier）が平文で含まれます。これらの平文の情報要素は、ルーティング情報として使用され、加入者のアクセス資格の検証に利用できます。このローミングの状況では、敵対者がこれらの識別子を使用して、ほかの加入者のネットワーク識別子のなかから外れ値を検出する可能性があります [3]。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In addition, under emergency conditions, a subscriber may have to gain access via a visited network, domestic or international, that does not have a roaming agreement with the subscriber’s home network. The FCC regulations require completion of emergency (9-1-1) calls from unauthenticated devices [2]. The cause of such an emergency request is explicitly tagged by the device so that the visited network can bypass the access authorization. In this case, the device may reveal the SUPI to the visited network [4].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>さらに、緊急時には、加入者は、ホームネットワークとローミング協定を結んでいない国内または国外の訪問先ネットワークを経由してアクセスを得なければならない場合があります。FCC の規則は、認証されていないデバイスからの緊急（9-1-1）通話を接続完了させることを要求しています [2]。こうした緊急要求の理由は、デバイスによって明示的にタグ付けされるため、訪問先ネットワークはアクセス認可を省略できます。この場合、デバイスは訪問先ネットワークに SUPI を開示する可能性があります [4]。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0005-b0005" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 667px"><img loading="lazy" decoding="async" src="assets/cswp-36a/p0005-figure-01.png" alt="Structure of SUCI: SUPI Type, Home Network Identifier, Routing Indicator, Protection Scheme Id and Home Network Public Key Id in cleartext, followed by the Scheme Output (ciphertext when a non-null protection scheme is used)" width="1000" height="258"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=5">原本 PDF p.5</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 2: Structure of SUCI (adapted from 3GPP TS 23.003) [5]</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 2: SUCI の構造（3GPP TS 23.003 を基に作成）[5]</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Technical Details of SUCI Implementation and Use</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+技術詳細：SUCI の実装と利用</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The rest of this white paper is intended for readers seeking more in-depth knowledge of SUCI functionality. The technical information presented here is implemented and observed in the NCCoE 5G Cybersecurity testbed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本ホワイトペーパーの以降の部分は、SUCI の機能についてより深い知識を求める読者を対象としています。ここで示す技術情報は、NCCoE 5G Cybersecurity テストベッドで実装し、観察したものです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For background information on the NCCoE 5G Cybersecurity project, including the architecture and components of the 5G standalone network built within the demonstration lab environment, see NIST SP 1800-33 Volume B, 5G Cybersecurity, Approach, Architecture, and Security Characteristics [6].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>実証ラボ環境内に構築した 5G スタンドアロンネットワークのアーキテクチャとコンポーネントを含む、NCCoE 5G Cybersecurity プロジェクトの背景情報については、NIST SP 1800-33 Volume B, 5G Cybersecurity, Approach, Architecture, and Security Characteristics [6] を参照してください。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Encrypting the SUPI into the SUCI</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+SUPI の SUCI への暗号化</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The SUCI calculation procedure is based on the Elliptic Curve Integrated Encryption Scheme (ECIES) [7] as described in 3GPP TS 33.501. 5G standards currently define two sets of ECIES parameters (referred to as protection schemes), Profile A and Profile B. Either Profile A or B can be used. However, Profile B is defined to use a curve and parameters consistent with recommendations found in NIST SP 800-56A [8]. Initially, the home network generates private-public key-pairs for various protection schemes. The private keys are retained by the home network and the public keys may (or may not) be provided to subscribers via a pre-provisioned SIM or an over-the-air update. If multiple protection schemes are assigned to an individual subscriber, the operator may also assign the priorities for selection of these schemes.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>SUCI の計算手順は、3GPP TS 33.501 に記載されているとおり、Elliptic Curve Integrated Encryption Scheme（ECIES）[7] に基づいています。5G 標準は現在、Profile A と Profile B という 2 組の ECIES パラメーター（保護スキームと呼びます）を定義しています。Profile A と B のどちらも使用できます。ただし、Profile B は、NIST SP 800-56A [8] に示された推奨事項と整合する曲線とパラメーターを使用するように定義されています。まず、ホームネットワークが、各種の保護スキーム用の秘密鍵と公開鍵の鍵ペアを生成します。秘密鍵はホームネットワークが保持し、公開鍵は、事前にプロビジョニングした SIM または無線（over-the-air）更新を通じて加入者に提供される場合があります（提供されない場合もあります）。個々の加入者に複数の保護スキームを割り当てる場合、事業者は、これらのスキームを選択する優先順位も割り当てることができます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 3 shows how SUPI is encrypted into SUCI by the UE (the 5G device). When registering with the core network, the UE generates its own ephemeral public-private key pair. The private key is combined with the home network public key to derive an ephemeral shared key. This shared key is then used to derive keys for encryption and integrity protection. The plaintext block (hexadecimal digits for IMSI or octet string for NSI) is then encrypted into ciphertext. The ciphertext is fed into the integrity function and the MAC-tag [9] value is calculated. The final scheme output consists of ephemeral public key, ciphertext, and MAC-tag concatenated together.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 3 は、UE（5G デバイス）で SUPI がどのように SUCI に暗号化されるかを示します。コアネットワークに登録するとき、UE は自身の一時的な公開鍵と秘密鍵の鍵ペアを生成します。この秘密鍵をホームネットワークの公開鍵と組み合わせて、一時共有鍵を導出します。次に、この共有鍵を使用して、暗号化と完全性保護のための鍵を導出します。続いて、平文ブロック（IMSI の場合は 16 進数字、NSI の場合はオクテット文字列）を暗号文に暗号化します。暗号文を完全性関数に入力し、MAC タグ [9] の値を計算します。スキームの最終出力は、一時公開鍵、暗号文、MAC タグを連結したものです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>There are different SUPI types defined for 5G systems:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G システムには、次のように異なる種類の SUPI が定義されています。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0012-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>International Mobile Subscription Identity (IMSI)</strong>. When the SUPI is of type IMSI, the operator programs the IMSI in the SIM or eSIM. In this case, the public key is also stored in the USIM. The IMSI format consists of three identifiers: Mobile Country Code (MCC), Mobile Network Code (MNC), and Mobile Subscriber Identification Number (MSIN). During SUCI calculation, the part of the IMSI representing the subscription identifier MSIN is coded as hexadecimal digits using Packed Binary Coded Decimal (BCD) Coding [10] and used as the plaintext block in Figure 3. The MCC and MNC portions of the IMS remain clear text.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>International Mobile Subscription Identity（IMSI）</strong>。SUPI の種類が IMSI の場合、事業者は IMSI を SIM または eSIM に書き込みます。この場合、公開鍵も USIM に格納されます。IMSI の形式は、Mobile Country Code（MCC）、Mobile Network Code（MNC）、Mobile Subscriber Identification Number（MSIN）の 3 つの識別子で構成されます。SUCI の計算では、IMSI のうち加入識別子である MSIN を表す部分を、Packed Binary Coded Decimal（BCD）コーディング [10] を使用して 16 進数字として符号化し、図 3 の平文ブロックとして使用します。IMSI の MCC と MNC の部分は平文のままです。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0012-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>Network Specific Identifier (NSI).</strong> When the SUPI is of type NSI, the subscription identifier part of the SUPI (which is a character string) is encoded to an octet string according to Unicode Transformation Format-8 (UTF-8) encoding [11] rules and used as the plaintext block in Figure 3.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>Network Specific Identifier（NSI）。</strong>SUPI の種類が NSI の場合、SUPI の加入識別子の部分（文字列）を、Unicode Transformation Format-8（UTF-8）符号化 [11] の規則に従ってオクテット文字列に符号化し、図 3 の平文ブロックとして使用します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0012-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>Global Cable Identifier (GCI) and Global Line Identifier (GLI).</strong> For GCI and GLI, the subscription identifier part of the SUPI (which is a character string) is encoded to an octet string according to UTF-8 encoding rules like the NSI case, but the encoding rules are slightly different for GCI and GLI.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>Global Cable Identifier（GCI）と Global Line Identifier（GLI）。</strong>GCI と GLI では、NSI の場合と同様に、SUPI の加入識別子の部分（文字列）を UTF-8 符号化の規則に従ってオクテット文字列に符号化しますが、符号化の規則は GCI と GLI で少し異なります。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 3 shows how SUPI is encrypted into SUCI by the UE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 3 は、UE で SUPI がどのように SUCI に暗号化されるかを示します。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0007-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 552px"><img loading="lazy" decoding="async" src="assets/cswp-36a/p0007-drawing-01.png" alt="PDF原本のp.7にある図" width="828" height="520"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=7">原本 PDF p.7</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0023">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 3: Encryption based on ECIES at UE (adapted from 3GPP TS 33.501, C.3.2-1) [12]</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 3: UE における ECIES に基づく暗号化（3GPP TS 33.501, C.3.2-1 を基に作成）[12]</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0024">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>On the core network side, the received SUCI is decrypted back to SUPI as shown in Figure 4. The UDM network function offers the Subscription Identifier De-concealing Function (SIDF) service for this decryption.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>コアネットワーク側では、図 4 に示すように、受信した SUCI を復号して SUPI に戻します。UDM ネットワーク機能は、この復号のために Subscription Identifier De-concealing Function（SIDF）サービスを提供します。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0007-b0025" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 543px"><img loading="lazy" decoding="async" src="assets/cswp-36a/p0007-figure-01.png" alt="Decryption based on ECIES at the home network: key agreement with the private key of HN and the ephemeral public key of UE, key derivation, symmetric decryption and MAC verification" width="814" height="522"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=7">原本 PDF p.7</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0026">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 4: Decryption based on ECIES at home network (adapted from 3GPP TS 33.501, C.3.3-1) [12]</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 4: ホームネットワークにおける ECIES に基づく復号（3GPP TS 33.501, C.3.3-1 を基に作成）[12]</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Configuration settings to enable SUCI</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+SUCI を有効にするための設定</h4>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0008-b0002" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 531px"><img loading="lazy" decoding="async" src="assets/cswp-36a/p0008-figure-01.png" alt="PDF原本のp.8にある図" width="808" height="602"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=8">原本 PDF p.8</a></div></div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Confirming that SUCI is enabled</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+SUCI が有効であることの確認</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For this project, the NCCoE confirmed that SUCI could be enabled, configured, and verified as operating correctly based on our implementation in the NCCoE’s 5G testbed. Various SUCI configurations, including disabled, enabled with a null protection scheme, and enabled with a non-null protection scheme, were used for the NCCoE 5G demonstration network. Protection was verified by using network taps and mobile device testing tools to look at the contents of specific protocol messages flowing across different interfaces. We let the UE connect to the network and run data applications, while capturing the UE debug log using device testing tools. Messages showing the SUPI being encrypted into ciphertext would indicate that SUCI is enabled and working as expected.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このプロジェクトで NCCoE は、NCCoE の 5G テストベッドでの実装に基づき、SUCI を有効にし、設定し、正しく動作していることを検証できることを確認しました。NCCoE の 5G 実証ネットワークでは、無効、null 保護スキームで有効、非 null 保護スキームで有効など、さまざまな SUCI 設定を使用しました。保護の検証には、ネットワークタップとモバイルデバイステストツールを使用し、各種インターフェースを流れる特定のプロトコルメッセージの内容を調べました。UE をネットワークに接続してデータアプリケーションを実行させながら、デバイステストツールを使用して UE のデバッグログを取得しました。SUPI が暗号文に暗号化されていることを示すメッセージがあれば、SUCI が有効になっており、期待どおりに動作していることを示します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>As part of our analysis, we identified the applicable 5G messages from our network captures and debug logs. We examined the contents of the “Non-Access Stratum (NAS) Registration Request” message. As Figure 5 shows, the fields of interest were “Type of Identity” and “Protection Scheme ID” within the “5GS mobile identity” (IE) included in the “NAS Registration Request” message.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>分析の一環として、ネットワークキャプチャとデバッグログから、該当する 5G メッセージを特定しました。「Non-Access Stratum（NAS） Registration Request」メッセージの内容を調べました。図 5 に示すように、注目したフィールドは、「NAS Registration Request」メッセージに含まれる「5GS mobile identity」（IE）内の「Type of Identity」と「Protection Scheme ID」です。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0009-b0002" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 440px"><img loading="lazy" decoding="async" src="assets/cswp-36a/p0009-figure-03.png" alt="PDF原本のp.9にある図" width="671" height="246"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=9">原本 PDF p.9</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 5: NAS Registration Request</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 5: NAS Registration Request</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 6 shows a decoded part of the “NAS Registration Request” message for SUCI configurations, where USIM had “Subscription identifier privacy support” disabled (not Active); or enabled with a null protection scheme. In both these cases, because the null protection scheme is used, the SUPI (MSIN) can be seen as plaintext (“6200002012”).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 6 は、SUCI の設定について、「NAS Registration Request」メッセージをデコードした一部を示します。これは、USIM の「Subscription identifier privacy support」が無効（Active でない）であるか、null 保護スキームで有効になっていた場合です。いずれの場合も null 保護スキームが使用されるため、SUPI（MSIN）が平文（「6200002012」）として見えます。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0009-b0005" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 478px"><img loading="lazy" decoding="async" src="assets/cswp-36a/p0009-figure-02.png" alt="PDF原本のp.9にある図" width="728" height="232"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=9">原本 PDF p.9</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 6: Use of null protection scheme</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 6: null 保護スキームの使用</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 7 shows the same part of the corresponding message from a different SUCI configuration, where USIM had “Subscription identifier privacy support” active and “Profile B” was set as the highest priority protection scheme. As the decoded message shows, the SUPI was encrypted into ciphertext (seen as the long hex data string in the first line of the excerpt). In this case, only the home network would be able to decrypt the SUCI back into the SUPI. This observation demonstrates the importance of using a non-null protection scheme for the actual subscription identity concealment.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 7 は、別の SUCI 設定における、対応するメッセージの同じ部分を示します。この設定では、USIM の「Subscription identifier privacy support」が有効（active）で、「Profile B」が最優先の保護スキームに設定されていました。デコードしたメッセージが示すように、SUPI は暗号文に暗号化されています（抜粋の 1 行目にある長い 16 進データ文字列として見えます）。この場合、SUCI を復号して SUPI に戻せるのはホームネットワークだけです。この観察結果は、加入識別情報を実際に秘匿するには、非 null の保護スキームを使用することが重要であることを示しています。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0009-b0008" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 553px"><img loading="lazy" decoding="async" src="assets/cswp-36a/p0009-figure-01.png" alt="PDF原本のp.9にある図" width="841" height="210"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=9">原本 PDF p.9</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 7: Use of ECIES Profile B protection scheme</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 7: ECIES Profile B 保護スキームの使用</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0010-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] Cichonski JA, Franklin JM, Bartock MJ (2016) Guide to LTE Security. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-187. https://doi.org/10.6028/NIST.SP.800-187</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] Cichonski JA, Franklin JM, Bartock MJ (2016) Guide to LTE Security. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-187. https://doi.org/10.6028/NIST.SP.800-187</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] CSRIC VII (2021) Report on recommendations for identifying optional security features that can diminish the effectiveness of 5G security. Available at https://www.fcc.gov/file/20606/download</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] CSRIC VII (2021) Report on recommendations for identifying optional security features that can diminish the effectiveness of 5G security. 入手先: https://www.fcc.gov/file/20606/download</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] MITRE Corporation (2024) <em>Subscriber Profile Identifier Discovery: Intercept Home Network Via SUCI.</em> Available at https://fight.mitre.org/techniques/FGT5019.001/</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] MITRE Corporation (2024) <em>Subscriber Profile Identifier Discovery: Intercept Home Network Via SUCI.</em> 入手先: https://fight.mitre.org/techniques/FGT5019.001/</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] MITRE Corporation (2024) <em>Subscriber Profile Identifier Discovery: Intercept Unencrypted SUPI</em>. Available at https://fight.mitre.org/techniques/FGT5019.004/</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] MITRE Corporation (2024) <em>Subscriber Profile Identifier Discovery: Intercept Unencrypted SUPI</em>. 入手先: https://fight.mitre.org/techniques/FGT5019.004/</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[5] 3rd Generation Partnership Project. Specification # 23.003: Numbering, addressing and identification. Available at https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=729</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[5] 3rd Generation Partnership Project. Specification # 23.003: Numbering, addressing and identification. 入手先: https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=729</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[6] Bartock M, Cichonski J, Souppaya M, Dey S, Grayeli P, Mulugeta B, Sharma S, Teague C, Scarfone K, Righi S, Ramalingam M, Rhea P, Santharam M, Mosley R, Ungureanu B, Patel J, Wan T, Romness P, Hyatt M, Lebel L, Carroll D, Orrin S, Brown L, Zhou Y, Piggott C, Jones M, Yeh M, Atkinson G, Eustace D, Wenger B, Morgan S, Balmakhtar M, Schumacher G (2022) 5G Cybersecurity. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 1800-33B. Available at https://www.nccoe.nist.gov/5g-cybersecurity</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[6] Bartock M, Cichonski J, Souppaya M, Dey S, Grayeli P, Mulugeta B, Sharma S, Teague C, Scarfone K, Righi S, Ramalingam M, Rhea P, Santharam M, Mosley R, Ungureanu B, Patel J, Wan T, Romness P, Hyatt M, Lebel L, Carroll D, Orrin S, Brown L, Zhou Y, Piggott C, Jones M, Yeh M, Atkinson G, Eustace D, Wenger B, Morgan S, Balmakhtar M, Schumacher G (2022) 5G Cybersecurity. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 1800-33B. 入手先: https://www.nccoe.nist.gov/5g-cybersecurity</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[7] Certicom Research (2009) SEC 1: <em>Elliptic Curve Cryptography</em> (Standards for Efficient Cryptography Group). Available at https://www.secg.org/sec1-v2.pdf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[7] Certicom Research (2009) SEC 1: <em>Elliptic Curve Cryptography</em> (Standards for Efficient Cryptography Group). 入手先: https://www.secg.org/sec1-v2.pdf</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[8] Barker EB, Chen L, Roginsky AL, Vassilev A, Davis R (2018) Recommendation for Pair-Wise Key- Establishment Schemes Using Discrete Logarithm Cryptography. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-56A, Rev. 3. https://doi.org/10.6028/NIST.SP.800-56Ar3</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[8] Barker EB, Chen L, Roginsky AL, Vassilev A, Davis R (2018) Recommendation for Pair-Wise Key- Establishment Schemes Using Discrete Logarithm Cryptography. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-56A, Rev. 3. https://doi.org/10.6028/NIST.SP.800-56Ar3</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[9] Wagner D, Weaver N, Kao P, Shakir F, Law A, Ngai N (2024). Message Authentication Codes (MACs). Computer Security, Chapter 8. Available at https://textbook.cs161.org/crypto/macs.html</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[9] Wagner D, Weaver N, Kao P, Shakir F, Law A, Ngai N (2024). Message Authentication Codes (MACs). Computer Security, Chapter 8. 入手先: https://textbook.cs161.org/crypto/macs.html</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[10] Douglas W. Jones (2024). BCD Arithmetic, a tutorial. <em>The Arithmetic Tutorial Collection.</em> Available at https://homepage.divms.uiowa.edu/~jones/bcd/bcd.html</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[10] Douglas W. Jones (2024). BCD Arithmetic, a tutorial. <em>The Arithmetic Tutorial Collection.</em> 入手先: https://homepage.divms.uiowa.edu/~jones/bcd/bcd.html</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[11] Stewart Weiss (2024) Unicode and UTF-8. Software Design Lecture Notes. Available at https://www.cs.hunter.cuny.edu/~sweiss/resources/Unicode.pdf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[11] Stewart Weiss (2024) Unicode and UTF-8. Software Design Lecture Notes. 入手先: https://www.cs.hunter.cuny.edu/~sweiss/resources/Unicode.pdf</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[12] 3rd Generation Partnership Project. Specification # 33.501: <em>Security architecture and procedures for 5G system</em>. Available at https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[12] 3rd Generation Partnership Project. Specification # 33.501: <em>Security architecture and procedures for 5G system</em>. 入手先: https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3169</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Certain commercial equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such identification does not imply recommendation or endorsement of any product or service by NIST, nor does it imply that the materials or equipment identified are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、実験手順を十分に特定するため、商用または非商用の機器、装置、ソフトウェア、または資材を特定しています。こうした特定は、NIST がいかなる製品やサービスも推奨または保証することを意味するものではなく、また、特定された資材や機器がその目的にとって必ずしも最良のものであることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>NIST Technical Series Policies</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+NIST 技術シリーズのポリシー</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Copyright, Use, and Licensing Statements<br>NIST Technical Series Publication Identifier Syntax</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著作権、使用、およびライセンスに関する声明<br>NIST 技術シリーズ刊行物の識別子の構文</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Author ORCID iDs</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+著者の ORCID iD</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Michael Bartock: 0000-0003-0875-4555<br>Jeffrey Cichonski: 0009-0006-1137-2549<br>Karen Kent: 0000-0001-6334-9486<br>Murugiah Souppaya: 0000-0002-8055-8527</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Michael Bartock: 0000-0003-0875-4555<br>Jeffrey Cichonski: 0009-0006-1137-2549<br>Karen Kent: 0000-0001-6334-9486<br>Murugiah Souppaya: 0000-0002-8055-8527</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How to Cite this NIST Technical Series Publication:</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+本 NIST 技術シリーズ刊行物の引用方法：</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Bartock M, Cichonski J, Souppaya M, Kent K, Grayeli P, Sharma S, Teague C. (2026) Protecting Subscriber Identifiers with Subscription Concealed Identifier (SUCI): Applying 5G Cybersecurity and Privacy Capabilities. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 36A. https://doi.org/10.6028/NIST.CSWP.36A</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Bartock M, Cichonski J, Souppaya M, Kent K, Grayeli P, Sharma S, Teague C. (2026) Protecting Subscriber Identifiers with Subscription Concealed Identifier (SUCI): Applying 5G Cybersecurity and Privacy Capabilities. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 36A. https://doi.org/10.6028/NIST.CSWP.36A</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Contact Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+連絡先</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5g-security@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5g-security@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology<br>Attn: Applied Cybersecurity Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 2000) Gaithersburg, MD 20899-2000</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology<br>Attn: Applied Cybersecurity Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 2000) Gaithersburg, MD 20899-2000</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Additional Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+追加情報</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additional information about this publication is available at https://www.nccoe.nist.gov/5g-cybersecurity, including related content, potential updates, and document history.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物に関する追加情報（関連コンテンツ、更新の可能性、文書の履歴を含みます）は、https://www.nccoe.nist.gov/5g-cybersecurity で入手できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All comments are subject to release under the Freedom of Information Act (FOIA).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>すべてのコメントは、情報公開法（FOIA）に基づいて公開される場合があります。</p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36A.pdf">National Institute of Standards and Technology, CSWP 36A</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 36A";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
