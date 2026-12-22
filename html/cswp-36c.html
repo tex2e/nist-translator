@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 36C は、2026年に公開された『一時識別子の再割り当て』で、5G の加入者を追跡から守る一時識別子の更新を扱うホワイトペーパーです。4G では更新が不十分で追跡を許した一方、5G 標準は特定のイベントに基づく 5G-GUTI の再割り当てを必須としており、事業者は標準どおりの更新を確実にすべきだと述べています。">
+  <title>一時識別子の再割り当て：5G のサイバーセキュリティとプライバシーの機能の適用 | NIST CSWP 36C | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0003" title="Reallocation of Temporary Identities:" data-search="一時識別子の再割り当て： reallocation of temporary identities:">一時識別子の再割り当て：</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0001" title="Abstract" data-search="要旨 abstract">要旨</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0003" title="Audience" data-search="想定読者 audience">想定読者</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0004" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0006" title="Acknowledgments" data-search="謝辞 acknowledgments">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Overview" data-search="概要 overview">概要</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0003" title="What’s the problem?" data-search="何が問題か what’s the problem?">何が問題か</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0001" title="How do the 5G standards address the problem?" data-search="5g 標準は問題にどのように対処するか how do the 5g standards address the problem?">5G 標準は問題にどのように対処するか</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001" title="How can I use reallocation of temporary IDs?" data-search="一時 id の再割り当てをどのように利用できるか how can i use reallocation of temporary ids?">一時 ID の再割り当てをどのように利用できるか</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0004" title="What else should I know about reallocation of temporary IDs?" data-search="一時 id の再割り当てについて、ほかに知っておくべきこと what else should i know about reallocation of temporary ids?">一時 ID の再割り当てについて、ほかに知っておくべきこと</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0003" title="Summary" data-search="まとめ summary">まとめ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0001" title="Technical Details of Reallocation of Temporary IDs" data-search="一時 id の再割り当ての技術詳細 technical details of reallocation of temporary ids">一時 ID の再割り当ての技術詳細</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0004" title="How mobile operators can validate their reallocation of temporary IDs" data-search="モバイル事業者が一時 id の再割り当てを検証する方法 how mobile operators can validate their reallocation of temporary ids">モバイル事業者が一時 ID の再割り当てを検証する方法</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0005" title="Confirming that reallocation of temporary IDs is occurring as expected" data-search="一時 id の再割り当てが期待どおりに行われていることの確認 confirming that reallocation of temporary ids is occurring as expected">一時 ID の再割り当てが期待どおりに行われていることの確認</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0012-b0001" title="References" data-search="参考文献 references">参考文献</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0013-b0002" title="NIST Technical Series Policies" data-search="nist 技術シリーズのポリシー nist technical series policies">NIST 技術シリーズのポリシー</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0013-b0003" title="Author ORCID iDs" data-search="著者の orcid id author orcid ids">著者の ORCID iD</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0013-b0004" title="How to Cite this NIST Technical Series Publication:" data-search="本 nist 技術シリーズ刊行物の引用方法： how to cite this nist technical series publication:">本 NIST 技術シリーズ刊行物の引用方法：</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0013-b0005" title="Contact Information" data-search="連絡先 contact information">連絡先</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0013-b0007" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2026-03-19</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 36C 日本語訳</span><span class="doc-panel-title" lang="en">Reallocation of Temporary Identities: Applying 5G Cybersecurity and Privacy Capabilities</span></h1>
+<p class="doc-panel-title-ja">一時識別子の再割り当て：5G のサイバーセキュリティとプライバシーの機能の適用</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/36/c/reallocation-of-temporary-identities-applying-5g-c/final">https://csrc.nist.gov/pubs/cswp/36/c/reallocation-of-temporary-identities-applying-5g-c/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.36C">https://doi.org/10.6028/NIST.CSWP.36C</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 36C は、2026年に公開された『一時識別子の再割り当て』で、5G の加入者を追跡から守る一時識別子の更新を扱うホワイトペーパーです。4G では更新が不十分で追跡を許した一方、5G 標準は特定のイベントに基づく 5G-GUTI の再割り当てを必須としており、事業者は標準どおりの更新を確実にすべきだと述べています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Cybersecurity White Paper<br>NIST CSWP 36C</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティホワイトペーパー<br>NIST CSWP 36C</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Reallocation of Temporary Identities:</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+一時識別子の再割り当て：</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>Applying 5G Cybersecurity and Privacy Capabilities</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>5G のサイバーセキュリティとプライバシーの機能の適用</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Michael Bartock<br>Jeffrey Cichonski<br>Murugiah Souppaya *<br><em>Information Technology Laboratory</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Michael Bartock<br>Jeffrey Cichonski<br>Murugiah Souppaya *<br><em>Information Technology Laboratory</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Karen Kent<br><em>Trusted Cyber Annex</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Karen Kent<br><em>Trusted Cyber Annex</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Parisa Grayeli<br>Sanjeev Sharma<br><em>The MITRE Corporation</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Parisa Grayeli<br>Sanjeev Sharma<br><em>The MITRE Corporation</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>*Former NIST employee; all work for this publication was done while at NIST</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>*元 NIST 職員。本刊行物に関するすべての作業は NIST 在職中に行われました</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>March 2026</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2026年3月</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Final</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最終版</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from:<br>https://doi.org/10.6028/NIST.CSWP.36C</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物は、以下から無償で入手できます：<br>https://doi.org/10.6028/NIST.CSWP.36C</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+要旨</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This white paper is part of a series called Applying 5G Cybersecurity and Privacy Capabilities, which covers 5G cybersecurity- and privacy-supporting capabilities that were implemented as part of the 5G Cybersecurity project at the National Cybersecurity Center of Excellence (NCCoE). This white paper describes how 5G standards have enhanced the implementation guideline to protect subscriber identities (IDs), specifically how the network reallocates temporary IDs to protect users from being identified and located by an attacker. Unlike previous generations of cellular systems, new requirements in 5G explicitly define when the temporary ID must be reallocated (refreshed). 5G network operators should know how this standards-defined security capability protects their users and subscribers. Operators should ensure that their 5G technologies are refreshing temporary identities as described in the 5G standards.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本書は、「Applying 5G Cybersecurity and Privacy Capabilities（5G のサイバーセキュリティとプライバシーの機能の適用）」と題するシリーズの一編です。このシリーズは、国立サイバーセキュリティ・センター・オブ・エクセレンス（NCCoE）の 5G Cybersecurity プロジェクトの一環として実装された、5G のサイバーセキュリティとプライバシーを支える機能を扱います。本書では、加入者識別子（ID）を保護するための実装ガイドラインを 5G 標準がどのように強化したか、具体的には、ユーザーが攻撃者に識別され、位置を特定されることを防ぐために、ネットワークがどのように一時 ID を再割り当てするかを説明します。以前の世代のセルラーシステムと異なり、5G の新しい要件は、一時 ID をいつ再割り当て（更新）しなければならないかを明示的に定めています。5G ネットワーク事業者は、標準で定義されたこのセキュリティ機能が、自社のユーザーと加入者をどのように保護するかを知っておくべきです。事業者は、自社の 5G 技術が 5G 標準の記述どおりに一時識別子を更新していることを確実にすべきです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Audience</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+想定読者</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Technology, cybersecurity, and privacy professionals who are involved in using, managing, or providing 5G-enabled services and products. This includes potential private 5G network operators, commercial mobile network operators, and end-user organizations. Readers should already be familiar with the basics of mobile network architectures and components.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G 対応のサービスや製品の利用、管理、提供に携わる、テクノロジー、サイバーセキュリティ、プライバシーの専門家。これには、プライベート 5G ネットワークの運用者となる可能性のある組織、商用モバイルネットワーク事業者、エンドユーザー組織が含まれます。読者は、モバイルネットワークのアーキテクチャとコンポーネントの基礎をすでに理解している必要があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>3GPP, 5G, cybersecurity, privacy, reallocation of temporary identities (IDs), Subscription Concealed Identifier (SUCI), Subscription Permanent Identifier (SUPI), Globally Unique Temporary user equipment Identity (GUTI)</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>3GPP、5G、サイバーセキュリティ、プライバシー、一時識別子（ID）の再割り当て、Subscription Concealed Identifier（SUCI）、Subscription Permanent Identifier（SUPI）、Globally Unique Temporary user equipment Identity（GUTI）</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgments</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>We are grateful to the following individuals for their generous contributions.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>多大なご貢献をいただいた次の方々に感謝いたします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>AMI: Muthukkumaran Ramalingam, Stefano Righi</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>AMI: Muthukkumaran Ramalingam, Stefano Righi</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>AT&amp;T: Jitendra Patel, Bogdan Ungureanu</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>AT&amp;T: Jitendra Patel, Bogdan Ungureanu</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>CableLabs: Tao Wan</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CableLabs: Tao Wan</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Cisco: Matt Hyatt, Kori Rongey, Steve Vetter *</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Cisco: Matt Hyatt, Kori Rongey, Steve Vetter *</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Dell Technologies: Dan Carroll</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Dell Technologies: Dan Carroll</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Intel Corporation: Steve Orrin</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Intel Corporation: Steve Orrin</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Keysight Technologies: Corey Piggott</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Keysight Technologies: Corey Piggott</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>MiTAC Computing Technology Corp.: Simon Hwang</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>MiTAC Computing Technology Corp.: Simon Hwang</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The MITRE Corporation: Sallie Edwards *, John Kent, Mary Raguso *, Theresa Suloway, Charles Teague *</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>The MITRE Corporation: Sallie Edwards *, John Kent, Mary Raguso *, Theresa Suloway, Charles Teague *</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST: Cherilyn Pascoe, Adam Sedgewick *, Kevin Stine</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST: Cherilyn Pascoe, Adam Sedgewick *, Kevin Stine</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Nokia: Gary Atkinson, Rajasekhar Bodanki, Robert Cranston, Jorge Escobar, Don McBride</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Nokia: Gary Atkinson, Rajasekhar Bodanki, Robert Cranston, Jorge Escobar, Don McBride</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks: Aarin Buskirk, Bryan Wenger</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks: Aarin Buskirk, Bryan Wenger</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>T-Mobile: Todd Gibson</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>T-Mobile: Todd Gibson</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>* Former employee; all work for this publication was done while at that organization</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>* 元職員。本刊行物に関するすべての作業は各組織在職中に行われました</em></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Overview</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+概要</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5G networks don’t associate subscribers by their names. Instead, they use a permanent identifier called the <em>Subscription Permanent Identifier (SUPI)</em> for managing each subscription. The SUPI is written into the Subscriber Identity Module (SIM) provided by the subscriber’s network operator. The operator also stores the SUPI in the operator’s subscriber database as part of the provisioning of the subscriber’s services. When a mobile device connects to a 5G network for the first time, it uses its SUPI to establish the connection. During the connection process (also referred to as “registration” in technical specifications), a temporary identifier called the <em>5G Globally Unique Temporary UE Identity (5G-GUTI)</em> is calculated by the network, then associated with and stored within the user equipment (UE)—the 5G mobile device and its SIM. All subsequent signaling communication between the network and the device leverages the temporary ID (5G-GUTI) instead of the permanent ID (SUPI).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G ネットワークは、加入者を氏名で関連付けることはしません。代わりに、<em>Subscription Permanent Identifier（SUPI）</em>と呼ばれる永続識別子を使って各契約を管理します。SUPI は、加入者のネットワーク事業者が提供する加入者識別モジュール（SIM）に書き込まれます。事業者はまた、加入者のサービスのプロビジョニングの一環として、SUPI を事業者の加入者データベースに保存します。モバイルデバイスは、5G ネットワークに初めて接続するとき、SUPI を使って接続を確立します。接続の過程（技術仕様では「登録」とも呼ばれます）で、<em>5G Globally Unique Temporary UE Identity（5G-GUTI）</em>と呼ばれる一時識別子がネットワークによって算出され、ユーザー機器（UE）、すなわち 5G モバイルデバイスとその SIM に関連付けられ、その中に保存されます。以後、ネットワークとデバイスの間のすべてのシグナリング通信では、永続 ID（SUPI）の代わりに一時 ID（5G-GUTI）が使われます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>What’s the problem?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+何が問題か</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Changing or refreshing the temporary IDs with new values, also known as reallocation, supports user privacy by making it hard for malicious actors to track a specific device. In 4G networks, operators chose the frequency of reallocating devices’ temporary IDs (GUTIs). It was subsequently discovered that many networks did not refresh the temporary IDs often enough, which caused them to become quasi-permanent [1]. This led to increased cybersecurity and privacy risks for 3G and 4G network subscribers [2]. For example, a malicious actor could passively collect GUTIs and use them for verifying a subscriber’s presence in a certain area or for revealing their past movements in that area and enabling tracking of their future movements [3][4]. Tracking subscriber movement can result in subscriber loss of trust in the networks and related consequences for an operator (e.g., loss of reputation).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>一時 ID を新しい値に変更または更新することは、再割り当てとも呼ばれ、悪意のあるアクターが特定のデバイスを追跡することを困難にして、ユーザーのプライバシーを支えます。4G ネットワークでは、デバイスの一時 ID（GUTI）を再割り当てする頻度を事業者が決めていました。その後、多くのネットワークが一時 ID を十分な頻度で更新しておらず、そのために一時 ID が準永続的なものになっていたことが明らかになりました [1]。これにより、3G および 4G ネットワークの加入者にとって、サイバーセキュリティとプライバシーのリスクが高まりました [2]。たとえば、悪意のあるアクターは、GUTI を受動的に収集し、それを使って、加入者が特定の地域にいることを確認したり、その地域での過去の移動を明らかにしたり、今後の移動の追跡を可能にしたりできました [3][4]。加入者の移動が追跡されると、加入者がネットワークへの信頼を失い、事業者にそれに伴う影響（たとえば評判の低下）が生じるおそれがあります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How do the 5G standards address the problem?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+5G 標準は問題にどのように対処するか</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0001-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The 5G standards starting with 3GPP release 15 in 2019 require all 5G networks to reallocate 5G-GUTIs often. It’s no longer completely left up to individual operators to determine and implement an appropriate frequency; it’s mandatory to reallocate the 5G-GUTI based on certain events associated with a specific user. The reallocation process of 5G-GUTIs decreases the link between a subscriber and their phone’s identifiers, which makes the tracking of the subscriber’s movements more difficult and protects the subscriber’s activities from exposure.<sup class="fnref"><a href="#pdf-p0004-b0019" data-fn="pdf-p0004-b0019" aria-label="脚注 1">1</a></sup> If implemented and configured correctly, this increases the overall privacy protections in the system by supporting the objective of disassociability.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2019 年の 3GPP リリース 15 以降の 5G 標準は、すべての 5G ネットワークに、5G-GUTI を頻繁に再割り当てすることを要求しています。適切な頻度の決定と実装は、もはや個々の事業者に完全に委ねられてはいません。特定のユーザーに関連する一定のイベントに基づいて 5G-GUTI を再割り当てすることが必須となっています。5G-GUTI の再割り当ての処理は、加入者とその電話機の識別子との結び付きを弱めます。これにより、加入者の移動の追跡がより困難になり、加入者の活動が露呈しないように保護されます。<sup class="fnref"><a href="#pdf-p0004-b0019" data-fn="pdf-p0004-b0019" aria-label="脚注 1">1</a></sup> 正しく実装し設定すれば、非関連付け性（disassociability）の目的を支えることで、システム全体のプライバシー保護が向上します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 1 is a simplified version of the 5G architecture that shows the components involved in 5G-GUTI allocation (from a SUPI context) and reallocation (from a 5G-GUTI context), with all other components omitted. The UE comprises a SIM and a mobile handset. There is a wireless link between the UE and the Radio Access Network (RAN). On the other side, the RAN is connected to the Core Network (CN) via backhaul traffic transport. The green highlighted UE identifiers are shown either stored at the related component or flowing over the signaling paths. Note that SUPI is encrypted into a Subscription Concealed Identifier (SUCI) while it is signaled from the UE to CN [5]. During initial registration and authentication, the Access and Mobility Management Function (AMF), Authentication Server Function (AUSF), and Unified Data Management (UDM) are involved in SUCI to SUPI translation. The AMF sets up a local 5G-GUTI to SUPI context during the full authentication procedure (shown as [SUPI context] in figure). Afterwards, the 5G-GUTI reallocations are managed by AMF (also called serving AMF).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1 は、5G アーキテクチャを簡略化したもので、5G-GUTI の割り当て（SUPI コンテキストから）と再割り当て（5G-GUTI コンテキストから）に関与するコンポーネントを示し、ほかのコンポーネントはすべて省略しています。UE は SIM と携帯端末で構成されます。UE と無線アクセスネットワーク（RAN）の間には無線リンクがあります。反対側では、RAN がバックホールのトラフィック伝送を介してコアネットワーク（CN）に接続されています。緑色で強調表示された UE の識別子は、関連するコンポーネントに保存されているか、シグナリング経路を流れている状態で示されています。SUPI は、UE から CN にシグナリングされる間は、Subscription Concealed Identifier（SUCI）に暗号化されることに注意してください [5]。初期登録と認証の際には、Access and Mobility Management Function（AMF）、Authentication Server Function（AUSF）、Unified Data Management（UDM）が SUCI から SUPI への変換に関与します。AMF は、完全な認証手順の中で、ローカルな 5G-GUTI と SUPI の対応コンテキストを設定します（図では [SUPI context] と表示）。その後の 5G-GUTI の再割り当ては、AMF（サービング AMF とも呼ばれます）が管理します。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0004-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 656px"><img loading="lazy" decoding="async" src="assets/cswp-36c/p0004-drawing-01.png" alt="PDF原本のp.4にある図" width="984" height="438"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=4">原本 PDF p.4</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 1. 5G architecture components involved in the temporary ID reallocation capability</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1. 一時 ID の再割り当て機能に関与する 5G アーキテクチャコンポーネント</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0004-b0019" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">1</span>The NIST “Catalogue of Problematic Data Actions and Problems” provides additional examples of problematic data actions and problems that individuals could experience as the result of data processing or their interactions with systems, products, or services, and describes surveillance, induced disclosure, and loss of trust. Available: https://github.com/usnistgov/PrivacyEngCollabSpace/blob/master/tools/risk-assessment/NIST-Privacy-Risk-Assessment-Methodology-PRAM/catalog-PDAP.md<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=4">原本 PDF p.4</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">1</span>NIST の「Catalogue of Problematic Data Actions and Problems」は、データ処理、またはシステム、製品、サービスとのやり取りの結果として個人が経験する可能性のある、問題のあるデータアクションと問題の例をさらに示しており、監視、誘導された開示、信頼の喪失について説明しています。入手先: https://github.com/usnistgov/PrivacyEngCollabSpace/blob/master/tools/risk-assessment/NIST-Privacy-Risk-Assessment-Methodology-PRAM/catalog-PDAP.md<div class="fn-backrefs"><a href="#pdf-p0004-b0001-s1" aria-label="脚注 1 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How can I use reallocation of temporary IDs?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+一時 ID の再割り当てをどのように利用できるか</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0001-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5G network functions compliant with 3GPP release 15 or later are required to support the mandatory reallocation of the 5G-GUTI based on certain events associated with a specific user: paging, initial registration, and mobility registration update procedures. The network can be configured to also allocate a new 5G-GUTI after each service request and the periodic registration update of the UE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>3GPP リリース 15 以降に準拠する 5G ネットワーク機能は、特定のユーザーに関連する一定のイベント、すなわちページング、初期登録、モビリティ登録更新の手順に基づく、必須の 5G-GUTI 再割り当てをサポートすることが要求されています。ネットワークは、各サービス要求の後と、UE の定期登録更新の後にも、新しい 5G-GUTI を割り当てるように設定できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Network operators are encouraged to coordinate with their 5G equipment vendors to verify that the 5G-GUTIs in their network are reallocated when one of the above-mentioned scenarios occurs.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ネットワーク事業者には、5G 機器ベンダーと調整し、上記のいずれかのシナリオが発生したときに、自社ネットワークの 5G-GUTI が再割り当てされることを検証することが推奨されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Organizations using 5G technologies are encouraged to understand how this capability can mitigate cybersecurity and privacy risks and to check with their service provider to ensure that 5G-GUTIs are reallocated as expected.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G 技術を利用する組織には、この機能がサイバーセキュリティとプライバシーのリスクをどのように軽減できるかを理解し、サービスプロバイダーに確認して、5G-GUTI が期待どおりに再割り当てされていることを確実にすることが推奨されます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>What else should I know about reallocation of temporary IDs?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+一時 ID の再割り当てについて、ほかに知っておくべきこと</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 2 shows all of the subscriber or UE related identities. The 5G-GUTI is assigned and maintained by the serving AMF, which may or may not be in the subscriber’s home network (i.e., UE may be in a visited network in roaming cases). The 5G-GUTI consists of the identity of the mobile user’s home network, i.e., Mobile Country Code (MCC) and Mobile Network Code (MNC), the AMF Identifier, and the 5G-Temporary Mobile Subscriber Identity (5G-TMSI). For completeness, it also shows a permanent identifier associated with the mobile handset itself called the International Mobile station Equipment Identity (IMEI), which may be used to make emergency calls if the SIM is not available.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 2 は、加入者または UE に関連するすべての ID を示しています。5G-GUTI は、サービング AMF が割り当てて維持します。サービング AMF は、加入者のホームネットワークにある場合もあれば、ない場合もあります（すなわち、ローミングの場合、UE は訪問先ネットワークにいることがあります）。5G-GUTI は、モバイルユーザーのホームネットワークの識別情報、すなわち Mobile Country Code（MCC）と Mobile Network Code（MNC）、AMF 識別子、および 5G-Temporary Mobile Subscriber Identity（5G-TMSI）で構成されます。図には、網羅性のため、携帯端末自体に関連付けられた International Mobile station Equipment Identity（IMEI）と呼ばれる永続識別子も示しています。IMEI は、SIM が利用できない場合に緊急通報を行うために使われることがあります。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0005-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 656px"><img loading="lazy" decoding="async" src="assets/cswp-36c/p0005-drawing-01.png" alt="PDF原本のp.5にある図" width="984" height="383"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=5">原本 PDF p.5</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 2: Subscriber or UE related identities</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 2：加入者または UE に関連する ID</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Each time a 5G-GUTI is assigned, the new 5G-GUTI is stored in non-volatile memory in the SIM if possible, else in the non-volatile memory in the mobile device. This means the 5G-GUTI will be retained even if the UE is turned off or switched to airplane mode.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G-GUTI が割り当てられるたびに、新しい 5G-GUTI は、可能であれば SIM の不揮発性メモリに、そうでなければモバイルデバイスの不揮発性メモリに保存されます。つまり、UE の電源を切ったり、機内モードに切り替えたりしても、5G-GUTI は保持されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The next time the UE turns on, it may be in a new geographic location, even another country. The user’s home network may not be available in the new location. In this case, the UE may try to connect to a visited network for service. Since each 5G-GUTI is globally unique, the UE can still attempt to identify itself in the visited network using its 5G-GUTI. If the visited network cannot recognize the UE (i.e., it cannot retrieve the UE’s SUPI within its local context because old 5G-GUTI was assigned by a different AMF), a full authentication with the permanent ID SUPI/SUCI is required. In some cases, like lack of roaming agreement between visited and home network, the connection may be refused by the visited network. This results in the UE deleting its stored 5G-GUTI. Note that there is no timer on the UE side to delete the 5G-GUTI.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>UE が次に電源を入れたときには、新しい地理的な場所、場合によっては別の国にいる可能性があります。新しい場所では、ユーザーのホームネットワークが利用できないことがあります。この場合、UE はサービスを受けるために訪問先ネットワークへの接続を試みることがあります。各 5G-GUTI はグローバルに一意であるため、UE は訪問先ネットワークでも、自身の 5G-GUTI を使って自らを識別することを試みることができます。訪問先ネットワークが UE を認識できない場合（すなわち、古い 5G-GUTI が別の AMF によって割り当てられたものであるため、ローカルコンテキスト内で UE の SUPI を取得できない場合）は、永続 ID である SUPI/SUCI による完全な認証が必要になります。訪問先ネットワークとホームネットワークの間にローミング契約がないなど、場合によっては、訪問先ネットワークが接続を拒否することがあります。その結果、UE は保存している 5G-GUTI を削除します。UE 側には、5G-GUTI を削除するためのタイマーがないことに注意してください。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Summary</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+まとめ</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Previous generations of cellular systems sought to avoid subscriber tracking issues by using temporary UE IDs. However, because of the lack of uniform rules around refreshing those IDs, they remained quasi-permanent in some networks — leaving their subscribers vulnerable to cybersecurity and privacy risks. This paper explains how 5G systems have mitigated this problem. A 5G-GUTI is required to be reallocated on the occurrence of certain events associated with a specific user: paging, initial registration, and mobility registration update procedures. The network can be configured to also allocate a new 5G-GUTI after each service request and the periodic registration update of the UE.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>以前の世代のセルラーシステムは、一時的な UE ID を使うことで、加入者の追跡の問題を回避しようとしました。しかし、それらの ID の更新に関する統一された規則がなかったため、一部のネットワークでは ID が準永続的なままとなり、加入者はサイバーセキュリティとプライバシーのリスクにさらされました。本書では、5G システムがこの問題をどのように軽減したかを説明しました。5G-GUTI は、特定のユーザーに関連する一定のイベント、すなわちページング、初期登録、モビリティ登録更新の手順が発生したときに、再割り当てすることが要求されています。ネットワークは、各サービス要求の後と、UE の定期登録更新の後にも、新しい 5G-GUTI を割り当てるように設定できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Technical Details of Reallocation of Temporary IDs</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+一時 ID の再割り当ての技術詳細</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The rest of this white paper is intended for readers seeking more in-depth knowledge of reallocation of temporary IDs functionality. The technical information presented here is implemented and observed in the NCCoE 5G Cybersecurity testbed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本書の残りの部分は、一時 ID の再割り当て機能についてより深い知識を求める読者を対象としています。ここで示す技術情報は、NCCoE の 5G Cybersecurity テストベッドで実装し、観測したものです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For background information on the NCCoE 5G Cybersecurity project, including the architecture and components of the 5G standalone network built within the demonstration lab environment, see NIST SP 1800-33 Volume B, 5G Cybersecurity, Approach, Architecture, and Security Characteristics [6].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>実証ラボ環境内に構築した 5G スタンドアロンネットワークのアーキテクチャとコンポーネントを含む、NCCoE 5G Cybersecurity プロジェクトの背景情報については、NIST SP 1800-33 Volume B, 5G Cybersecurity, Approach, Architecture, and Security Characteristics [6] を参照してください。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How mobile operators can validate their reallocation of temporary IDs</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+モバイル事業者が一時 ID の再割り当てを検証する方法</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Mobile operators should make sure that their deployments are validated against the mandatory 5G-GUTI reallocation use-cases described in the 3GPP standards (Release 15+), see clause 5.3.3 of [7]. Some of these use-cases are detailed in the next section. Deployment configurations generated from pre-5G operator-specific rules will likely fail this validation.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>モバイル事業者は、自社の展開が、3GPP 標準（リリース 15 以降）に記述された必須の 5G-GUTI 再割り当てのユースケースに照らして検証されていることを確実にすべきです。[7] の 5.3.3 項を参照してください。これらのユースケースの一部は、次のセクションで詳しく説明します。5G より前の事業者固有の規則から生成した展開の設定は、おそらくこの検証に不合格になります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Confirming that reallocation of temporary IDs is occurring as expected</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+一時 ID の再割り当てが期待どおりに行われていることの確認</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For this project, the NCCoE 5G demonstration network was used to emulate the following scenarios. The temporary IDs must be reallocated in these scenarios:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このプロジェクトでは、NCCoE の 5G 実証ネットワークを使い、次のシナリオをエミュレートしました。これらのシナリオでは、一時 ID を再割り当てしなければなりません。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">a.</span><span class="list-body">During a successful initial registration procedure</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">a.</span><span class="list-body">初期登録手順の成功時</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">b.</span><span class="list-body">During a successful registration procedure for mobility registration update</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">b.</span><span class="list-body">モビリティ登録更新手順の成功時</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">c.</span><span class="list-body">After a successful service request procedure invoked as a response to a paging request from the network and before the release of the N1 Non-Access Stratum (NAS) signaling connection</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">c.</span><span class="list-body">ネットワークからのページング要求への応答として呼び出されたサービス要求手順が成功した後、N1 Non-Access Stratum（NAS）シグナリング接続を解放する前</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>It is also recommended to reallocate the temporary ID:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>次の場合にも、一時 ID を再割り当てすることが推奨されます。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">d.</span><span class="list-body">During a successful registration procedure for periodic registration update</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">d.</span><span class="list-body">定期登録更新手順の成功時</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To confirm whether the temporary ID was reallocated or not for these scenarios, we captured packet logs at some of the network interfaces and observed the temporary ID used inside specific protocol messages.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これらのシナリオで一時 ID が再割り当てされたかどうかを確認するために、いくつかのネットワークインターフェースでパケットログを取得し、特定のプロトコルメッセージ内で使われている一時 ID を観測しました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>We divided the scenarios mentioned above into two experiments. The first experiment covers scenarios a) and d). The second experiment covers scenarios a), b), and c).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>前述のシナリオは、2 つの実験に分けました。第 1 の実験はシナリオ a) と d) を対象とします。第 2 の実験はシナリオ a)、b)、c) を対象とします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>We have two RAN nodes connected to the core network in the NCCoE 5G Cybersecurity testbed. Each RAN node comprises the radio, baseband unit, antenna, and radio resource controller (among other components such as scheduler and transport network communications support). We label these two nodes as gNB1 and gNB2.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NCCoE の 5G Cybersecurity テストベッドには、コアネットワークに接続された 2 つの RAN ノードがあります。各 RAN ノードは、無線装置、ベースバンドユニット、アンテナ、無線リソースコントローラー（ほかに、スケジューラーやトランスポートネットワーク通信サポートなどのコンポーネント）で構成されます。この 2 つのノードを gNB1 と gNB2 と呼びます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The first experiment to cover scenarios a) and d) involves a single RAN node, i.e., gNB2 and is described below (see Figure 3):</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>シナリオ a) と d) を対象とする第 1 の実験では、1 つの RAN ノード、すなわち gNB2 を使います。内容は以下のとおりです（図 3 を参照）。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Step 1: The UE (Samsung S22) camps (does cell selection) on gNB2.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 1：UE（Samsung S22）が gNB2 にキャンプオンします（セル選択を行います）。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 2 to 5: A Radio Resource Control (RRC) connection is needed to transport the messages between the UE and core network via RAN. First the RRC connection is established between the UE and gNB2. Then the UE does “initial registration” with the core network via gNB2. The UE starts from a condition where no Temporary ID was allocated to it, and it uses the encrypted version of SUPI i.e. SUCI in the registration request. A Temporary ID is allocated by the AMF and provided to the UE. After some time, the RRC connection between gNB2 and UE is released.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 2～5：UE とコアネットワークの間で RAN を介してメッセージを伝送するには、Radio Resource Control（RRC）接続が必要です。まず、UE と gNB2 の間に RRC 接続が確立されます。次に、UE は gNB2 を介してコアネットワークに「初期登録」を行います。UE は、一時 ID が割り当てられていない状態から開始し、登録要求には SUPI を暗号化したもの、すなわち SUCI を使います。AMF が一時 ID を割り当て、UE に提供します。しばらくすると、gNB2 と UE の間の RRC 接続は解放されます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0002-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 6 to 10: At the expiry of the periodic registration update timer at UE, an RRC connection is established again between the UE and gNB2. The UE does another registration with the type of registration as “periodic registration updating” and the previously allocated Temporary ID is used for identification. The Temporary ID is reallocated by AMF and provided to the UE. After some time, the RRC connection between gNB2 and UE is released.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 6～10：UE の定期登録更新タイマーが満了すると、UE と gNB2 の間に RRC 接続が再び確立されます。UE は、登録の種類を「定期登録更新」として再度登録を行い、識別には前に割り当てられた一時 ID を使います。AMF が一時 ID を再割り当てし、UE に提供します。しばらくすると、gNB2 と UE の間の RRC 接続は解放されます。</span></p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0008-b0003" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 437px"><img loading="lazy" decoding="async" src="assets/cswp-36c/p0008-figure-01.png" alt="Message sequence chart of the first experiment in 10 steps among UE, gNB2, AMF, and other network functions: the Temporary ID is allocated after initial registration and reallocated after periodic registration" width="667" height="571"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=8">原本 PDF p.8</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 3. First experiment: scenarios a) and d)</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 3. 第 1 の実験：シナリオ a) と d)</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The corresponding Wireshark packet log captured at gNB2 is shown in Figure 4. The second-to-last column shows the type of identity used in the registration request. The last column shows the 5G-TMSI value used in the corresponding transaction. A value change from the previous rows indicates the temporary ID reallocation. Notice that here the temporary IDs are apparently sequential because we have a single UE connecting to the network. However, in practice the reallocated values for a specific UE will be difficult to track because hundreds of UEs are connecting to the live network randomly and these values get distributed among them.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>gNB2 で取得した対応する Wireshark パケットログを図 4 に示します。右から 2 番目の列は、登録要求で使われた ID の種類を示します。最後の列は、対応するトランザクションで使われた 5G-TMSI の値を示します。前の行から値が変化していれば、一時 ID が再割り当てされたことを示します。ここでは、ネットワークに接続している UE が 1 台だけであるため、一時 ID が見かけ上、連番になっていることに注意してください。しかし実際には、何百台もの UE が稼働中のネットワークにランダムに接続し、これらの値がそれらの UE に分配されるため、特定の UE に再割り当てされた値を追跡することは困難です。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0009-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 648px"><img loading="lazy" decoding="async" src="assets/cswp-36c/p0009-figure-01.png" alt="Wireshark packet log at gNB2 with 6 rows: 5G-TMSI is 3250586114 at the first registration accept and 3250586115 after periodic registration" width="984" height="164"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 4. Wireshark packet log at gNB2</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 4. gNB2 での Wireshark パケットログ</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The second experiment involves two RAN nodes, i.e., gNB1 and gNB2, and is as described below (see Figure 5). This is an example sequence of various scenarios triggered during our lab test; however, these could be independently triggered in another order. Note that for brevity, the messages sequence chart skips showing some intermediate steps like mutual authentication and key agreement between the UE and core network. Also, multiple instances of the same scenario are shown only once.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>第 2 の実験では、2 つの RAN ノード、すなわち gNB1 と gNB2 を使います。内容は以下のとおりです（図 5 を参照）。これは、ラボ試験で発生させたさまざまなシナリオの順序の一例ですが、これらは別の順序で個別に発生させることもできます。なお、簡潔にするため、メッセージシーケンス図では、UE とコアネットワークの間の相互認証や鍵合意など、一部の中間ステップを省略しています。また、同じシナリオが複数回現れる場合は、一度だけ示しています。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 1 to 3: gNB1 is locked (radio turned off) and gNB2 is unlocked (radio turned on). The UE (Samsung S22) camps (does cell selection) on gNB2.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 1～3：gNB1 はロックされ（無線がオフ）、gNB2 はロック解除されます（無線がオン）。UE（Samsung S22）が gNB2 にキャンプオンします（セル選択を行います）。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 4 to 7: An RRC connection is established between the UE and gNB2. UE does “initial registration” with the core network via gNB2 with the previously saved Temporary ID. The Temporary ID is reallocated by AMF and provided to the UE. After some time, the RRC connection between gNB2 and UE is released.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 4～7：UE と gNB2 の間に RRC 接続が確立されます。UE は、前に保存した一時 ID を使い、gNB2 を介してコアネットワークに「初期登録」を行います。AMF が一時 ID を再割り当てし、UE に提供します。しばらくすると、gNB2 と UE の間の RRC 接続は解放されます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 8 to 13: The core network pages the UE via gNB2. An RRC connection is established between the UE and gNB2, and the UE responds to paging with a “Mobile terminated services” Service Request. The Temporary ID is reallocated by AMF and provided to the UE. After some time, the RRC connection between gNB2 and UE is released.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 8～13：コアネットワークが gNB2 を介して UE をページングします。UE と gNB2 の間に RRC 接続が確立され、UE は「Mobile terminated services」のサービス要求でページングに応答します。AMF が一時 ID を再割り当てし、UE に提供します。しばらくすると、gNB2 と UE の間の RRC 接続は解放されます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 14 to 18: Some UE application triggers uplink data activity. An RRC connection is established between the UE and gNB2, and the UE sends a “High priority access” Service Request to the core. The Temporary ID is reallocated by AMF and provided to the UE. After some time, the RRC connection between gNB2 and UE is released.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 14～18：UE の何らかのアプリケーションが、アップリンクのデータ通信を発生させます。UE と gNB2 の間に RRC 接続が確立され、UE はコアに「High priority access」のサービス要求を送信します。AMF が一時 ID を再割り当てし、UE に提供します。しばらくすると、gNB2 と UE の間の RRC 接続は解放されます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 19 to 21: gNB2 is locked. The core network tries to page the UE via gNB2, but gNB2 cannot transmit the pages to UE. As a result, UE does not respond to multiple paging requests.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 19～21：gNB2 がロックされます。コアネットワークは gNB2 を介して UE をページングしようとしますが、gNB2 は UE にページングを送信できません。その結果、UE は複数回のページング要求に応答しません。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004-s5">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 22 to 23: gNB1 is unlocked and UE reselects to gNB1.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 22～23：gNB1 がロック解除され、UE は gNB1 を再選択します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004-s6">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 24 to 27: Some UE application triggers uplink data activity. An RRC connection is established between the UE and gNB1 and the UE sends a “High priority access” Service Request to the core. The Temporary ID is reallocated by AMF and provided to the UE. Notice that the UE does not do a registration (“mobility registration updating”) because gNB1 and gNB2 share the same tracking area.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 24～27：UE の何らかのアプリケーションが、アップリンクのデータ通信を発生させます。UE と gNB1 の間に RRC 接続が確立され、UE はコアに「High priority access」のサービス要求を送信します。AMF が一時 ID を再割り当てし、UE に提供します。gNB1 と gNB2 は同じトラッキングエリアを共有しているため、UE は登録（「モビリティ登録更新」）を行わないことに注意してください。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004-s7">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 28 to 29: gNB1 is locked before the RRC connection between gNB1 and UE is released. The UE experiences RRC connection failure.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 28～29：gNB1 と UE の間の RRC 接続が解放される前に、gNB1 がロックされます。UE では RRC 接続の失敗が発生します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004-s8">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 30 to 31: gNB2 is unlocked and UE reselects back to gNB2.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 30～31：gNB2 がロック解除され、UE は gNB2 を再び選択します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0004-s9">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 32 to 35: An RRC connection is established between the UE and gNB2. UE does registration (“mobility registration updating”) with the core network via gNB2, because of the earlier RRC connection failure at gNB1. The Temporary ID is reallocated by AMF and provided to the UE. After some time, the RRC connection between gNB2 and UE is released.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 32～35：UE と gNB2 の間に RRC 接続が確立されます。先に gNB1 で RRC 接続が失敗したため、UE は gNB2 を介してコアネットワークに登録（「モビリティ登録更新」）を行います。AMF が一時 ID を再割り当てし、UE に提供します。しばらくすると、gNB2 と UE の間の RRC 接続は解放されます。</span></p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0010-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 429px"><img loading="lazy" decoding="async" src="assets/cswp-36c/p0010-figure-01.png" alt="Message sequence chart of the second experiment in 35 steps among UE, gNB1, gNB2, AMF, and other network functions: the Temporary ID is reallocated at steps 6, 12, 17, 27, and 34" width="655" height="1209"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=10">原本 PDF p.10</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 5. Second experiment: scenarios a), b), and c)</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 5. 第 2 の実験：シナリオ a)、b)、c)</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 6 shows the packet log captured with Wireshark at gNB2. Likewise, Figure 7 shows the packet log captured with Wireshark at gNB1. From these two logs, it can be seen that the UE is camped with gNB2 between timestamps 165.16 to 400.78s. It loses coverage from timestamps 534.21 to 639s, when it cannot be paged. Then it is camped with gNB1 from timestamps 639.68 to 703.28s. Eventually it reselects back to gNB2 around timestamp 854.94s. The last column shows the 5G-TMSI value used in the corresponding transaction. A value change from the previous rows indicates the temporary ID reallocation. Notice that here the temporary IDs are apparently sequential in this AMF implementation and somewhat predictable because we have a single UE connecting to the network. However, in practice the reallocated values for a specific UE will be difficult to track because hundreds of UEs are connecting to the live network randomly and these values get distributed among them.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 6 は、gNB2 で Wireshark を使って取得したパケットログを示します。同様に、図 7 は、gNB1 で Wireshark を使って取得したパケットログを示します。この 2 つのログから、UE がタイムスタンプ 165.16 秒から 400.78 秒までの間、gNB2 にキャンプオンしていることがわかります。タイムスタンプ 534.21 秒から 639 秒までは圏外となり、ページングできません。その後、タイムスタンプ 639.68 秒から 703.28 秒まで gNB1 にキャンプオンします。最終的に、タイムスタンプ 854.94 秒ごろに gNB2 を再び選択します。最後の列は、対応するトランザクションで使われた 5G-TMSI の値を示します。前の行から値が変化していれば、一時 ID が再割り当てされたことを示します。ここでは、ネットワークに接続している UE が 1 台だけであるため、この AMF の実装では一時 ID が見かけ上、連番になっており、ある程度予測できることに注意してください。しかし実際には、何百台もの UE が稼働中のネットワークにランダムに接続し、これらの値がそれらの UE に分配されるため、特定の UE に再割り当てされた値を追跡することは困難です。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0011-b0002" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 624px"><img loading="lazy" decoding="async" src="assets/cswp-36c/p0011-figure-01.png" alt="Wireshark packet log at gNB2 with 22 rows from 165.16 to 855.06 seconds: 5G-TMSI changes from 3267362902 to 3267362909" width="948" height="499"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=11">原本 PDF p.11</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 6. Wireshark packet log at gNB2</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 6. gNB2 での Wireshark パケットログ</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0011-b0004" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 624px"><img loading="lazy" decoding="async" src="assets/cswp-36c/p0011-figure-02.png" alt="Wireshark packet log at gNB1 with 6 rows from 639.68 to 703.28 seconds: 5G-TMSI changes from 3267362906 to 3267362908" width="948" height="178"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=11">原本 PDF p.11</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 7. Wireshark packet log at gNB1</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 7. gNB1 での Wireshark パケットログ</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] Hong B, Bae S, Kim Y (2018) GUTI Reallocation Demystified: Cellular Location Tracking with Changing Temporary Identifier. Network and Distributed Systems Security (NDSS) Symposium 2018, (NDSS Symposium, San Diego, CA, USA). http://dx.doi.org/10.14722/ndss.2018.23349</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] Hong B, Bae S, Kim Y (2018) GUTI Reallocation Demystified: Cellular Location Tracking with Changing Temporary Identifier. Network and Distributed Systems Security (NDSS) Symposium 2018, (NDSS Symposium, San Diego, CA, USA). http://dx.doi.org/10.14722/ndss.2018.23349</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] MITRE Corporation (2024) Locate UE: 5G-GUTI reuse. Available at https://fight.mitre.org/techniques/FGT5012.003</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] MITRE Corporation (2024) Locate UE: 5G-GUTI reuse. 入手先: https://fight.mitre.org/techniques/FGT5012.003</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] Shaik A, Borgaonkar R, Asokan N, Niemi V, Seifert JP (2016) Practical Attacks Against Privacy and Availability in 4G/LTE Mobile Communication Systems. Network and Distributed Systems Security (NDSS) Symposium 2016, (NDSS Symposium, San Diego, CA, USA). Available: http://dx.doi.org/10.14722/ndss.2016.23236</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] Shaik A, Borgaonkar R, Asokan N, Niemi V, Seifert JP (2016) Practical Attacks Against Privacy and Availability in 4G/LTE Mobile Communication Systems. Network and Distributed Systems Security (NDSS) Symposium 2016, (NDSS Symposium, San Diego, CA, USA). 入手先: http://dx.doi.org/10.14722/ndss.2016.23236</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] Cichonski JA, Franklin JM, Bartock MJ (2016) Guide to LTE Security. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-187. https://doi.org/10.6028/NIST.SP.800-187</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] Cichonski JA, Franklin JM, Bartock MJ (2016) Guide to LTE Security. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 800-187. https://doi.org/10.6028/NIST.SP.800-187</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[5] Bartock M, Cichonski J, Souppaya M, Scarfone K, Grayeli P, Sharma S, Teague C (2026) Protecting Subscriber Identifiers with Subscription Concealed Identifier (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) 36A. https://doi.org/10.6028/NIST.CSWP.36A</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[5] Bartock M, Cichonski J, Souppaya M, Scarfone K, Grayeli P, Sharma S, Teague C (2026) Protecting Subscriber Identifiers with Subscription Concealed Identifier (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) 36A. https://doi.org/10.6028/NIST.CSWP.36A</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[6] Bartock M, Cichonski J, Souppaya M, Dey S, Grayeli P, Mulugeta B, Sharma S, Teague C, Scarfone K, Righi S, Ramalingam M, Rhea P, Santharam M, Mosley R, Ungureanu B, Patel J, Wan T, Romness P, Hyatt M, Lebel L, Carroll D, Orrin S, Brown L, Zhou Y, Piggott C, Jones M, Yeh M, Atkinson G, Eustace D, Wenger B, Morgan S, Balmakhtar M, Schumacher G (2022) 5G Cybersecurity. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 1800-33B. Available at https://www.nccoe.nist.gov/sites/default/files/2022-04/nist-5G-sp1800-33b-preliminary-draft.pdf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[6] Bartock M, Cichonski J, Souppaya M, Dey S, Grayeli P, Mulugeta B, Sharma S, Teague C, Scarfone K, Righi S, Ramalingam M, Rhea P, Santharam M, Mosley R, Ungureanu B, Patel J, Wan T, Romness P, Hyatt M, Lebel L, Carroll D, Orrin S, Brown L, Zhou Y, Piggott C, Jones M, Yeh M, Atkinson G, Eustace D, Wenger B, Morgan S, Balmakhtar M, Schumacher G (2022) 5G Cybersecurity. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 1800-33B. 入手先: https://www.nccoe.nist.gov/sites/default/files/2022-04/nist-5G-sp1800-33b-preliminary-draft.pdf</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[7] 3rd Generation Partnership Project. Specification # 24.501: Non-Access-Stratum (NAS) protocol for 5G System (5GS); Stage 3. Available at https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3370</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[7] 3rd Generation Partnership Project. Specification # 24.501: Non-Access-Stratum (NAS) protocol for 5G System (5GS); Stage 3. 入手先: https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=3370</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Certain commercial equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such identification does not imply recommendation or endorsement of any product or service by NIST, nor does it imply that the materials or equipment identified are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、実験手順を十分に特定するため、商用または非商用の機器、装置、ソフトウェア、または資材を特定しています。こうした特定は、NIST がいかなる製品やサービスも推奨または保証することを意味するものではなく、また、特定された資材や機器がその目的にとって必ずしも最良のものであることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>NIST Technical Series Policies</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+NIST 技術シリーズのポリシー</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Copyright, Use, and Licensing Statements<br>NIST Technical Series Publication Identifier Syntax</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著作権、使用、およびライセンスに関する声明<br>NIST 技術シリーズ刊行物の識別子の構文</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Author ORCID iDs</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+著者の ORCID iD</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Michael Bartock: 0000-0003-0875-4555<br>Jeffrey Cichonski: 0009-0006-1137-2549<br>Karen Kent: 0000-0001-6334-9486<br>Murugiah Souppaya: 0000-0002-8055-8527</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Michael Bartock: 0000-0003-0875-4555<br>Jeffrey Cichonski: 0009-0006-1137-2549<br>Karen Kent: 0000-0001-6334-9486<br>Murugiah Souppaya: 0000-0002-8055-8527</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How to Cite this NIST Technical Series Publication:</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+本 NIST 技術シリーズ刊行物の引用方法：</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Bartock M, Cichonski J, Souppaya M, Kent K, Grayeli P, Sharma S. (2026) Reallocation of Temporary Identities: Applying 5G Cybersecurity and Privacy Capabilities. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 36C. https://doi.org/10.6028/NIST.CSWP.36C</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Bartock M, Cichonski J, Souppaya M, Kent K, Grayeli P, Sharma S. (2026) Reallocation of Temporary Identities: Applying 5G Cybersecurity and Privacy Capabilities. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 36C. https://doi.org/10.6028/NIST.CSWP.36C</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Contact Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+連絡先</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5g-security@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5g-security@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology<br>Attn: Applied Cybersecurity Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 2000)<br>Gaithersburg, MD 20899-2000</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology<br>Attn: Applied Cybersecurity Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 2000)<br>Gaithersburg, MD 20899-2000</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Additional Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+追加情報</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additional information about this publication is available at https://www.nccoe.nist.gov/5g-cybersecurity, including related content, potential updates, and document history.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物に関する追加情報（関連コンテンツ、更新の可能性、文書の履歴を含みます）は、https://www.nccoe.nist.gov/5g-cybersecurity で入手できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>All comments are subject to release under the Freedom of Information Act (FOIA).</strong></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>すべてのコメントは、情報公開法（FOIA）に基づいて公開される場合があります。</strong></p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36C.pdf">National Institute of Standards and Technology, CSWP 36C</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 36C";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
