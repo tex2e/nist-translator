@@ -85,7 +85,7 @@ def apply(folder, key):
         elif check.get("crop_ok"):
             # The checker saw the whole figure in the crop of the original page.
             block["extraction_status"], block["extraction_check"] = "verified", "visual"
-        block["html_ja"] = re.sub(r'alt="[^"]*"', 'alt="%s"' % html.escape(description, quote=True),
+        block["html_ja"] = re.sub(r'alt="[^"]*"', lambda _m, d=description: 'alt="%s"' % html.escape(d, quote=True),
                                   block["html"], count=1)
     path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n")
     print(key, counts)
