@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 34 は、2025年に公開された『遠隔医療とスマートホームの統合におけるサイバーセキュリティおよびプライバシーのリスクの緩和』で、在宅入院で生じるリスクを扱う白書です。音声アシスタントに焦点を当てて参照アーキテクチャと脅威事象の例を示し、アクセス制御、認証、継続的監視、ネットワークセグメンテーションなど医療提供組織向けの緩和策を推奨しています。">
+  <title>遠隔医療とスマートホームの統合におけるサイバーセキュリティおよびプライバシーのリスクの緩和 | NIST CSWP 34 | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0003" title="Mitigating Cybersecurity and Privacy Risks in Telehealth Smart Home Integration" data-search="遠隔医療とスマートホームの統合におけるサイバーセキュリティおよびプライバシーのリスクの緩和 mitigating cybersecurity and privacy risks in telehealth smart home integration">遠隔医療とスマートホームの統合におけるサイバーセキュリティおよびプライバシーのリスクの緩和</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Abstract" data-search="要旨 abstract">要旨</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0006" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0008" title="Audience" data-search="想定読者 audience">想定読者</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0001" title="Table of Contents" data-search="目次 table of contents">目次</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0010" title="List of Tables" data-search="表一覧 list of tables">表一覧</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0012" title="List of Figures" data-search="図一覧 list of figures">図一覧</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001" title="Acknowledgments" data-search="謝辞 acknowledgments">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0001" title="Executive Summary" data-search="エグゼクティブサマリー executive summary">エグゼクティブサマリー</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0001" title="1. Introduction" data-search="1. はじめに 1. introduction">1. はじめに</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0009-b0003" title="2. Telehealth Smart Home Integration Ecosystem" data-search="2. 遠隔医療スマートホーム統合エコシステム 2. telehealth smart home integration ecosystem">2. 遠隔医療スマートホーム統合エコシステム</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0011-b0001" title="3. Smart Home Integration Ecosystem Risk Analysis" data-search="3. スマートホーム統合エコシステムのリスク分析 3. smart home integration ecosystem risk analysis">3. スマートホーム統合エコシステムのリスク分析</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0011-b0007" title="3.1. Sample Threat Events" data-search="3.1. 脅威事象の例 3.1. sample threat events">3.1. 脅威事象の例</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0014-b0003" title="3.2. Recommended Cybersecurity and Privacy Mitigations" data-search="3.2. 推奨するサイバーセキュリティおよびプライバシーの緩和策 3.2. recommended cybersecurity and privacy mitigations">3.2. 推奨するサイバーセキュリティおよびプライバシーの緩和策</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0017-b0002" title="3.3. Assess Cybersecurity and Privacy Mitigation Coverage" data-search="3.3. サイバーセキュリティおよびプライバシーの緩和策の網羅範囲の評価 3.3. assess cybersecurity and privacy mitigation coverage">3.3. サイバーセキュリティおよびプライバシーの緩和策の網羅範囲の評価</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0017-b0008" title="4. Security Reference Architecture" data-search="4. セキュリティ参照アーキテクチャ 4. security reference architecture">4. セキュリティ参照アーキテクチャ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0020-b0003" title="5. Conclusion" data-search="5. 結論 5. conclusion">5. 結論</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0022-b0001" title="References" data-search="参考文献 references">参考文献</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0023-b0001" title="Appendix A. List of Symbols, Abbreviations, and Acronyms" data-search="付録 a. 記号、略語、頭字語の一覧 appendix a. list of symbols, abbreviations, and acronyms">付録 A. 記号、略語、頭字語の一覧</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2025-12-17</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 34 日本語訳</span><span class="doc-panel-title" lang="en">Mitigating Cybersecurity and Privacy Risks in Telehealth Smart Home Integration</span></h1>
+<p class="doc-panel-title-ja">遠隔医療とスマートホームの統合におけるサイバーセキュリティおよびプライバシーのリスクの緩和</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/34/mitigating-cybersecurity-and-privacy-risks-in-tele/final">https://csrc.nist.gov/pubs/cswp/34/mitigating-cybersecurity-and-privacy-risks-in-tele/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.34">https://doi.org/10.6028/NIST.CSWP.34</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 34 は、2025年に公開された『遠隔医療とスマートホームの統合におけるサイバーセキュリティおよびプライバシーのリスクの緩和』で、在宅入院で生じるリスクを扱う白書です。音声アシスタントに焦点を当てて参照アーキテクチャと脅威事象の例を示し、アクセス制御、認証、継続的監視、ネットワークセグメンテーションなど医療提供組織向けの緩和策を推奨しています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Cybersecurity White Paper NIST CSWP 34</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティホワイトペーパー NIST CSWP 34</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Mitigating Cybersecurity and Privacy Risks in Telehealth Smart Home Integration</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+遠隔医療とスマートホームの統合におけるサイバーセキュリティおよびプライバシーのリスクの緩和</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Final</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最終版</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Ronald Pulivarti Applied Cybersecurity Division Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Ronald Pulivarti 応用サイバーセキュリティ部門 情報技術研究所</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Kevin Littlefield Bronwyn Patrick Sue Wang Ryan Williams* The MITRE Corporation</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Kevin Littlefield Bronwyn Patrick Sue Wang Ryan Williams* The MITRE Corporation</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>*Former employee: all work for this publication was done while at employer.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>*元職員。本刊行物に関するすべての作業は在職中に行われました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from: https://doi.org/10.6028/NIST.CSWP.34</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物は、以下から無償で入手できます：https://doi.org/10.6028/NIST.CSWP.34</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>December 17, 2025</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2025年12月17日</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Certain equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such identification does not imply recommendation or endorsement of any product or service by NIST, nor does it imply that the materials or equipment identified are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、実験手順を十分に特定できるよう、商用・非商用を問わず、特定の機器、装置、ソフトウェア、または資材を示しています。こうした記載は、NIST がいかなる製品やサービスも推奨または保証することを意味するものではなく、また、示された資材や機器がその目的にとって必ずしも最良のものであることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Technical Series Policies</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST 技術シリーズのポリシー</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Copyright, Use, and Licensing Statements</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著作権、使用、およびライセンスに関する声明</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Technical Series Publication Identifier Syntax</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST 技術シリーズ刊行物の識別子の構文</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Publication History</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>刊行履歴</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Approved by the NIST Editorial Review Board on 2025-11-28</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2025年11月28日に NIST 編集審査委員会により承認</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>How to Cite this NIST Technical Series Publication:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本 NIST 技術シリーズ刊行物の引用方法：</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Pulivarti R, Littlefield K, Patrick B, Wang S, Williams R (2025) Mitigating Cybersecurity and Privacy Risks in Telehealth Smart Home Integration (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 34. https://doi.org/10.6028/NIST.CSWP.34</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Pulivarti R, Littlefield K, Patrick B, Wang S, Williams R (2025) Mitigating Cybersecurity and Privacy Risks in Telehealth Smart Home Integration (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 34. https://doi.org/10.6028/NIST.CSWP.34</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Author ORCID iDs</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著者の ORCID iD</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Ronald Pulivarti: 0000-0002-8330-3474</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Ronald Pulivarti: 0000-0002-8330-3474</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Kevin Littlefield: 0009-0007-2168-6282</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Kevin Littlefield: 0009-0007-2168-6282</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Bronwyn Patrick: 0009-0001-7885-4773</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Bronwyn Patrick: 0009-0001-7885-4773</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Sue Wang: 0000-0003-4587-429X</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Sue Wang: 0000-0003-4587-429X</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005-s5">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Ryan Williams: 0009-0007-5158-309X</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Ryan Williams: 0009-0007-5158-309X</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Contact Information</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>連絡先</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0006-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>hit_nccoe@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>hit_nccoe@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additional Information</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>追加情報</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additional information about this publication is available at Mitigating Cybersecurity Risk in Telehealth Smart Home Integration, including related content, potential updates, and document history.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物に関する追加情報（関連コンテンツ、更新の可能性、文書の履歴を含みます）は、Mitigating Cybersecurity Risk in Telehealth Smart Home Integration で入手できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All comments are subject to release under the Freedom of Information Act (FOIA).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>すべてのコメントは、情報公開法（FOIA）に基づいて公開される場合があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+要旨</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In-patient service demands have increased during a time when patients have experienced reduced access to hospital care. Hospital-at-Home (HaH) solutions are a form of telehealth that provide an in-patient care experience in patients’ homes, offering the potential for improved outcomes. While these are desirable benefits, HaH involves privacy and cybersecurity risks by introducing hospital-grade medical or biometric devices and information systems outside the hospital’s direct control (i.e., the patient’s home). Patient homes increasingly feature Internet of Things (IoT) devices, such as voice assistants (e.g., smart speakers), as part of a broader “smart home” ecosystem. These devices may not have capabilities that support privacy and security practices and may be used as pivot points for attackers to gain access to a hospital’s information system.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>患者が病院での医療を受けにくくなった時期に、入院サービスの需要は増加しました。在宅入院（Hospital-at-Home、HaH）ソリューションは遠隔医療の一形態で、患者の自宅で入院に相当する医療を提供し、治療成果の向上が期待できます。これらは望ましい利点ですが、HaH は、病院が直接管理していない場所（すなわち患者の自宅）に、病院グレードの医療機器または生体計測機器と情報システムを持ち込むため、プライバシーとサイバーセキュリティのリスクを伴います。患者の自宅では、より広い「スマートホーム」エコシステムの一部として、音声アシスタント（例：スマートスピーカー）などのモノのインターネット（IoT）デバイスがますます使われるようになっています。これらのデバイスは、プライバシーとセキュリティの対策を支える能力を備えていない場合があり、攻撃者が病院の情報システムにアクセスするための踏み台として使われる可能性があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper introduces a notional high-level smart home integration reference architecture to better understand these risks. Building on NIST’s prior work in telehealth security, it examines privacy and cybersecurity risks associated with HaH deployments in the context of an integrated smart home environment, focusing on voice assistants (e.g., smart speakers) as a representative IoT device and outlines several sample threat events.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、これらのリスクをより深く理解するために、スマートホーム統合の概念的なハイレベル参照アーキテクチャを紹介します。遠隔医療のセキュリティに関する NIST のこれまでの取り組みを基に、統合されたスマートホーム環境における HaH の展開に伴うプライバシーとサイバーセキュリティのリスクを、代表的な IoT デバイスである音声アシスタント（例：スマートスピーカー）に焦点を当てて検討し、いくつかの脅威事象の例を概説します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To address these risks, this paper leverages the NIST Cybersecurity and Privacy Frameworks and NIST IoT Core Baseline to outline mitigation efforts for healthcare delivery organizations. The recommended mitigations include access control, authentication, continuous monitoring, data security, governance, and network segmentation.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これらのリスクに対処するため、本稿では NIST のサイバーセキュリティフレームワークとプライバシーフレームワーク、および NIST の IoT コアベースラインを活用して、医療提供組織向けの緩和の取り組みを概説します。推奨する緩和策には、アクセス制御、認証、継続的監視、データセキュリティ、ガバナンス、ネットワークセグメンテーションが含まれます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>These recommended mitigation efforts adopt NIST frameworks and guidelines. For example, it highlights actions healthcare delivery organizations (HDOs) can take to isolate HaH equipment from other personally owned devices within the patient’s home to safeguard sensitive data. Without such protections, compromised, personally owned devices and voice assistants (e.g., smart speakers) may lead to unauthorized access to healthcare systems and patient information.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>推奨するこれらの緩和の取り組みは、NIST のフレームワークと指針を採り入れています。たとえば、機微なデータを保護するために、医療提供組織（HDO）が患者の自宅内で HaH の機器を他の個人所有デバイスから分離するために取ることができる対応を示します。こうした保護がなければ、危殆化した個人所有デバイスや音声アシスタント（例：スマートスピーカー）が、医療システムや患者情報への不正アクセスにつながるおそれがあります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Application Programming Interface; cybersecurity; data privacy; healthcare delivery organization; Hospital-at-Home; Internet of Things; IoT; smart speaker; voice assistant.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>アプリケーションプログラミングインターフェース；サイバーセキュリティ；データプライバシー；医療提供組織；在宅入院（Hospital-at-Home）；モノのインターネット；IoT；スマートスピーカー；音声アシスタント。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Audience</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+想定読者</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This document provides guidelines for technologists and information security professionals who work in healthcare delivery organizations (HDOs), including hospitals, clinics, or other healthcare facilities that may implement HaH solutions for their patients.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本書は、患者向けに HaH ソリューションを導入する可能性のある病院、診療所、その他の医療施設を含む医療提供組織（HDO）で働く技術者および情報セキュリティの専門家向けの指針を提供します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Table of Contents</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+目次</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0006-b0001">Executive Summary</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0006-b0001">エグゼクティブサマリー</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0008-b0001">1. Introduction</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0008-b0001">1. はじめに</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0009-b0003">2. Telehealth Smart Home Integration Ecosystem</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0009-b0003">2. 遠隔医療スマートホーム統合エコシステム</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0011-b0001">3. Smart Home Integration Ecosystem Risk Analysis</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0011-b0001">3. スマートホーム統合エコシステムのリスク分析</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0005-i1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0011-b0007">3.1. Sample Threat Events</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0011-b0007">3.1. 脅威事象の例</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0005-i2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0014-b0003">3.2. Recommended Cybersecurity and Privacy Mitigations</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0014-b0003">3.2. 推奨するサイバーセキュリティおよびプライバシーの緩和策</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0005-i3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0017-b0002">3.3. Assess Cybersecurity and Privacy Mitigation Coverage</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0017-b0002">3.3. サイバーセキュリティおよびプライバシーの緩和策の網羅範囲の評価</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0017-b0008">4. Security Reference Architecture</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0017-b0008">4. セキュリティ参照アーキテクチャ</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0020-b0003">5. Conclusion</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0020-b0003">5. 結論</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0022-b0001">References</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0022-b0001">参考文献</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0023-b0001">Appendix A. List of Symbols, Abbreviations, and Acronyms</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0023-b0001">付録 A. 記号、略語、頭字語の一覧</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>List of Tables</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+表一覧</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0015-b0002">Table 1: Recommended Cybersecurity and Privacy Mitigations</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0015-b0002">表 1：推奨するサイバーセキュリティおよびプライバシーの緩和策</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>List of Figures</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+図一覧</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0010-b0004">Fig. 1 - High-Level Smart Home Integration Reference Architecture</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0010-b0004">図 1 - スマートホーム統合のハイレベル参照アーキテクチャ</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0014-b0002">Fig. 2 - High-Level Reference Architecture (with Threat Events)</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0014-b0002">図 2 - ハイレベル参照アーキテクチャ（脅威事象を含む）</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0020-b0002">Fig. 3 - High-Level Reference Architecture (with Recommended Mitigations)</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0020-b0002">図 3 - ハイレベル参照アーキテクチャ（推奨する緩和策を含む）</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgments</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology (NIST) National Cybersecurity Center of Excellence (NCCoE) would like to thank Nakia Grayson, Jeff Marron, Cherilyn Pascoe, Isabella Tai, and Hannah Zook of the NIST Applied Cybersecurity Division and Michael Ekstrom, Jeremy Miller, Chris Peloquin, Julie Snyder, and Theresa Suloway of the MITRE Corporation for their contributions to this paper.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>米国国立標準技術研究所（NIST）の国立サイバーセキュリティ卓越センター（NCCoE）は、本稿への貢献に対し、NIST 応用サイバーセキュリティ部門の Nakia Grayson、Jeff Marron、Cherilyn Pascoe、Isabella Tai、Hannah Zook、ならびに MITRE Corporation の Michael Ekstrom、Jeremy Miller、Chris Peloquin、Julie Snyder、Theresa Suloway に感謝します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Executive Summary</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+エグゼクティブサマリー</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Healthcare Delivery Organizations (HDOs) have begun implementing Hospital-at-Home (HaH) programs for select patients, offering the potential for improved outcomes. HaH represents a form of telehealth in which patients receive in-patient level care, including clinical care and monitoring, within their own residences. To enable this, healthcare systems, often in partnership with external organizations, incorporate communication interfaces, patient monitors, and other medical or biometric devices into the patient’s home. These technologies facilitate clinical care, ongoing engagement, and medical advice while allowing patients to benefit from receiving treatment in a location amenable to the patient.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>医療提供組織（HDO）は、治療成果の向上が期待できることから、一部の患者を対象とした在宅入院（HaH）プログラムの実施を始めています。HaH は遠隔医療の一形態で、患者は自宅にいながら、臨床ケアとモニタリングを含む入院レベルの医療を受けます。これを可能にするため、医療システムは、多くの場合外部の組織と連携して、通信インターフェース、患者モニター、その他の医療機器または生体計測機器を患者の自宅に組み込みます。これらの技術は、臨床ケア、継続的な関わり、医学的助言を容易にするとともに、患者は自分にとって都合のよい場所で治療を受けられるという利点を得られます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>HaH combines essential elements of telehealth with hospital-grade medical or biometric devices typically found in in-patient settings. These programs often integrate with commercially available solutions that patients may already use to enhance their lives, for example, Internet-of-Things (IoT) devices such as voice assistants (e.g., smart speakers), which are increasingly common in-home environments. This paper focuses primarily on the privacy and cybersecurity risks associated with incorporating such devices, both as unmanaged IoT endpoints and as tools for patient-provider communication and health information retrieval.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>HaH は、遠隔医療の本質的な要素と、通常は入院環境にある病院グレードの医療機器または生体計測機器を組み合わせたものです。こうしたプログラムは、患者が生活を豊かにするためにすでに使っている可能性のある市販のソリューション、たとえば家庭環境でますます一般的になっている音声アシスタント（例：スマートスピーカー）などのモノのインターネット（IoT）デバイスと統合されることがよくあります。本稿では、こうしたデバイスを、管理されていない IoT エンドポイントとして、また患者と医療提供者の間のコミュニケーションおよび健康情報の取得の手段として取り込むことに伴う、プライバシーとサイバーセキュリティのリスクに主な焦点を当てます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Adversaries may exploit patient-owned IoT devices and home network infrastructures as entry points into an HDO’s broader environment. The purpose of this paper is to examine privacy and cybersecurity risks present in IoT devices that exist in the same environment as hospital-grade medical or biometric devices. Both patient-procured IoT devices and hospital-grade medical or biometric devices may have vulnerabilities that cannot be easily addressed. This paper will examine these risks and provide mitigation approaches for HDOs to consider when implementing their HaH programs.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>敵対者は、患者が所有する IoT デバイスや家庭のネットワークインフラストラクチャを、HDO のより広い環境への侵入口として悪用する可能性があります。本稿の目的は、病院グレードの医療機器または生体計測機器と同じ環境に存在する IoT デバイスにある、プライバシーとサイバーセキュリティのリスクを検討することです。患者が調達した IoT デバイスにも、病院グレードの医療機器または生体計測機器にも、容易には対処できない脆弱性がある可能性があります。本稿では、これらのリスクを検討し、HDO が HaH プログラムを実施する際に検討できる緩和の方法を示します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To contextualize these risks, this publication introduces a notional high-level smart home integration reference architecture. Building on NIST’s previous work in telehealth security, it examines privacy and cybersecurity concerns associated with HaH deployments in an integrated smart home environment with a focus on voice assistants (e.g., smart speakers) as a representative IoT device.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これらのリスクを具体的な文脈で捉えるために、本刊行物では、スマートホーム統合の概念的なハイレベル参照アーキテクチャを紹介します。遠隔医療のセキュリティに関する NIST のこれまでの取り組みを基に、統合されたスマートホーム環境における HaH の展開に伴うプライバシーとサイバーセキュリティの懸念事項を、代表的な IoT デバイスである音声アシスタント（例：スマートスピーカー）に焦点を当てて検討します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This white paper uses NIST guidelines to frame risks and propose recommended cybersecurity and privacy mitigations. The National Cybersecurity Center of Excellence (NCCoE) healthcare team applies guidelines from the National Institute of Standards and Technology (NIST) Cybersecurity Framework 2.0 (CSF 2.0) [1], the NIST Privacy Framework Version 1.0 (PF 1.0) [2], and NIST Internal Report (NIST IR) 8425 Profile of the IoT Core Baseline for Consumer IoT Products [3] as well as concepts discussed in previous NCCoE practice guides.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本ホワイトペーパーは、NIST の指針を用いてリスクを整理し、推奨するサイバーセキュリティおよびプライバシーの緩和策を提案します。国立サイバーセキュリティ卓越センター（NCCoE）の医療チームは、米国国立標準技術研究所（NIST）の Cybersecurity Framework 2.0（CSF 2.0）[1]、NIST Privacy Framework Version 1.0（PF 1.0）[2]、NIST 内部報告書（NIST IR）8425 Profile of the IoT Core Baseline for Consumer IoT Products [3] の指針、ならびにこれまでの NCCoE の実践ガイドで論じた概念を適用しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>A core theme found in other NCCoE healthcare-related practice guides and NIST guideline documents, for example, calls upon HDOs to ensure network segmentation between medical or biometric devices and other environments. Network segmentation impedes a threat actor’s ability to compromise an endpoint and impact other devices. This paper also highlights the need for access control to limit access to authorized individuals and devices protecting patient data from unauthorized access or alteration. To protect patient data, the organization should implement data security encryption for both data-in-transit and data-at-rest maintaining data confidentiality and integrity. Additionally, this paper highlights the importance of continuous monitoring for identifying unusual traffic patterns for a quicker response in the event of a cyber-attack. Furthermore, HDOs should have an overall cybersecurity risk management strategy implementing rules and procedures for managing and securing data. By implementing the mitigations suggested in this white paper, HDOs can reduce their risk while providing valued services to their patients.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>たとえば、NCCoE の他の医療関連の実践ガイドや NIST の指針文書に共通する中心的なテーマは、医療機器または生体計測機器と他の環境との間でネットワークセグメンテーションを確保するよう HDO に求めていることです。ネットワークセグメンテーションは、脅威アクターがあるエンドポイントを危殆化して他のデバイスに影響を及ぼすことを困難にします。本稿ではまた、許可された個人とデバイスにアクセスを限定して、許可されていないアクセスや改ざんから患者データを保護するための、アクセス制御の必要性を強調します。患者データを保護するために、組織は、データの機密性と完全性を維持できるよう、転送中のデータ（data-in-transit）と保存中のデータ（data-at-rest）の両方に、データセキュリティのための暗号化を実装すべきです。さらに本稿では、通常と異なるトラフィックパターンを特定し、サイバー攻撃が起きた場合により迅速に対応するための継続的監視の重要性を強調します。加えて HDO は、データを管理し保護するための規則と手順を定めた、全体的なサイバーセキュリティリスク管理戦略を持つべきです。HDO は、本ホワイトペーパーで提案する緩和策を実装することで、患者に価値あるサービスを提供しながらリスクを低減できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>1. Introduction</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+1. はじめに</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Healthcare Delivery Organizations (HDOs) have begun implementing Hospital-at-Home (HaH) programs for select patients [4][5]. HaH is a form of telehealth wherein patients receive in-patient care, including clinical care and monitoring, at their place of residence. Healthcare systems, often in collaboration with partner organizations, incorporate communication interfaces, patient monitors, and other medical or biometric devices into the patient’s residence to provide advice, engage with the patient, and perform clinical care while leveraging the advantages associated with that patient receiving treatment in an amenable location.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>医療提供組織（HDO）は、一部の患者を対象とした在宅入院（HaH）プログラムの実施を始めています [4][5]。HaH は遠隔医療の一形態で、患者は居住場所で、臨床ケアとモニタリングを含む入院医療を受けます。医療システムは、多くの場合パートナー組織と協力して、通信インターフェース、患者モニター、その他の医療機器または生体計測機器を患者の住居に組み込み、助言の提供、患者との関わり、臨床ケアを行うとともに、患者が都合のよい場所で治療を受けることに伴う利点を活かします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Telehealth encompasses many potential use cases. Home healthcare, similar to HaH, is another example. Home healthcare uses consumer-grade technology and empowers patients to take an active role in managing their health [4]. Technologies may include on-demand access to clinicians via web conferencing or using consumer-grade heart monitoring, blood pressure gauges, or blood oxygen sensors. Consumer-grade devices may be embedded in small-footprint devices, smart devices, health activity wearables, or similar technologies [6].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>遠隔医療には、多くのユースケースが考えられます。HaH に似た在宅ヘルスケアもその一例です。在宅ヘルスケアは消費者グレードの技術を使い、患者が自身の健康管理に主体的な役割を担えるようにします [4]。技術の例には、Web 会議による臨床医へのオンデマンドアクセスや、消費者グレードの心拍モニター、血圧計、血中酸素センサーの使用があります。消費者グレードのデバイスは、小型のデバイス、スマートデバイス、健康活動用のウェアラブル、または類似の技術に組み込まれている場合があります [6]。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>HaH differs from home healthcare in that it includes hospital-grade medical or biometric devices. While consumer-grade devices may be used as part of an overall solution (e.g., using smartphones, tablets, laptops, or other computing endpoints), HaH is a prescriptive solution where an HDO deploys medical or biometric devices to the patient’s home and may use communication infrastructure and consumer-grade interfaces to better provide an in-patient care experience. Using consumer-grade devices, including Internet-of-Things (IoT) devices such as voice assistants (e.g., smart speakers) in the patient’s home in combination with the HaH hospital-grade medical or biometric devices is what this paper considers to be telehealth smart home integration.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>HaH は、病院グレードの医療機器または生体計測機器を含む点で、在宅ヘルスケアと異なります。消費者グレードのデバイスは、ソリューション全体の一部として使われる場合もありますが（例：スマートフォン、タブレット、ノートパソコン、その他のコンピューティングエンドポイントの使用）、HaH は規定型のソリューションであり、HDO は患者の自宅に医療機器または生体計測機器を配備し、入院医療の体験をより適切に提供するために通信インフラストラクチャと消費者グレードのインターフェースを使う場合があります。患者の自宅にある、音声アシスタント（例：スマートスピーカー）などのモノのインターネット（IoT）デバイスを含む消費者グレードのデバイスを、HaH の病院グレードの医療機器または生体計測機器と組み合わせて使うことを、本稿では遠隔医療スマートホーム統合とみなします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>HaH offers HDOs several benefits that include improving patient outcomes, alleviating in-patient bed capacity limits, and providing safety for patients and care team members during infectious scenarios. Nevertheless, HaH presents several cybersecurity and privacy challenges that this paper discusses along with proposed mitigation approaches. While this publication explores cybersecurity and privacy risks and mitigation approaches, HDOs should be aware that other technological challenges, such as the communications spectrum or ensuring appropriate communications quality of service will need to be addressed. While HaH provides pathways that allow HDOs to improve the patient care experience, HDOs should consider a comprehensive set of risks when developing an HaH program.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>HaH は HDO に、患者の治療成果の向上、入院病床の収容能力の制約の緩和、感染症の流行時における患者と医療チームの安全の確保など、いくつかの利点をもたらします。一方で、HaH にはサイバーセキュリティとプライバシーのいくつかの課題があり、本稿ではそれらを、提案する緩和の方法とともに論じます。本刊行物はサイバーセキュリティとプライバシーのリスクおよび緩和の方法を検討しますが、HDO は、通信の周波数帯や適切な通信サービス品質の確保など、他の技術的な課題にも対処する必要があることを認識すべきです。HaH は HDO が患者のケア体験を向上させる道筋を提供しますが、HDO は HaH プログラムを策定する際に、包括的な一連のリスクを考慮すべきです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper examines an HaH use case where patients use voice assistants (e.g., smart speakers) to interact with a care team. This telehealth smart home integration use case analyzes scenarios where a patient procures a smart speaker. The patient&#x27;s home environment will include hospital-grade medical or biometric devices, including remote patient monitoring. The hospital deploys an HaH solution using a third-party solution provider that leverages a natural language processing (NLP) interface with the smart speaker. By focusing on the cybersecurity and privacy risks that may be found in this use case, the National Cybersecurity Center of Excellence (NCCoE) healthcare team applies guidelines from the National Institute of Standards and Technology (NIST) Cybersecurity Framework 2.0 (CSF 2.0) [1], the NIST Privacy Framework Version 1.0 (PF 1.0) [2], and NIST Internal Report (NIST IR) 8425 Profile of the IoT Core Baseline for Consumer IoT Products [3].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、患者が音声アシスタント（例：スマートスピーカー）を使って医療チームとやり取りする HaH のユースケースを検討します。この遠隔医療スマートホーム統合のユースケースでは、患者がスマートスピーカーを調達するシナリオを分析します。患者の自宅環境には、遠隔患者モニタリングを含む、病院グレードの医療機器または生体計測機器があります。病院は、スマートスピーカーとの自然言語処理（NLP）インターフェースを活用するサードパーティのソリューションプロバイダーを使って、HaH ソリューションを展開します。国立サイバーセキュリティ卓越センター（NCCoE）の医療チームは、このユースケースで生じうるサイバーセキュリティとプライバシーのリスクに焦点を当て、米国国立標準技術研究所（NIST）の Cybersecurity Framework 2.0（CSF 2.0）[1]、NIST Privacy Framework Version 1.0（PF 1.0）[2]、NIST 内部報告書（NIST IR）8425 Profile of the IoT Core Baseline for Consumer IoT Products [3] の指針を適用します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>While technical solutions are important, it is critical for the hospital to have solid policies, processes, and practices in place that support the trust relationships with their patients to ensure they are appropriately maintained over time.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>技術的な解決策は重要ですが、病院にとっては、患者との信頼関係を支え、その関係が長期にわたって適切に維持されるようにする、しっかりしたポリシー、プロセス、実践を整えておくことがきわめて重要です。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>2. Telehealth Smart Home Integration Ecosystem</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+2. 遠隔医療スマートホーム統合エコシステム</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper considers telehealth solutions that use voice assistants (e.g., smart speakers) in the patient&#x27;s home as interfaces into hospital health information systems. While the primary focus of the telehealth solution is used in the patient’s home, these technologies can be deployed across various care settings. The guidelines provided in this paper apply broadly to all applicable care settings and assumes that the patient is receiving treatment at their home and, therefore, is regarded as an in-patient by the hospital. The hospital health information systems are provisioned in a multi-domain environment (as shown in Fig. 1) that consists of four separate domains:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、患者の自宅にある音声アシスタント（例：スマートスピーカー）を、病院の医療情報システムへのインターフェースとして使う遠隔医療ソリューションを検討します。この遠隔医療ソリューションは主に患者の自宅で使われますが、これらの技術はさまざまなケアの場に展開できます。本稿で示す指針は、該当するすべてのケアの場に広く適用され、患者が自宅で治療を受けており、したがって病院からは入院患者とみなされることを前提としています。病院の医療情報システムは、4 つの別々のドメインで構成されるマルチドメイン環境（図 1 参照）に用意されます。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Patient Home</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">患者の自宅</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Voice Assistant Platform</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">音声アシスタントプラットフォーム</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Healthcare Integration Solution</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ヘルスケア統合ソリューション</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0009-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">HDO</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">HDO</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The patient’s home contains a patient-provided voice assistant (e.g., smart speaker) that the patient will use to interact with the HDO. The patient can use the voice assistant (e.g., smart speaker) to interact with the HDO and perform actions such as completing a daily check-in, scheduling an appointment with their provider, or refilling a prescription. Once the patient activates the voice assistant to perform an action, a recording of their voice is sent to the voice assistant platform for processing. These interactions are the primary focus of this paper’s risk analysis and recommended mitigation approaches. The patient’s home environment will also contain other devices that are not part of this primary focus. These additional devices include HDO-provisioned medical or biometric devices to monitor the patient’s vitals and the patient’s personal devices, such as mobile phones, game consoles, and other Internet of Things (IoT) devices.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>患者の自宅には、患者が HDO とやり取りするために使う、患者自身が用意した音声アシスタント（例：スマートスピーカー）があります。患者は音声アシスタント（例：スマートスピーカー）を使って HDO とやり取りし、毎日の状態確認への回答、医療提供者との予約、処方薬の再調剤の依頼などの操作を行えます。患者が操作を行うために音声アシスタントを起動すると、患者の音声の録音が、処理のために音声アシスタントプラットフォームに送られます。これらのやり取りが、本稿のリスク分析と推奨する緩和の方法の主な焦点です。患者の自宅環境には、この主な焦点には含まれない他のデバイスもあります。これらの追加のデバイスには、患者のバイタルを監視するために HDO が用意した医療機器または生体計測機器と、携帯電話、ゲーム機、その他のモノのインターネット（IoT）デバイスなどの患者の個人用デバイスが含まれます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The voice assistant platform contains all the backend services that the voice assistant uses to interpret patient commands and perform actions, which includes voice processing services such as NLP (speech-to-text, text-to-speech, etc.) as well as the infrastructure to route the patient’s request to the correct third-party application. The voice assistant platform also hosts the third-party application along with any media the application uses (video, audio, etc.), which interacts with the healthcare integration solution and HDO to facilitate the patient’s actions.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>音声アシスタントプラットフォームには、音声アシスタントが患者のコマンドを解釈して操作を実行するために使うすべてのバックエンドサービスがあります。これには、NLP などの音声処理サービス（音声からテキストへの変換、テキストから音声への変換など）と、患者の要求を正しいサードパーティアプリケーションに振り分けるインフラストラクチャが含まれます。音声アシスタントプラットフォームは、サードパーティアプリケーションと、そのアプリケーションが使うメディア（映像、音声など）もホストします。このアプリケーションは、患者の操作を実現するためにヘルスケア統合ソリューションおよび HDO とやり取りします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The healthcare integration solution is managed by a third-party provider and includes the necessary components to enable patient connectivity with the HDO via the voice assistant platform. These components feature application programming interfaces (APIs) through which the third-party application can interact with both servers hosted by the healthcare integration solution and the HDO-hosted electronic health record (EHR) server. Using these APIs, the third-party application can retrieve patient information, such as prescribed medications, daily check-in questions, and the provider’s schedule. Additionally, based on the patient’s request, the third-party application can update the EHR and other data repositories by submitting the patient’s daily check-in responses or scheduling an appointment.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ヘルスケア統合ソリューションは、サードパーティのプロバイダーが管理し、音声アシスタントプラットフォームを介した患者と HDO の接続を可能にするために必要なコンポーネントを含みます。これらのコンポーネントはアプリケーションプログラミングインターフェース（API）を備えており、サードパーティアプリケーションはこれを通じて、ヘルスケア統合ソリューションがホストするサーバーと、HDO がホストする電子健康記録（EHR）サーバーの両方とやり取りできます。サードパーティアプリケーションは、これらの API を使って、処方薬、毎日の状態確認の質問、医療提供者のスケジュールなどの患者情報を取得できます。また、患者の要求に基づき、毎日の状態確認への患者の回答の送信や予約によって、EHR やその他のデータリポジトリを更新できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The HDO contains the interface device that the clinician will use to interact with the EHR server that manages the patient’s health data. The EHR server contains its own APIs that allow external applications to interact with it in order to perform specific actions, such as retrieving or modifying patient data. In some situations, the EHR can also connect to the healthcare integration solution through APIs to collect and store patient information. From the HDO, the healthcare provider can access the EHR or the healthcare integration solution through an interface device, such as a phone, tablet, or computer.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>HDO には、臨床医が患者の健康データを管理する EHR サーバーとやり取りするために使うインターフェースデバイスがあります。EHR サーバーは独自の API を備えており、外部のアプリケーションは、患者データの取得や変更などの特定の操作を行うために、これを通じてサーバーとやり取りできます。状況によっては、EHR は API を介してヘルスケア統合ソリューションに接続し、患者情報を収集して保存することもできます。医療提供者は HDO から、電話、タブレット、コンピューターなどのインターフェースデバイスを使って、EHR またはヘルスケア統合ソリューションにアクセスできます。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0010-b0003" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 624px"><img loading="lazy" decoding="async" src="assets/cswp-34/p0010-figure-01.png" alt="PDF原本のp.10にある図" width="935" height="662"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=10">原本 PDF p.10</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 1 - High-Level Smart Home Integration Reference Architecture</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1 - スマートホーム統合のハイレベル参照アーキテクチャ</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>3. Smart Home Integration Ecosystem Risk Analysis</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+3. スマートホーム統合エコシステムのリスク分析</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>HDOs need to examine several risks associated with implementing a HaH solution. HDOs need to consider all potential risks, including financial and operational risks that are beyond the scope of this paper. Risks need to be weighed against benefits that may lead to improved patient outcomes. This paper limits its risk analysis to cybersecurity and privacy concerns.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>HDO は、HaH ソリューションの実装に伴ういくつかのリスクを検討する必要があります。HDO は、本稿の範囲外である財務上および運用上のリスクを含む、すべての潜在的なリスクを考慮する必要があります。リスクは、患者の治療成果の向上につながりうる利点と比較衡量する必要があります。本稿では、リスク分析をサイバーセキュリティとプライバシーの懸念事項に限定します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper frames its risk analysis by applying concepts found in NIST Special Publication 800-30 Revision 1, Guide for Conducting Risk Assessments [7]. It provides definitions for core concepts that hospitals should consider when performing a risk analysis. NIST SP 800-30 discusses using “risk models” that examine threats, vulnerabilities, likelihood, and impact. NIST SP 800-30 provides a generic risk model that shows a threat source representing an adversarial actor as an initial trigger. The threat source initiates a threat event that exploits one or more vulnerabilities found in an asset. Successful vulnerability exploitation in this chain causes adverse impacts that result in organizational risk.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、NIST Special Publication 800-30 Revision 1, Guide for Conducting Risk Assessments [7] にある概念を適用して、リスク分析を組み立てます。同文書は、病院がリスク分析を行う際に考慮すべき中心的な概念の定義を示しています。NIST SP 800-30 では、脅威、脆弱性、発生可能性、影響を検討する「リスクモデル」の利用について論じています。NIST SP 800-30 は汎用的なリスクモデルを示しており、そこでは敵対的な主体を表す脅威源が最初の引き金となります。脅威源は、資産にある 1 つ以上の脆弱性を悪用する脅威事象を引き起こします。この連鎖の中で脆弱性の悪用が成功すると、悪影響が生じ、組織のリスクとなります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Mitigations may be implemented that can limit a threat event’s likelihood, address or limit asset vulnerabilities, or manage adverse impact. This paper uses the high-level reference architecture that deconstructs the HaH system into components found in four distinct domains as described in Sec. 2. This paper next considers threats and respective risks and recommends contextualized risk mitigations.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>脅威事象の発生可能性を抑える、資産の脆弱性に対処するかその程度を抑える、または悪影響を管理する緩和策を実装できます。本稿では、第 2 節で説明した 4 つの別々のドメインにあるコンポーネントに HaH システムを分解した、ハイレベル参照アーキテクチャを使います。次に本稿では、脅威とそれぞれのリスクを検討し、文脈に即したリスク緩和策を推奨します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In this publication, the NCCoE assumes that components may include vulnerabilities, particularly when using older hardware and software versions. A common mitigation recommendation would entail that HDOs perform appropriate vulnerability or patch management which may pose challenges considering that some HaH components are medical or biometric devices where patches may not be readily available. This paper’s focus highlights other mitigations that reduce threat event likelihood or mitigate adverse impact.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物では、NCCoE は、とくに古いバージョンのハードウェアやソフトウェアを使う場合に、コンポーネントに脆弱性が含まれる可能性があると想定しています。一般に推奨される緩和策としては、HDO が適切な脆弱性管理またはパッチ管理を行うことが挙げられますが、HaH のコンポーネントの一部はパッチがすぐには入手できない可能性のある医療機器または生体計測機器であることを考えると、これは困難を伴う場合があります。本稿は、脅威事象の発生可能性を低減する、または悪影響を緩和する、その他の緩和策に焦点を当てます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>HDOs should also be aware that the evolving threat landscape and advancements in IoT technologies increase vulnerabilities in the HaH ecosystem. HDOs are increasingly relying on third-party providers for HaH and other telehealth solutions which could introduce supply chain risks. HDOs can reference NIST SP 800-161, Cybersecurity Supply Chain Risk Management Practices for Systems and Organizations [8] for guidelines. Continuous updates to risk assessments and mitigation strategies are essential to help HDOs protect patient data and critical services.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>HDO はまた、進化する脅威の状況と IoT 技術の進歩によって、HaH エコシステムの脆弱性が増えることを認識すべきです。HDO は HaH やその他の遠隔医療ソリューションでサードパーティのプロバイダーへの依存を強めており、これがサプライチェーンリスクをもたらす可能性があります。HDO は指針として NIST SP 800-161, Cybersecurity Supply Chain Risk Management Practices for Systems and Organizations [8] を参照できます。リスク評価と緩和戦略を継続的に更新することは、HDO が患者データと重要なサービスを保護するうえで不可欠です。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.1. Sample Threat Events</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.1. 脅威事象の例</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>As HDOs implement technologies such as HaH or other innovative solutions, they should apply risk assessment guidelines as described in NCCoE practice guides. The NCCoE applied a risk assessment and performed an analysis of the smart home integration ecosystem that identifies several cybersecurity and privacy challenges along with proposed mitigation approaches. The following list shows some example threat events that may cause those cybersecurity and privacy challenges within the smart home integration ecosystem.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>HDO は、HaH やその他の革新的なソリューションなどの技術を実装する際に、NCCoE の実践ガイドで説明されているリスク評価の指針を適用すべきです。NCCoE はリスク評価を適用してスマートホーム統合エコシステムの分析を行い、サイバーセキュリティとプライバシーのいくつかの課題を、提案する緩和の方法とともに特定しました。次の一覧は、スマートホーム統合エコシステム内でこれらのサイバーセキュリティとプライバシーの課題を引き起こす可能性のある脅威事象の例を示します。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Data Exfiltration: An unauthorized actor impacts patient data confidentiality and disassociability by intercepting unencrypted communications from a voice assistant to obtain personal identifiable information (PII) or protected health information.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">データ持ち出し：許可されていないアクターが、音声アシスタントからの暗号化されていない通信を傍受して個人識別可能情報（PII）または保護対象医療情報を入手し、患者データの機密性と非関連付け性に影響を与えます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Data Manipulation: An unauthorized actor compromises patient data integrity and manageability by intercepting and manipulating data communications between the voice assistant, healthcare integration solution, and hospital information systems or by exploiting insecure API configurations.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">データ操作：許可されていないアクターが、音声アシスタント、ヘルスケア統合ソリューション、病院情報システムの間のデータ通信を傍受して操作することにより、または安全でない API 構成を悪用することにより、患者データの完全性と管理可能性を損ないます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Denial of Service (DoS): An unauthorized actor disrupts the voice assistant communication ecosystem&#x27;s availability and predictability by flooding the healthcare integration solution platform or hospital information systems with API requests, causing the system to not function as expected. Additionally, a home might have other devices and systems running at the same time which could impact the performance or availability of critical HaH communications (i.e., an unintentional DoS).</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">サービス拒否（DoS）：許可されていないアクターが、ヘルスケア統合ソリューションのプラットフォームまたは病院情報システムに API リクエストを大量に送りつけ、システムが期待どおりに機能しないようにして、音声アシスタントの通信エコシステムの可用性と予測可能性を妨げます。さらに、家庭では他のデバイスやシステムが同時に動作している場合があり、それが重要な HaH の通信の性能や可用性に影響する可能性があります（すなわち、意図しない DoS）。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Operating system (OS) or application disruption: An unauthorized actor decreases patient data integrity, system availability, and data or system predictability by altering voice commands sent to the healthcare integration solution or altering code running in the healthcare integration solution, leading to incorrect processing of patient requests and erroneous actions in hospital information systems.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">オペレーティングシステム（OS）またはアプリケーションの妨害：許可されていないアクターが、ヘルスケア統合ソリューションに送られる音声コマンドを改ざんすること、またはヘルスケア統合ソリューションで実行されているコードを改ざんすることにより、患者データの完全性、システムの可用性、データまたはシステムの予測可能性を低下させ、患者の要求の誤った処理と病院情報システムでの誤った操作を引き起こします。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Unauthorized Access: An unauthorized individual compromises patient data confidentiality and manageability by accessing a patient&#x27;s voice assistant device through their home network or weak physical authorization controls.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">不正アクセス：許可されていない個人が、家庭のネットワークを介して、または脆弱な物理的認可管理を突いて、患者の音声アシスタントデバイスにアクセスし、患者データの機密性と管理可能性を損ないます。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 2 depicts a high-level reference architecture for the smart home integration case. The architecture shows four domains: the patient home, the voice assistant platform, the healthcare integration solution, and the HDO. The architecture diagram applies an overlay that aligns with areas where threat events may be present. The diagram portrays five threat types: Data Exfiltration, Data Manipulation, Denial of Service, OS/Application Disruption, and Unauthorized Access.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 2 は、スマートホーム統合のケースのハイレベル参照アーキテクチャを示します。このアーキテクチャは、患者の自宅、音声アシスタントプラットフォーム、ヘルスケア統合ソリューション、HDO の 4 つのドメインを示しています。アーキテクチャ図には、脅威事象が存在しうる領域に合わせたオーバーレイを適用しています。図は、データ持ち出し、データ操作、サービス拒否、OS・アプリケーションの妨害、不正アクセスの 5 種類の脅威を表しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper examines threats that exist in the patient&#x27;s home and HDO environments. It is important to clarify that medical or biometric devices and other personal connected devices within the patient’s home are not the primary focus of this analysis, as they were thoroughly addressed in NIST SP 1800-30, Securing Telehealth Remote Patient Monitoring Ecosystem [9]. While threats exist to the voice assistant platform and the healthcare integration solution, these threats need to be addressed by the respective suppliers. HDOs should be aware of how their suppliers and partners manage risk beyond the topics discussed in this paper.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、患者の自宅と HDO の環境に存在する脅威を検討します。患者の自宅内の医療機器または生体計測機器やその他の個人用接続デバイスは、NIST SP 1800-30, Securing Telehealth Remote Patient Monitoring Ecosystem [9] で十分に扱われているため、この分析の主な焦点ではないことを明確にしておくことが重要です。音声アシスタントプラットフォームとヘルスケア統合ソリューションにも脅威はありますが、これらの脅威はそれぞれの供給者が対処する必要があります。HDO は、本稿で論じるトピック以外についても、供給者やパートナーがどのようにリスクを管理しているかを把握すべきです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In the patient’s home domain, the voice assistant may be prone to denial of service, OS/application disruption, or unauthorized access. The diagram also depicts a home router component that would operate as the home network’s backbone and a means to connect to the internet. The home router may be prone to these same threats found in the voice assistant.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>患者の自宅のドメインでは、音声アシスタントは、サービス拒否、OS・アプリケーションの妨害、または不正アクセスを受けやすい可能性があります。図には、家庭のネットワークの基幹およびインターネットへの接続手段として動作するホームルーターのコンポーネントも示しています。ホームルーターは、音声アシスタントと同じこれらの脅威を受けやすい可能性があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 2 shows the HDO environment that includes the EHR, an interface device used by a clinician, and an enterprise router that represents the HDO’s network infrastructure and network communications component that enables Internet connectivity. The diagram depicts the EHR as subject to data exfiltration, data manipulation, denial of service, OS/application disruption, and unauthorized access. The interface device may be subject to data exfiltration, denial of service, and unauthorized access. The enterprise router is depicted as being subject to data manipulation, denial of service, OS/application disruption, and unauthorized access.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 2 は、EHR、臨床医が使うインターフェースデバイス、および HDO のネットワークインフラストラクチャとインターネット接続を可能にするネットワーク通信コンポーネントを表すエンタープライズルーターを含む、HDO の環境を示しています。図では、EHR は、データ持ち出し、データ操作、サービス拒否、OS・アプリケーションの妨害、不正アクセスの対象となるものとして示されています。インターフェースデバイスは、データ持ち出し、サービス拒否、不正アクセスの対象となる可能性があります。エンタープライズルーターは、データ操作、サービス拒否、OS・アプリケーションの妨害、不正アクセスの対象となるものとして示されています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper has identified representative threats within the high-level reference architecture below. HDOs implementing HaH solutions may identify different threats and expand on the threat types and components that may be affected when performing respective risk assessments.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、以下のハイレベル参照アーキテクチャ内の代表的な脅威を特定しました。HaH ソリューションを実装する HDO は、それぞれのリスク評価を行う際に、異なる脅威を特定し、影響を受ける可能性のある脅威の種類とコンポーネントを拡張してもよいです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper has identified representative threats and proposed mitigation strategies based on NIST Frameworks and IoT publications.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、代表的な脅威を特定し、NIST のフレームワークと IoT の刊行物に基づく緩和戦略を提案しました。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0014-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 631px"><img loading="lazy" decoding="async" src="assets/cswp-34/p0014-figure-01.png" alt="PDF原本のp.14にある図" width="945" height="855"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=14">原本 PDF p.14</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 2 - High-Level Reference Architecture (with Threat Events)</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 2 - ハイレベル参照アーキテクチャ（脅威事象を含む）</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0014-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.2. Recommended Cybersecurity and Privacy Mitigations</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.2. 推奨するサイバーセキュリティおよびプライバシーの緩和策</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To address the cybersecurity and privacy challenges that arise from these threat events, this paper proposes mitigations aligned with the sample threat events.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これらの脅威事象から生じるサイバーセキュリティとプライバシーの課題に対処するため、本稿では、脅威事象の例に対応した緩和策を提案します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper applies guidelines from the CSF 2.0 [1], the PF 1.0 [2], and NIST IR 8425 [3]. The recommended mitigations include access control, authentication, continuous monitoring, data security, governance, and network segmentation.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、CSF 2.0 [1]、PF 1.0 [2]、NIST IR 8425 [3] の指針を適用します。推奨する緩和策には、アクセス制御、認証、継続的監視、データセキュリティ、統治（GOVERN）、ネットワークセグメンテーションが含まれます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To provide a comprehensive understanding, Table 1 below details how the CSF 2.0, PF 1.0, and NIST IR 8425 can be applied to the recommended mitigations. NIST IR 8425 identifies cybersecurity capabilities expected of consumer IoT products (e.g., voice assistants) and IoT product developers. Selecting IoT products that include these capabilities can help achieve the recommended mitigations.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>包括的に理解できるよう、以下の表 1 では、CSF 2.0、PF 1.0、NIST IR 8425 を推奨する緩和策にどのように適用できるかを詳しく示します。NIST IR 8425 は、消費者向け IoT 製品（例：音声アシスタント）と IoT 製品開発者に期待されるサイバーセキュリティ能力を特定しています。これらの能力を備える IoT 製品を選ぶことは、推奨する緩和策の実現に役立ちます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Table 1: Recommended Cybersecurity and Privacy Mitigations</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>表 1：推奨するサイバーセキュリティおよびプライバシーの緩和策</p>        </div>
+      </section>
+      <section class="row pair table" id="pdf-p0015-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<table><thead><tr><th>Recommended Mitigations</th><th>Mitigation Description</th></tr></thead><tbody><tr><td>Access Control</td><td><p>[CSF Focus] By implementing the principle of least privilege for both users and systems, the likelihood of excessive agency or privilege escalation is reduced. Enabling multifactor authentication on HaH endpoints reduce the likelihood of unauthorized individuals accessing HaH technologies and health information. These forms of access control ensure that only authorized individuals can access specific resources which protect patient data from unauthorized access or alteration and maintains data confidentiality and integrity.</p><p>[PF Focus] Access control supports the manageability goal by allowing granular administration of PII and the predictability goal by enabling reliable assumptions about PII processing.</p><p>[NIST IR 8425 Focus] Consumer IoT products (e.g., voice assistant) should restrict logical access to local and network interfaces – and to protocols and services used by those interfaces – to only authorized individuals, services, and IoT product components. An IoT product is defined as an IoT device or IoT devices (e.g., voice assistant) and any additional product components (e.g., companion mobile app, cloud backend) that are necessary to use the IoT device beyond basic operational features.</p></td></tr><tr><td>Authentication</td><td><p>[CSF Focus] Implementing Zero Trust concepts in the HaH workflow forces all devices and users to authenticate themselves before interacting with hospital information systems and data. This authentication process aligns with NIST SP 800-207, Zero Trust Architecture [10], which enhances security by verifying identities before granting access, thus preventing unauthorized access and safeguarding patient data&#x27;s integrity and confidentiality.</p><p>[PF Focus] Authentication supports the predictability goal by ensuring reliable assumptions about who can access PII.</p><p>[NIST IR 8425 Focus] Consumer IoT products (e.g., voice assistant) should restrict logical access to local and network interfaces – and to protocols and services used by those interfaces – to only authorized individuals, services, and IoT product components.</p></td></tr><tr><td>Continuous Monitoring</td><td><p>[CSF Focus] By continuously tracking and analyzing network traffic, network monitoring can identify unusual traffic patterns (e.g., indicative of a distributed denial of service [DDoS] attack) and supports the deployment of appropriate mitigation measures, such as traffic filtering, rate limiting or automated blocking mechanisms, to respond effectively. This mitigation allows for more immediate action to be taken to mitigate the attack, thereby minimizing disruption to services and maintaining the availability of critical health information system functionality and data for patients and clinicians.</p><p>[PF Focus] This monitoring supports the predictability goal by ensuring the system operates as expected.</p><p>[NIST IR 8425 Focus] Consumer IoT products (e.g., voice assistant) should support the detection of cybersecurity incidents affecting or affected by IoT product components and the data they store and transmit.</p></td></tr><tr><td>Data Security</td><td><p>[CSF Focus] Implementing data encryption across the smart home integration workflow for both data-in-transit and data-at-rest is a crucial data security measure that protects sensitive patient data during storage and transmission, maintaining data confidentiality and integrity and preventing unauthorized actors from accessing or altering the data.</p><p>[PF Focus] This form of security supports the disassociability goal by ensuring PII is processed without association with individuals beyond operational requirements.</p><p>[NIST IR 8425 Focus] Consumer IoT products (e.g., voice assistant) should protect data stored across all IoT product components and transmitted both between IoT product components and outside the IoT product from unauthorized access, disclosure, and modification.</p></td></tr><tr><td>Governance</td><td><p>[CSF Focus] It is important to keep track of all hospital information system components and their setup, and implementing rules and procedures for managing and securing data is crucial. Appropriate asset and configuration tracking helps ensure hospital information systems follow regulations, reduce risks, and improve overall system safety. Since hospital information system APIs often have more access points than traditional web applications, it is important to have up-to-date documentation and a list of all the systems and API versions being used, which helps avoid problems like outdated API versions and exposed access points.</p><p>[PF Focus] This governance supports the predictability and manageability goal by allowing granular administration of PII in accordance with the stated purposes of collection. It also ensures that unintentionally collected PII is handled appropriately in accordance with data minimization and retention policies.</p><p>[NIST IR 8425 Focus] Throughout the development lifecycle, the IoT product developer should create, gather, and store information relevant to the cybersecurity of the IoT product and its product components. Additionally, the IoT product developer should broadcast (e.g., to the public) and distribute (e.g., to the customer or others in the IoT product ecosystem) information relevant to cybersecurity.</p></td></tr><tr><td>Network Segmentation</td><td><p>[CSF Focus] Creating network zones in the patient&#x27;s home to separate personally owned IoT devices from hospital-managed medical or biometric devices is a form of network segmentation. This approach divides the home network into smaller parts, limiting unauthorized access to sensitive data and reducing the impact of a breach. Attackers can only access data in the compromised segment, not the entire network.</p><p>[PF Focus] This segmentation supports the disassociability goal by limiting the association of PII to individuals or devices beyond operational requirements.</p><p>[NIST IR 8425 Focus] Consumer IoT products (e.g., voice assistants) should prevent unauthorized transmissions or access to other product components. To achieve this, the consumer IoT product may need to be uniquely identified and have the ability to change the configuration settings of authorized individuals (i.e., customers), services, and other IoT product components.</p></td></tr></tbody></table>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<table><thead><tr><th>推奨する緩和策</th><th>緩和策の説明</th></tr></thead><tbody><tr><td>アクセス制御</td><td><p>［CSF の観点］ユーザーとシステムの両方に最小権限の原則を実装することで、過剰な権限行使や特権昇格の可能性が低減されます。HaH のエンドポイントで多要素認証を有効にすると、許可されていない個人が HaH の技術や医療情報にアクセスする可能性が低減されます。こうした形態のアクセス制御は、許可された個人だけが特定のリソースにアクセスできるようにします。これにより、患者データを許可されていないアクセスや改変から保護し、データの機密性と完全性を維持します。</p><p>［PF の観点］アクセス制御は、PII のきめ細かな管理を可能にすることで管理可能性の目標を支え、PII の処理について信頼できる想定を可能にすることで予測可能性の目標を支えます。</p><p>［NIST IR 8425 の観点］消費者向け IoT 製品（例：音声アシスタント）は、ローカルおよびネットワークのインターフェース、ならびにそれらのインターフェースが使うプロトコルとサービスへの論理アクセスを、許可された個人、サービス、および IoT 製品コンポーネントだけに制限すべきです。IoT 製品とは、IoT デバイスまたは IoT デバイス群（例：音声アシスタント）と、基本的な動作機能を超えて IoT デバイスを使用するために必要な追加の製品コンポーネント（例：コンパニオンモバイルアプリ、クラウドバックエンド）を指します。</p></td></tr><tr><td>認証</td><td><p>［CSF の観点］HaH のワークフローにゼロトラストの概念を実装すると、すべてのデバイスとユーザーは、病院情報システムやデータとやり取りする前に、自らを認証することが必須になります。この認証プロセスは NIST SP 800-207, Zero Trust Architecture [10] に沿うもので、アクセスを許可する前にアイデンティティを検証することでセキュリティを強化し、それによって不正アクセスを防止して、患者データの完全性と機密性を守ります。</p><p>［PF の観点］認証は、誰が PII にアクセスできるかについて信頼できる想定を可能にすることで、予測可能性の目標を支えます。</p><p>［NIST IR 8425 の観点］消費者向け IoT 製品（例：音声アシスタント）は、ローカルおよびネットワークのインターフェース、ならびにそれらのインターフェースが使うプロトコルとサービスへの論理アクセスを、許可された個人、サービス、および IoT 製品コンポーネントだけに制限すべきです。</p></td></tr><tr><td>継続的監視</td><td><p>［CSF の観点］ネットワークトラフィックを継続的に追跡して分析することで、ネットワーク監視は、通常と異なるトラフィックパターン（例：分散型サービス拒否［DDoS］攻撃を示すもの）を特定でき、効果的に対応するための適切な緩和策として、トラフィックフィルタリング、レート制限、または自動遮断の仕組みなどの導入を支援します。この緩和策により、攻撃を緩和するための対応をより速やかに取れるようになり、サービスの中断を最小限に抑えて、患者と臨床医にとって重要な医療情報システムの機能とデータの可用性を維持できます。</p><p>［PF の観点］この監視は、システムが期待どおりに動作することを確保することで、予測可能性の目標を支えます。</p><p>［NIST IR 8425 の観点］消費者向け IoT 製品（例：音声アシスタント）は、IoT 製品コンポーネントおよびそれらが保存または送信するデータに影響を及ぼす、またはそれらから影響を受けるサイバーセキュリティインシデントの検知を支援すべきです。</p></td></tr><tr><td>データセキュリティ</td><td><p>［CSF の観点］スマートホーム統合のワークフロー全体で、転送中のデータと保存中のデータの両方にデータ暗号化を実装することは、保存時および転送時に機微な患者データを保護し、データの機密性と完全性を維持して、許可されていないアクターによるデータへのアクセスや改変を防ぐ、きわめて重要なデータセキュリティ対策です。</p><p>［PF の観点］この形態のセキュリティは、運用上の要件を超えて個人との関連付けをせずに PII が処理されるようにすることで、非関連付け性の目標を支えます。</p><p>［NIST IR 8425 の観点］消費者向け IoT 製品（例：音声アシスタント）は、すべての IoT 製品コンポーネントに保存されるデータ、および IoT 製品コンポーネント間や IoT 製品の外部へ送信されるデータを、許可されていないアクセス、開示、改変から保護すべきです。</p></td></tr><tr><td>ガバナンス</td><td><p>［CSF の観点］病院情報システムのすべてのコンポーネントとその設定を把握しておくことは重要であり、データを管理し保護するための規則と手順を実装することはきわめて重要です。資産と構成を適切に追跡することは、病院情報システムが規制に従い、リスクを低減し、システム全体の安全性を高めるのに役立ちます。病院情報システムの API は、従来の Web アプリケーションよりも多くのアクセスポイントを持つことが多いため、最新の文書と、使用しているすべてのシステムおよび API バージョンの一覧を持つことが重要です。これは、古くなった API バージョンや露出したアクセスポイントなどの問題を避けるのに役立ちます。</p><p>［PF の観点］このガバナンスは、明示された収集目的に従って PII をきめ細かく管理できるようにすることで、予測可能性と管理可能性の目標を支えます。また、意図せず収集された PII が、データ最小化と保持のポリシーに従って適切に取り扱われることも確保します。</p><p>［NIST IR 8425 の観点］開発ライフサイクル全体を通じて、IoT 製品開発者は、IoT 製品とその製品コンポーネントのサイバーセキュリティに関連する情報を作成し、収集し、保存すべきです。さらに、IoT 製品開発者は、サイバーセキュリティに関連する情報を（例：一般に向けて）公表し、（例：顧客や IoT 製品エコシステム内の他の者に）配布すべきです。</p></td></tr><tr><td>ネットワークセグメンテーション</td><td><p>［CSF の観点］患者の自宅にネットワークゾーンを作り、個人所有の IoT デバイスを病院が管理する医療機器または生体計測機器から分離することは、ネットワークセグメンテーションの一形態です。この方法は、家庭のネットワークをより小さな部分に分割し、機微なデータへの不正アクセスを制限して、侵害の影響を低減します。攻撃者は、ネットワーク全体ではなく、侵害されたセグメント内のデータにしかアクセスできません。</p><p>［PF の観点］このセグメンテーションは、運用上の要件を超えて PII と個人またはデバイスとの関連付けを制限することで、非関連付け性の目標を支えます。</p><p>［NIST IR 8425 の観点］消費者向け IoT 製品（例：音声アシスタント）は、許可されていない送信や、他の製品コンポーネントへのアクセスを防ぐべきです。これを実現するために、消費者向け IoT 製品は、一意に識別され、許可された個人（すなわち顧客）、サービス、およびその他の IoT 製品コンポーネントの構成設定を変更する能力を持つことが必要になる場合があります。</p></td></tr></tbody></table>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0017-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>3.3. Assess Cybersecurity and Privacy Mitigation Coverage</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+3.3. サイバーセキュリティおよびプライバシーの緩和策の網羅範囲の評価</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper evaluates the recommended mitigation coverage by applying the NIST CSF 2.0 [1], the PF 1.0 [2], and NIST IR 8425 [3] to the identified threat events in Sec. 3.1. The paper maps the recommended mitigations provided in Sec. 3.2 to CSF 2.0 and PF 1.0 Categories and Subcategories, as well as IoT device capabilities and sub-capabilities from NIST IR 8425.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、第 3.1 節で特定した脅威事象に NIST CSF 2.0 [1]、PF 1.0 [2]、NIST IR 8425 [3] を適用して、推奨する緩和策の網羅範囲を評価します。本稿では、第 3.2 節で示した推奨する緩和策を、CSF 2.0 と PF 1.0 のカテゴリおよびサブカテゴリ、ならびに NIST IR 8425 の IoT デバイスの能力およびサブ能力に対応付けます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Both the CSF 2.0 and PF 1.0 share a foundation where they identify Functions, Categories, and Subcategories. The NIST PF 1.0 follows the NIST CSF’s established convention of labeling Functions with a two-letter unique identifier. This white paper uses the Identify and Protect Functions that are described in both frameworks. Furthermore, it applies the Govern and Detect Functions described in the CSF 2.0 as well as the Control and Communicate Functions described exclusively in the PF 1.0.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CSF 2.0 と PF 1.0 はどちらも、機能、カテゴリ、サブカテゴリを特定するという共通の基礎を持ちます。NIST PF 1.0 は、機能に 2 文字の一意な識別子を付けるという、NIST CSF で確立された慣例に従っています。本ホワイトペーパーでは、両方のフレームワークで説明されている識別（IDENTIFY）と防御（PROTECT）の機能を使います。さらに、CSF 2.0 で説明されている統治（GOVERN）と検知（DETECT）の機能、ならびに PF 1.0 のみで説明されている 制御（CONTROL）と伝達（COMMUNICATE）の機能を適用します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additionally, this publication lists capabilities from NIST IR 8425 that are applicable to the mitigations provided in Sec. 3.2. NIST IR 8425 defines the cybersecurity capabilities expected of consumer IoT products (e.g., voice assistants) and IoT product developers. An IoT product is defined as an IoT device or devices and any additional product components (e.g., cloud backend, mobile app) necessary to use the IoT device beyond basic operational features. The capabilities are recommended to apply to the IoT product overall and to each IoT product component, as appropriate.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>加えて、本刊行物では、第 3.2 節で示した緩和策に適用できる NIST IR 8425 の能力を一覧にします。NIST IR 8425 は、消費者向け IoT 製品（例：音声アシスタント）と IoT 製品開発者に期待されるサイバーセキュリティ能力を定義しています。IoT 製品は、1 つまたは複数の IoT デバイスと、基本的な動作機能を超えて IoT デバイスを使うために必要な追加の製品コンポーネント（例：クラウドバックエンド、モバイルアプリ）と定義されます。これらの能力は、必要に応じて、IoT 製品全体と各 IoT 製品コンポーネントに適用することが推奨されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The mapping between the recommended mitigations identified in Sec. 3.2 and NIST CSF 2.0 [1], PF 1.0 [2], and NIST IR 8425 [3] can be found online in the Assess Cybersecurity and Privacy Mitigation Coverage spreadsheet.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>第 3.2 節で特定した推奨する緩和策と、NIST CSF 2.0 [1]、PF 1.0 [2]、NIST IR 8425 [3] との対応付けは、オンラインの Assess Cybersecurity and Privacy Mitigation Coverage スプレッドシートで確認できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In addition to the recommended mitigations, cybersecurity and privacy awareness and training are essential to address risks in HaH environments. HDOs may implement tailored training programs for HaH staff and patients to help them recognize threats, follow best practices, and protect sensitive health data. Refer to NIST CSF 2.0 [1] and the PF 1.0 [2] for more information on awareness and training.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>推奨する緩和策に加えて、サイバーセキュリティとプライバシーの意識向上およびトレーニングは、HaH 環境のリスクに対処するうえで不可欠です。HDO は、HaH のスタッフと患者が脅威を認識し、ベストプラクティスに従い、機微な健康データを保護できるよう、対象者に合わせたトレーニングプログラムを実施してもよいです。意識向上およびトレーニングの詳細は、NIST CSF 2.0 [1] と PF 1.0 [2] を参照してください。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0017-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>4. Security Reference Architecture</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+4. セキュリティ参照アーキテクチャ</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0017-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 3 depicts the high-level reference architecture for a smart home integration ecosystem. This architecture is made up of four domains: the patient’s home, the voice assistant platform, the healthcare integration solution, and the HDO. The diagram presents an overlay that indicates where this paper recommends implementing the security and privacy mitigations from Sec. 3.2 to address potential threats. These security and privacy mitigations include access control, authentication, continuous monitoring, data security, governance, and network segmentation.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=17">原本 PDF p.17</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 3 は、スマートホーム統合エコシステムのハイレベル参照アーキテクチャを示します。このアーキテクチャは、患者の自宅、音声アシスタントプラットフォーム、ヘルスケア統合ソリューション、HDO の 4 つのドメインで構成されます。図には、潜在的な脅威に対処するために、第 3.2 節のセキュリティおよびプライバシーの緩和策を実装することを本稿が推奨する箇所を示すオーバーレイがあります。これらのセキュリティおよびプライバシーの緩和策には、アクセス制御、認証、継続的監視、データセキュリティ、ガバナンス、ネットワークセグメンテーションが含まれます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper highlights mitigations that could be implemented in the patient’s home and HDO environments. Although safeguarding the voice assistant platform and the health integrator environment is essential, the responsibility for implementing appropriate security and privacy mitigations lies with their respective suppliers. It is important for HDOs to understand how their suppliers and partners address cybersecurity and privacy risks, extending beyond the scope of the issues covered in this paper.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、患者の自宅と HDO の環境に実装できる緩和策を取り上げます。音声アシスタントプラットフォームとヘルスインテグレーターの環境を保護することは不可欠ですが、適切なセキュリティおよびプライバシーの緩和策を実装する責任は、それぞれの供給者にあります。HDO にとっては、本稿で扱う課題の範囲を超えて、供給者やパートナーがサイバーセキュリティとプライバシーのリスクにどのように対処しているかを理解することが重要です。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In the patient’s home, HDOs may implement security mitigations that include access control, authentication, data security, and network segmentation that provide safeguards for patient interactions with the voice assistant and medical or biometric devices. The patient’s home should include network segmentation that separates the HDO-provided medical or biometric devices from the patient’s home network. This segmentation may be implemented by placing an HDO-managed router between the medical or biometric devices and the patient’s home router. Network segmentation, a concept discussed in NIST SP 1800-30, Securing Telehealth Remote Patient Monitoring Ecosystem [9], isolates the medical or biometric devices from potential threats on the patient’s home network and helps ensure that HaH components only communicate with authorized services and endpoints. Given the widespread presence of vulnerable devices in home networks, implementing network segmentation is highly recommended in such environments.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>患者の自宅では、HDO は、患者と音声アシスタントや医療機器または生体計測機器とのやり取りを保護する、アクセス制御、認証、データセキュリティ、ネットワークセグメンテーションなどのセキュリティ緩和策を実装してもよいです。患者の自宅には、HDO が提供する医療機器または生体計測機器を患者の家庭のネットワークから分離するネットワークセグメンテーションを設けるべきです。このセグメンテーションは、HDO が管理するルーターを医療機器または生体計測機器と患者のホームルーターの間に配置することで実装できます。ネットワークセグメンテーションは、NIST SP 1800-30, Securing Telehealth Remote Patient Monitoring Ecosystem [9] で論じられている概念で、医療機器または生体計測機器を患者の家庭のネットワーク上の潜在的な脅威から隔離し、HaH のコンポーネントが許可されたサービスおよびエンドポイントとだけ通信することを確保するのに役立ちます。家庭のネットワークには脆弱なデバイスが広く存在することを考えると、こうした環境ではネットワークセグメンテーションの実装が強く推奨されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Access control and authentication are also important in the patient&#x27;s home domain. HDO-provided medical or biometric devices should restrict access only to authorized individuals. Medical or biometric devices are intended to obtain health data from a specified patient and therefore should implement methods to ensure that data captured by these devices pertain to the patient only. Network communications to the HDO should be limited. The solution should implement configurations ensuring that only authorized devices can relay data to the HDO. Communications may be relayed through an HDO-managed router. The managed router in patient homes could also include a backup connectivity method, such as cellular connectivity, so that connectivity can be maintained even if the home router is subject to a DoS attack.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>患者の自宅のドメインでは、アクセス制御と認証も重要です。HDO が提供する医療機器または生体計測機器は、許可された個人だけにアクセスを制限すべきです。医療機器または生体計測機器は、特定の患者から健康データを取得することを目的としているため、これらのデバイスが取得するデータがその患者だけのものであることを確保する方法を実装すべきです。HDO へのネットワーク通信は制限すべきです。ソリューションは、許可されたデバイスだけが HDO にデータを中継できるようにする構成を実装すべきです。通信は、HDO が管理するルーターを介して中継してもよいです。患者の自宅の管理対象ルーターには、ホームルーターが DoS 攻撃を受けた場合でも接続を維持できるように、セルラー接続などのバックアップ接続手段を含めることもできます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Security concepts should also apply to the voice-enabled application the patient interacts with, through their voice assistant, to communicate with the HDO. While it is not reasonable to physically segment the patient-owned voice assistant from the home network, HDOs should ensure that only the patient can access their medical data through the voice-enabled application. Finally, this paper recommends implementing data security in the form of data encryption for any communication between the patient&#x27;s home and other domains.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>セキュリティの概念は、患者が HDO と通信するために音声アシスタントを通じてやり取りする音声対応アプリケーションにも適用すべきです。患者が所有する音声アシスタントを家庭のネットワークから物理的に分離することは現実的ではありませんが、HDO は、音声対応アプリケーションを通じて患者だけが自身の医療データにアクセスできることを確保すべきです。最後に、本稿では、患者の自宅と他のドメインとの間のあらゆる通信に対して、データ暗号化の形でデータセキュリティを実装することを推奨します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0018-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>If HDOs will be deploying managed routers to patient homes, it is recommended that they acquire and deploy routers that conform with the requirements in NIST IR 8425A, Recommended Cybersecurity Requirements for Consumer-Grade Router Products [11]. Routers serve as the gatekeepers of our networks that manage the flow of data between devices in the home or office and the internet. A compromised router opens the door to a host of potentially exploitable vulnerabilities and impacts, making router cybersecurity of paramount importance in today&#x27;s interconnected world.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=18">原本 PDF p.18</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>HDO が患者の自宅に管理対象ルーターを配備する場合は、NIST IR 8425A, Recommended Cybersecurity Requirements for Consumer-Grade Router Products [11] の要件に適合するルーターを調達して配備することが推奨されます。ルーターは、家庭やオフィスのデバイスとインターネットの間のデータの流れを管理する、ネットワークの門番の役割を果たします。危殆化したルーターは、悪用される可能性のある多数の脆弱性と影響への扉を開くため、相互接続された今日の世界では、ルーターのサイバーセキュリティがきわめて重要です。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0019-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In alignment with Zero Trust principles as outlined in NIST SP 800-207, Zero Trust Architecture [10], this paper emphasizes the implementation of comprehensive security and privacy mitigations within the HDO. These mitigations include access control, authentication, continuous monitoring, data security, and governance, all designed to enforce the “never trust, always verify” approach. These measures are applied across critical components such as the EHR, interface device, and enterprise router/network. Consistent with Zero Trust, any endpoint connected to the HDO network should be authenticated, monitored, and managed using mature inventory and asset management practices to ensure no implicit trust is granted. Sensitive data, whether stored or shared internally or externally, should be protected through encryption to maintain confidentiality and integrity. Furthermore, this paper advocates for strict identity verification and role-based access for HDO workforce members involved in HaH care, ensuring they are authenticated to the devices and systems they use and granted access only to the resources for their specific roles, thereby minimizing the attack surface and adhering to the principle of least privilege.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=19">原本 PDF p.19</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、NIST SP 800-207, Zero Trust Architecture [10] に示されたゼロトラストの原則に沿って、HDO 内に包括的なセキュリティおよびプライバシーの緩和策を実装することを重視します。これらの緩和策には、アクセス制御、認証、継続的監視、データセキュリティ、ガバナンスが含まれ、いずれも「決して信頼せず、常に検証する」という方法を徹底するように設計されています。これらの対策は、EHR、インターフェースデバイス、エンタープライズルーター／ネットワークなどの重要なコンポーネント全体に適用します。ゼロトラストと整合して、HDO のネットワークに接続するすべてのエンドポイントは、暗黙の信頼が与えられないように、成熟したインベントリ管理と資産管理の実践を用いて認証し、監視し、管理すべきです。機微なデータは、内部または外部で保存または共有されるかを問わず、機密性と完全性を維持するために暗号化によって保護すべきです。さらに本稿では、HaH のケアに関わる HDO 職員について、厳格なアイデンティティ検証と役割ベースのアクセスを提唱します。これにより、職員を、その職員が使用するデバイスとシステムで認証し、それぞれの役割に対応する資源だけへのアクセスを職員に許可することで、アタックサーフェスを最小化し、最小権限の原則を遵守します。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0020-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 607px"><img loading="lazy" decoding="async" src="assets/cswp-34/p0020-figure-01.png" alt="PDF原本のp.20にある図" width="922" height="859"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=20">原本 PDF p.20</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0020-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 3 - High-Level Reference Architecture (with Recommended Mitigations)</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=20">原本 PDF p.20</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 3 - ハイレベル参照アーキテクチャ（推奨する緩和策を含む）</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0020-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>5. Conclusion</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=20">原本 PDF p.20</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+5. 結論</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0020-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>HaH presents cybersecurity and privacy risks that hospitals must consider [9]. As shown in this paper, HaH and smart home integration involves interconnecting disparate environments not managed directly by the hospital. HDOs depend on third parties to provide application functionality and integration into a hospital’s health information system. For example, smart speaker manufacturers may control the endpoint configuration, enabling user interface capabilities by providing the mechanism for NLP and interpreting commands that integrate with application functionality. They may also provide audio interpretation for the patient, enabling an ambient computing experience. Each of these environments offers landscapes that are prone to cyber-attacks and disruption.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=20">原本 PDF p.20</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>HaH には、病院が考慮しなければならないサイバーセキュリティとプライバシーのリスクがあります [9]。本稿で示したように、HaH とスマートホームの統合では、病院が直接管理していない異なる環境を相互に接続します。HDO は、アプリケーションの機能と病院の医療情報システムへの統合の提供を、サードパーティに依存しています。たとえば、スマートスピーカーの製造者は、エンドポイントの構成を制御し、NLP と、アプリケーションの機能と統合されるコマンドの解釈の仕組みを提供することで、ユーザーインターフェースの能力を実現する場合があります。また、患者向けに音声の解釈を提供し、アンビエントコンピューティングの体験を可能にする場合もあります。これらの環境はそれぞれ、サイバー攻撃や中断を受けやすい状況にあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0021-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper examined a HaH use case involving smart home integration as a holistic system and analyzed a sample HaH environment for potential cyber and privacy risks. The NCCoE identified potential risk mitigations. As part of this paper’s risk analysis, the NCCoE examined some threats that HaH deployments need to consider:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、スマートホーム統合を伴う HaH のユースケースを全体的なシステムとして検討し、HaH 環境の例について潜在的なサイバーリスクとプライバシーリスクを分析しました。NCCoE は、潜在的なリスクの緩和策を特定しました。本稿のリスク分析の一環として、NCCoE は、HaH の展開で考慮する必要があるいくつかの脅威を検討しました。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Data exfiltration</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">データ持ち出し</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Data manipulation</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">データ操作</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Denial of service</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">サービス拒否</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Operating system or application disruption</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">オペレーティングシステムまたはアプリケーションの妨害</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Unauthorized access</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">不正アクセス</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0021-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper uses guidelines found in the NIST CSF 2.0 [1], NIST PF 1.0 [2], and NIST IR 8425 [3] to identify mitigations that HDOs could employ to reduce risks resulting from an adversary successfully leveraging one or more of the identified threats. This paper highlights the following recommended security and privacy mitigations:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、NIST CSF 2.0 [1]、NIST PF 1.0 [2]、NIST IR 8425 [3] にある指針を使って、敵対者が特定された脅威の 1 つ以上をうまく利用することから生じるリスクを低減するために、HDO が採用できる緩和策を特定しました。本稿では、推奨するセキュリティおよびプライバシーの緩和策として次のものを取り上げます。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Access control</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">アクセス制御</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Authentication</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">認証</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Continuous monitoring</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">継続的監視</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Data security</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">データセキュリティ</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Governance</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ガバナンス</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0021-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Network segmentation</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ネットワークセグメンテーション</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0021-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>As noted in this paper, HaH deployments include other risks for hospitals to consider beyond cybersecurity and privacy. Hospitals should be aware that they must address operational and patient safety concerns with appropriate practices such as safeguarding health information systems, educating patients on how their data is used, and providing patients the opportunity to opt in or out of a telehealth HaH program. Patients enrolled in a HaH program should be aware of recommended cybersecurity practices that can be applied to their home networks and devices and guard themselves against traditional spoofing tactics malicious actors adopt.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿で述べたように、HaH の展開には、サイバーセキュリティとプライバシー以外にも病院が考慮すべきリスクがあります。病院は、医療情報システムの保護、患者のデータがどのように使われるかについての患者への教育、遠隔医療 HaH プログラムへの参加（オプトイン）または不参加（オプトアウト）を選ぶ機会の患者への提供などの適切な実践によって、運用上および患者の安全上の懸念事項に対処しなければならないことを認識すべきです。HaH プログラムに登録した患者は、家庭のネットワークとデバイスに適用できる推奨されるサイバーセキュリティの実践を認識すべきであり、悪意のあるアクターが採用する従来からのなりすましの手口から身を守るべきです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0021-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>HaH offers both opportunities and challenges. While it allows for personalized and convenient patient care, the threat landscape includes potentially unconsidered cybersecurity and privacy threats. This paper has identified representative threats and proposed mitigation strategies based on NIST Frameworks and IoT publications. These mitigations should not be done in siloes or separate from the rest of an organization’s cybersecurity strategy and program. Hospitals need to ensure that they contextualize their risk management approach based on the challenges they face.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=21">原本 PDF p.21</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>HaH は、機会と課題の両方をもたらします。個々の患者に合わせた便利な患者ケアを可能にする一方で、脅威の状況には、考慮されていない可能性のあるサイバーセキュリティとプライバシーの脅威が含まれます。本稿では、代表的な脅威を特定し、NIST のフレームワークと IoT の刊行物に基づく緩和戦略を提案しました。これらの緩和策は、サイロ化された状態で、または組織の他のサイバーセキュリティ戦略やプログラムから切り離して実施すべきではありません。病院は、自らが直面する課題に基づいて、リスク管理の方法を文脈に即したものにする必要があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0022-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] National Institute of Standards and Technology (2024) The NIST Cybersecurity Framework (CSF) 2.0. Available at https://doi.org/10.6028/NIST.CSWP.29</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] National Institute of Standards and Technology (2024) The NIST Cybersecurity Framework (CSF) 2.0. 入手先: https://doi.org/10.6028/NIST.CSWP.29</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] National Institute of Standards and Technology (2021) NIST Privacy Framework: A Tool for Improving Privacy Through Enterprise Risk Management, Version 1.0. Available at https://doi.org/10.6028/NIST.CSWP.01162020</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] National Institute of Standards and Technology (2021) NIST Privacy Framework: A Tool for Improving Privacy Through Enterprise Risk Management, Version 1.0. 入手先: https://doi.org/10.6028/NIST.CSWP.01162020</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] Fagan M, Megas K, Watrobski P, Marron J, Cuthill B (2022). Profile of the IoT Core Baseline for Consumer IoT Products (National Institute of Standards and Technology, Gaithersburg, MD), NIST Internal Report (NIST IR) 8425. Available at https://doi.org/10.6028/NIST.IR.8425</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] Fagan M, Megas K, Watrobski P, Marron J, Cuthill B (2022). Profile of the IoT Core Baseline for Consumer IoT Products (National Institute of Standards and Technology, Gaithersburg, MD), NIST Internal Report (NIST IR) 8425. 入手先: https://doi.org/10.6028/NIST.IR.8425</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] American Hospital Association (2020) The Value Initiative Issue Brief Creating Value by Bringing Hospital Care Home. Available at https://www.aha.org/system/files/media/file/2020/12/issue-brief-creating-value-by-bringing-hospital-care-home_0.pdf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] American Hospital Association (2020) The Value Initiative Issue Brief Creating Value by Bringing Hospital Care Home. 入手先: https://www.aha.org/system/files/media/file/2020/12/issue-brief-creating-value-by-bringing-hospital-care-home_0.pdf</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[5] Food and Drug Administration (2024) FDA Launches Health Care at Home Initiative to Help Advance Health Equity. Available at https://www.fda.gov/medical-devices/medical-devices-news-and-events/fda-launches-health-care-home-initiative-help-advance-health-equity</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[5] Food and Drug Administration (2024) FDA Launches Health Care at Home Initiative to Help Advance Health Equity. 入手先: https://www.fda.gov/medical-devices/medical-devices-news-and-events/fda-launches-health-care-home-initiative-help-advance-health-equity</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s5">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[6] Medicare.gov Home health services. Available at https://www.medicare.gov/what-medicare-covers/whats-home-health-care</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[6] Medicare.gov Home health services. 入手先: https://www.medicare.gov/what-medicare-covers/whats-home-health-care</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s6">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[7] National Institute of Standards and Technology (2012). NIST Special Publication (SP) 800-30 Revision 1, Guide for Conducting Risk Assessments. Available at https://doi.org/10.6028/NIST.SP.800-30r1</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[7] National Institute of Standards and Technology (2012). NIST Special Publication (SP) 800-30 Revision 1, Guide for Conducting Risk Assessments. 入手先: https://doi.org/10.6028/NIST.SP.800-30r1</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s7">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[8] Boyens J, Smith A, Bartol N, Winkler K, Holbrook A, Fallon M (2024). Cybersecurity Supply Chain Risk Management Practices for Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST SP 800-161 Revision 1, Update 1. Available at https://doi.org/10.6028/NIST.SP.800-161r1-upd1</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[8] Boyens J, Smith A, Bartol N, Winkler K, Holbrook A, Fallon M (2024). Cybersecurity Supply Chain Risk Management Practices for Systems and Organizations. (National Institute of Standards and Technology, Gaithersburg, MD), NIST SP 800-161 Revision 1, Update 1. 入手先: https://doi.org/10.6028/NIST.SP.800-161r1-upd1</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0002-s8">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[9] Cawthra J, Grayson N, Pulivarti R, Hodges B, Kuruvilla J, Littlefield K, Snyder J, Wang S, Williams R, Zheng K (2022) Securing telehealth remote patient monitoring ecosystem. (National Institute of Standards and Technology (U.S.), Gaithersburg, MD), NIST SP 1800-30. https://doi.org/10.6028/NIST.SP.1800-30</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[9] Cawthra J, Grayson N, Pulivarti R, Hodges B, Kuruvilla J, Littlefield K, Snyder J, Wang S, Williams R, Zheng K (2022) Securing telehealth remote patient monitoring ecosystem. (National Institute of Standards and Technology (U.S.), Gaithersburg, MD), NIST SP 1800-30. https://doi.org/10.6028/NIST.SP.1800-30</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[10] Rose S, Borchert O, Mitchell S, Connelly S (2020). NIST Special Publication 800-207, Zero Trust Architecture. Available at https://doi.org/10.6028/NIST.SP.800-207</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[10] Rose S, Borchert O, Mitchell S, Connelly S (2020). NIST Special Publication 800-207, Zero Trust Architecture. 入手先: https://doi.org/10.6028/NIST.SP.800-207</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0022-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[11] Fagan M, Megas K, Watrobski P, Marron J, Cuthill B, Lemire D, Hoehn B, Evans C (2024). Recommended Cybersecurity Requirements for Consumer-Grade Router Products (National Institute of Standards and Technology, Gaithersburg, MD), Draft NIST Internal Report (NIST IR) 8425A. Available at https://doi.org/10.6028/NIST.IR.8425A</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=22">原本 PDF p.22</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[11] Fagan M, Megas K, Watrobski P, Marron J, Cuthill B, Lemire D, Hoehn B, Evans C (2024). Recommended Cybersecurity Requirements for Consumer-Grade Router Products (National Institute of Standards and Technology, Gaithersburg, MD), Draft NIST Internal Report (NIST IR) 8425A. 入手先: https://doi.org/10.6028/NIST.IR.8425A</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0023-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Appendix A. List of Symbols, Abbreviations, and Acronyms</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+付録 A. 記号、略語、頭字語の一覧</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>API</dfn> Application Programming Interface</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>API</dfn> アプリケーションプログラミングインターフェース</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>CSF 2.0</dfn> NIST Cybersecurity Framework 2.0</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>CSF 2.0</dfn> NIST サイバーセキュリティフレームワーク 2.0</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>CSWP</dfn> Cybersecurity White Paper</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>CSWP</dfn> サイバーセキュリティホワイトペーパー</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>DDoS</dfn> Distributed Denial of Service</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>DDoS</dfn> 分散型サービス拒否</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>DoS</dfn> Denial of Service</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>DoS</dfn> サービス拒否</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>EHR</dfn> Electronic Health Record</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>EHR</dfn> 電子健康記録</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>HaH</dfn> Hospital-at-Home</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>HaH</dfn> 在宅入院（Hospital-at-Home）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>HDO</dfn> Healthcare Delivery Organization</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>HDO</dfn> 医療提供組織</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>IoT</dfn> Internet of Things</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>IoT</dfn> モノのインターネット</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>NCCoE</dfn> National Cybersecurity Center of Excellence</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>NCCoE</dfn> 国立サイバーセキュリティ卓越センター</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>NIST</dfn> National Institute of Standards and Technology</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>NIST</dfn> 米国国立標準技術研究所</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>NIST IR</dfn> NIST Internal Report</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>NIST IR</dfn> NIST 内部報告書</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>NLP</dfn> Natural Language Processing</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>NLP</dfn> 自然言語処理</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>OS</dfn> Operating System</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>OS</dfn> オペレーティングシステム</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>PF</dfn> NIST Privacy Framework</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>PF</dfn> NIST プライバシーフレームワーク</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>PII</dfn> Personal Identifiable Information</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>PII</dfn> 個人識別可能情報</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>SP</dfn> Special Publication</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>SP</dfn> 特別刊行物（Special Publication）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0023-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><dfn>TCP</dfn> Transmission Control Protocol</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf#page=23">原本 PDF p.23</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><dfn>TCP</dfn> 伝送制御プロトコル</p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.34.pdf">National Institute of Standards and Technology, CSWP 34</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 34";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
