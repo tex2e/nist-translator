@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 42 は、2025年に公開された『IoT セキュリティの自動化に向けて』で、IoT デバイスを安全にネットワークへ接続する手法を扱う白書です。信頼できるネットワーク層オンボーディングがデバイス固有のクレデンシャルを自動で安全に提供する利点を示し、Wi-Fi Easy Connect と BRSKI による NCCoE の実証を紹介しています。">
+  <title>IoT セキュリティの自動化に向けて：信頼できるネットワーク層オンボーディングの実装 | NIST CSWP 42 | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0002-s2" title="Towards Automating IoT Security" data-search="iot セキュリティの自動化に向けて towards automating iot security">IoT セキュリティの自動化に向けて</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0001" title="Abstract" data-search="要旨 abstract">要旨</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0003" title="Audience" data-search="想定読者 audience">想定読者</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0004" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0006" title="Acknowledgments" data-search="謝辞 acknowledgments">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Overview" data-search="概要 overview">概要</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0002" title="What are the current IoT onboarding challenges?" data-search="現在の iot オンボーディングの課題は何ですか。 what are the current iot onboarding challenges?">現在の IoT オンボーディングの課題は何ですか。</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0008" title="How does trusted network-layer onboarding address the problem?" data-search="信頼できるネットワーク層オンボーディングは、この問題にどのように対処しますか。 how does trusted network-layer onboarding address the problem?">信頼できるネットワーク層オンボーディングは、この問題にどのように対処しますか。</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0008" title="How can I use trusted network-layer onboarding?" data-search="信頼できるネットワーク層オンボーディングはどのように利用できますか。 how can i use trusted network-layer onboarding?">信頼できるネットワーク層オンボーディングはどのように利用できますか。</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001" title="What else should I know about trusted network-layer onboarding?" data-search="信頼できるネットワーク層オンボーディングについて、ほかに知っておくべきことは何ですか。 what else should i know about trusted network-layer onboarding?">信頼できるネットワーク層オンボーディングについて、ほかに知っておくべきことは何ですか。</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0002" title="Mutual Authentication" data-search="相互認証 mutual authentication">相互認証</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0003" title="Device Management Support" data-search="デバイス管理のサポート device management support">デバイス管理のサポート</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0004" title="Application-layer Onboarding" data-search="アプリケーション層オンボーディング application-layer onboarding">アプリケーション層オンボーディング</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0002" title="Additional Security Capabilities" data-search="追加のセキュリティ能力 additional security capabilities">追加のセキュリティ能力</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0001" title="References" data-search="参考文献 references">参考文献</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0002" title="NIST Technical Series Policies" data-search="nist 技術シリーズのポリシー nist technical series policies">NIST 技術シリーズのポリシー</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0003" title="Author ORCID iDs" data-search="著者の orcid id author orcid ids">著者の ORCID iD</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0004" title="How to Cite this NIST Technical Series Publication:" data-search="本 nist 技術シリーズ刊行物の引用方法： how to cite this nist technical series publication:">本 NIST 技術シリーズ刊行物の引用方法：</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0005" title="Contact Information" data-search="連絡先 contact information">連絡先</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0007" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2025-11-25</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 42 日本語訳</span><span class="doc-panel-title" lang="en">Towards Automating IoT Security: Implementing Trusted Network-Layer Onboarding</span></h1>
+<p class="doc-panel-title-ja">IoT セキュリティの自動化に向けて：信頼できるネットワーク層オンボーディングの実装</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/42/towards-automating-iot-security-implementing-trust/final">https://csrc.nist.gov/pubs/cswp/42/towards-automating-iot-security-implementing-trust/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.42">https://doi.org/10.6028/NIST.CSWP.42</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 42 は、2025年に公開された『IoT セキュリティの自動化に向けて』で、IoT デバイスを安全にネットワークへ接続する手法を扱う白書です。信頼できるネットワーク層オンボーディングがデバイス固有のクレデンシャルを自動で安全に提供する利点を示し、Wi-Fi Easy Connect と BRSKI による NCCoE の実証を紹介しています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Cybersecurity White Paper<br>NIST CSWP 42</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティホワイトペーパー<br>NIST CSWP 42</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0002-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Towards Automating IoT Security</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+IoT セキュリティの自動化に向けて</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Implementing Trusted Network-Layer Onboarding</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるネットワーク層オンボーディングの実装</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Michael Fagan</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Michael Fagan</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Jeffrey Marron</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Jeffrey Marron</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Murugiah Souppaya*</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Murugiah Souppaya*</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Paul Watrobski*</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Paul Watrobski*</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>情報技術研究所</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Karen Kent</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Karen Kent</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Trusted Cyber Annex</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Trusted Cyber Annex</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Blaine Mulugeta</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Blaine Mulugeta</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Susan Symington*</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Susan Symington*</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The MITRE Corporation</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>The MITRE Corporation</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>* Former employee; all work for this publication was done while at employer</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>* 元職員。本刊行物に関するすべての作業は、雇用主に在職中に行われました</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>November 2025<br>Final</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2025年11月<br>最終版</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>DOI: https://doi.org/10.6028/NIST.CSWP.42</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>DOI: https://doi.org/10.6028/NIST.CSWP.42</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+要旨</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This document provides an overview of trusted Internet of Things (IoT) device network-layer onboarding—a capability for securely providing IoT devices with their local network credentials in a manner that helps to ensure that the network is not put at risk as new IoT devices are connected to it. Additionally, the paper demonstrates the security benefits of trusted network-layer onboarding and how it can address problems with current IoT device onboarding practices.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本書は、信頼できるモノのインターネット（IoT）デバイスのネットワーク層オンボーディングの概要を示します。これは、新しい IoT デバイスをネットワークに接続してもネットワークがリスクにさらされないようにすることを支援する方法で、IoT デバイスにローカルネットワークのクレデンシャルを安全に提供する能力です。さらに本稿は、信頼できるネットワーク層オンボーディングのセキュリティ上の利点と、現在の IoT デバイスのオンボーディング手法の問題にどのように対処できるかを示します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Audience</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+想定読者</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This paper is intended for individuals and organizations who use IoT devices (e.g., to collect data from a variety of systems and locations in order to enable quick identification of potential issues and rapid response and management of them). IoT devices could measure real-time data to detect component faults, measure toxins, or detect infrastructure breaches. Whether these IoT devices are used on complex operational networks or relatively simple home networks, the goal is to avoid exposing those networks and devices to additional threats.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿は、IoT デバイスを使用する個人と組織を対象としています（たとえば、潜在的な問題をすばやく特定し、迅速に対応して管理できるように、さまざまなシステムや場所からデータを収集する場合）。IoT デバイスは、リアルタイムのデータを測定して、部品の故障の検知、毒物の測定、インフラストラクチャへの侵害の検知を行うことができます。これらの IoT デバイスが複雑な運用ネットワークで使われる場合でも、比較的単純な家庭内ネットワークで使われる場合でも、目標は、それらのネットワークやデバイスがさらなる脅威にさらされないようにすることです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>application-layer onboarding; bootstrapping; FIDO; Internet of Things (IoT); Manufacturer Usage Description (MUD); Matter; network-layer onboarding; onboarding; Wi-Fi Easy Connect</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>アプリケーション層オンボーディング；ブートストラップ；FIDO；モノのインターネット（IoT）；Manufacturer Usage Description（MUD）；Matter；ネットワーク層オンボーディング；オンボーディング；Wi-Fi Easy Connect</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgments</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>We are grateful to the following individuals for their generous contributions to the trusted network-layer onboarding and lifecycle management project.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるネットワーク層オンボーディングおよびライフサイクル管理のプロジェクトに惜しみなく貢献してくださった次の方々に感謝します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Aruba, a Hewlett Packard Enterprise company: Dan Harkins, Danny Jump</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Aruba（Hewlett Packard Enterprise の会社）: Dan Harkins, Danny Jump</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>CableLabs: Andy Dolan, Kyle Haefner, Craig Pratt, Darshak Thakore</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CableLabs: Andy Dolan, Kyle Haefner, Craig Pratt, Darshak Thakore</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Cisco: Bart Brinkman, Eliot Lear, Peter Romness</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Cisco: Bart Brinkman, Eliot Lear, Peter Romness</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Foundries.io: Tyler Baker, George Grey, David Griego</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Foundries.io: Tyler Baker, George Grey, David Griego</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Kudelski IoT: Fabien Gremaud, Brecht Wyseur</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Kudelski IoT: Fabien Gremaud, Brecht Wyseur</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST: Cherilyn Pascoe</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST: Cherilyn Pascoe</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0022">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NquiringMinds: Nicholas Allot, Toby Ealden, Alois Klink, John Manslow, Antony McCaigue, Alexandru Mereacre, Craig Rafter</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NquiringMinds: Nicholas Allot, Toby Ealden, Alois Klink, John Manslow, Antony McCaigue, Alexandru Mereacre, Craig Rafter</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NXP Semiconductors: Mihai Chelalau, Julien Delplancke, Anda-Alexandra Dorneanu, Todd Nuzum, Nicusor Penisoara, Laurentiu Tudor</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NXP Semiconductors: Mihai Chelalau, Julien Delplancke, Anda-Alexandra Dorneanu, Todd Nuzum, Nicusor Penisoara, Laurentiu Tudor</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Open Connectivity Foundation (OCF): Kyle Haefner</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Open Connectivity Foundation (OCF): Kyle Haefner</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Sandelman Software Works: Michael Richardson</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Sandelman Software Works: Michael Richardson</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>SEALSQ, a subsidiary of WISeKey: Steve Clark, Pedro Fuentes, Gweltas Radenac, Kalvin Yang</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>SEALSQ（WISeKey の子会社）: Steve Clark, Pedro Fuentes, Gweltas Radenac, Kalvin Yang</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Silicon Labs: Mike Dow, Steve Egerter</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Silicon Labs: Mike Dow, Steve Egerter</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The MITRE Corporation: Charlie Rearick, Joshua Klosterman, Faith Ryan</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>The MITRE Corporation: Charlie Rearick, Joshua Klosterman, Faith Ryan</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Overview</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+概要</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0001-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>When an IoT device is deployed, it must be connected to a local network. To connect to that local network securely, the device must be provided with network credentials. If those network credentials are not unique to the device or are not provided in a secure manner, the network will be at increased risk of unauthorized or malicious devices connecting to it. Along the same lines, if an IoT device is not able to establish trust in the network it is joining, it could be put at risk of onboarding to malicious networks.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IoT デバイスを展開するときは、ローカルネットワークに接続しなければなりません。そのローカルネットワークに安全に接続するには、デバイスにネットワーククレデンシャルを提供しなければなりません。それらのネットワーククレデンシャルがデバイスに固有でない場合や、安全な方法で提供されない場合は、認可されていないデバイスや悪意のあるデバイスがネットワークに接続するリスクが高まります。同様に、IoT デバイスが参加先のネットワークに対する信頼を確立できない場合は、悪意のあるネットワークにオンボーディングするリスクにさらされるおそれがあります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>What are the current IoT onboarding challenges?</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+現在の IoT オンボーディングの課題は何ですか。</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>With nearly 30 billion IoT devices forecasted to be connected worldwide by 2030 [1], there is a need for an automated, secure solution to network-layer onboarding. Current IoT device onboarding practices present many challenges to individuals and organizations, including:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2030年までに世界中で接続される IoT デバイスは300億台近くになると予測されており [1]、ネットワーク層オンボーディングの自動化された安全なソリューションが必要です。現在の IoT デバイスのオンボーディング手法は、個人や組織に次のような多くの課題をもたらしています。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body"><strong>Manual provisioning</strong> of network credentials to IoT devices is error-prone, time-consuming, and often insecure, especially at scale.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">IoT デバイスへのネットワーククレデンシャルの<strong>手作業による提供</strong>は、特に大規模な場合、誤りが起こりやすく、時間がかかり、安全でないことも多くあります。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body"><strong>Shared network credentials</strong> allow threats to propagate easily across the network.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body"><strong>共有ネットワーククレデンシャル</strong>は、脅威がネットワーク全体に容易に広がることを許します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body"><strong>Limited user interfaces</strong> on many IoT devices make manual credential input challenging or impossible.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">多くの IoT デバイスの<strong>限られたユーザーインターフェース</strong>により、クレデンシャルの手入力は困難または不可能です。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body"><strong>Open Wi-Fi networks</strong> used for the provisioning of network credentials increase the risk of eavesdropping and unauthorized access.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body">ネットワーククレデンシャルの提供に使われる<strong>オープンな Wi-Fi ネットワーク</strong>は、盗聴や許可されていないアクセスのリスクを高めます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">5.</span><span class="list-body"><strong>Lack of device authentication</strong> means that networks cannot verify if connecting devices truly belong on that network.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">5.</span><span class="list-body"><strong>デバイス認証の欠如</strong>は、接続してくるデバイスがそのネットワークに本当に属するものかどうかをネットワークが検証できないことを意味します。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Trusted network-layer onboarding can provide important security benefits to individuals and organizations experiencing these challenges.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるネットワーク層オンボーディングは、これらの課題に直面する個人や組織に、重要なセキュリティ上の利点をもたらすことができます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>How does trusted network-layer onboarding address the problem?</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+信頼できるネットワーク層オンボーディングは、この問題にどのように対処しますか。</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0008-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Trusted network-layer onboarding is an automated mechanism for securely provisioning network credentials to a device. Trusted network-layer onboarding and lifecycle management offer four key capabilities to address these challenges:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるネットワーク層オンボーディングは、デバイスにネットワーククレデンシャルを安全に提供する自動化された仕組みです。信頼できるネットワーク層オンボーディングとライフサイクル管理は、これらの課題に対処する4つの主要な能力を提供します。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body"><strong>Unique per-device network credentials</strong></span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body"><strong>デバイスごとに固有のネットワーククレデンシャル</strong></span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0003-b0009-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Reduces attack surface and constrains potential damage.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">攻撃対象領域を縮小し、起こりうる被害を抑えます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0003-b0009-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Allows easy removal of individual compromised devices.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">危殆化した個々のデバイスを容易に取り除けます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0003-b0009-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Prevents credential reuse between devices</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">デバイス間でのクレデンシャルの再利用を防ぎます</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body"><strong>Zero-touch onboarding</strong></span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body"><strong>ゼロタッチオンボーディング</strong></span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0003-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Enables automated, scalable device onboarding.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">自動化された拡張性のあるデバイスのオンボーディングを可能にします。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0003-b0011-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Eliminates the need for manual provisioning of network credentials to IoT devices.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">IoT デバイスへのネットワーククレデンシャルの手作業による提供を不要にします。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0003-b0011-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Simplifies the process for both enterprise and consumer use cases.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">企業と消費者の両方のユースケースで手順を簡素化します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body"><strong>Configurable trust policies</strong></span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body"><strong>設定可能な信頼ポリシー</strong></span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Allows customization of trust definitions based on specific use cases.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">特定のユースケースに基づいて、信頼の定義をカスタマイズできます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0004-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Enables flexible adaptation to various security requirements.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">さまざまなセキュリティ要件への柔軟な適応を可能にします。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0004-b0002-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Encapsulates the onboarding method for different scenarios</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">さまざまなシナリオに対応するオンボーディングの方式をカプセル化します</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body"><strong>Continuous assurance</strong></span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body"><strong>継続的な保証</strong></span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0004-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Implements zero-trust principles.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ゼロトラストの原則を実装します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0004-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Enables ongoing policy-based device authorization.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ポリシーに基づく継続的なデバイス認可を可能にします。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0004-b0004-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Allows for immediate device removal if trust policies are breached.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">信頼ポリシーへの違反があった場合に、デバイスを即座に取り除けます。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>These capabilities work together to:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これらの能力は連携して、次のことを実現します。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Enable mutual authentication between devices and networks.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">デバイスとネットワークの間の相互認証を可能にします。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0006-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Securely transmit network credentials over encrypted channels.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">暗号化されたチャネルを通じて、ネットワーククレデンシャルを安全に送信します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0006-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Prevent unauthorized access to network credentials.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ネットワーククレデンシャルへの許可されていないアクセスを防ぎます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0006-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Support repeated onboarding throughout a device’s lifecycle.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">デバイスのライフサイクルを通じて、繰り返しのオンボーディングをサポートします。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>By authenticating the identity of each device before providing the device with its network credentials, ensuring that each device receives unique credentials, and having those credentials encrypted while they are in-transit to the device, trusted network-layer onboarding helps ensure that the network will not be put at risk as new IoT devices are connected to it.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるネットワーク層オンボーディングは、デバイスにネットワーククレデンシャルを提供する前に各デバイスのアイデンティティを認証し、各デバイスが固有のクレデンシャルを受け取るようにし、デバイスへの伝送中はそれらのクレデンシャルを暗号化することで、新しい IoT デバイスをネットワークに接続してもネットワークがリスクにさらされないようにすることを支援します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>How can I use trusted network-layer onboarding?</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+信頼できるネットワーク層オンボーディングはどのように利用できますか。</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0008-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The NIST National Cybersecurity Center of Excellence (NCCoE), in collaboration with 11 technology organizations, demonstrated the application of trusted IoT device network-layer onboarding. This project implemented and demonstrated two different trusted network-layer onboarding protocols: Wi-Fi Easy Connect [2] and Bootstrapping Remote Secure Key Infrastructure (BRSKI) [3]. Wi-Fi Easy Connect leverages public-key cryptography to ensure secure authentication and supports both Wi-Fi Protected Access 2 (WPA2) and WPA3 security standards, while BRSKI makes use of manufacturer-installed X.509 certificates and a registrar to establish mutual trust between the device and the network. The Wi-Fi Easy Connect protocol is particularly useful for devices with limited or no user interfaces, such as IoT devices in smart homes or enterprise settings, whereas BRSKI is designed for environments where devices need to be securely onboarded without user intervention, making it applicable to large-scale deployments.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST の国立サイバーセキュリティ卓越センター（NCCoE）は、11の技術組織と協力して、信頼できる IoT デバイスのネットワーク層オンボーディングの適用を実証しました。このプロジェクトでは、2つの異なる信頼できるネットワーク層オンボーディングのプロトコル、Wi-Fi Easy Connect [2] と Bootstrapping Remote Secure Key Infrastructure（BRSKI）[3] を実装して実証しました。Wi-Fi Easy Connect は公開鍵暗号を活用して安全な認証を確保し、Wi-Fi Protected Access 2（WPA2）と WPA3 の両方のセキュリティ標準をサポートします。一方、BRSKI は、製造者がインストールした X.509 証明書とレジストラーを利用して、デバイスとネットワークの間の相互の信頼を確立します。Wi-Fi Easy Connect プロトコルは、スマートホームや企業環境の IoT デバイスのように、ユーザーインターフェースが限られているか、まったくないデバイスに特に有用です。これに対して BRSKI は、ユーザーの介入なしにデバイスを安全にオンボーディングする必要がある環境向けに設計されており、大規模な展開に適用できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Wi-Fi Easy Connect and BRSKI can be used to provide trusted network-layer onboarding in a manner that is secure and easy to use.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Wi-Fi Easy Connect と BRSKI は、安全で使いやすい方法で信頼できるネットワーク層オンボーディングを提供するために利用できます。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>IoT Device Manufacturers:</strong> To leverage these protocols, IoT devices should be manufactured with support for the selected protocol.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>IoT デバイス製造者：</strong> これらのプロトコルを活用するには、選択したプロトコルへの対応を組み込んで IoT デバイスを製造すべきです。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0010-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>Networks:</strong> Target networks must be equipped with compatible onboarding components (e.g., Wi-Fi Easy Connect-enabled access point or a BRSKI-enabled registrar).</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>ネットワーク：</strong> 対象のネットワークには、互換性のあるオンボーディングのコンポーネント（たとえば、Wi-Fi Easy Connect 対応のアクセスポイントや BRSKI 対応のレジストラー）を備えなければなりません。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0010-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>IoT Device User:</strong> The user can select a protocol that aligns with their specific network requirements and the type of devices being onboarded. Individuals and organizations that want to take advantage of the enhanced security benefits offered by trusted network-layer onboarding may use either one of these protocols.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>IoT デバイスのユーザー：</strong> ユーザーは、固有のネットワーク要件と、オンボーディングするデバイスの種類に合ったプロトコルを選択できます。信頼できるネットワーク層オンボーディングがもたらす強化されたセキュリティ上の利点を活用したい個人や組織は、これらのプロトコルのどちらを使用してもよいです。</span></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>What else should I know about trusted network-layer onboarding?</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+信頼できるネットワーク層オンボーディングについて、ほかに知っておくべきことは何ですか。</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0001-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Trusted network-layer onboarding is a continuous or recurring activity. Any given IoT device may need to be onboarded multiple times throughout its lifecycle, for example, to replace network credentials that need to be refreshed or to enable a device to be securely provisioned with credentials for a different network after being resold or repurposed. If a device supports Wi-Fi Easy Connect or BRSKI, these protocols may be used to provision the device with network credentials repeatedly as needed throughout its lifetime.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるネットワーク層オンボーディングは、継続的または反復的な活動です。どの IoT デバイスも、ライフサイクルを通じて複数回オンボーディングする必要が生じる場合があります。たとえば、更新が必要なネットワーククレデンシャルを置き換える場合や、転売または転用された後、別のネットワーク用のクレデンシャルをデバイスに安全に提供する場合です。デバイスが Wi-Fi Easy Connect または BRSKI をサポートしている場合、これらのプロトコルを使用して、その存続期間を通じて、必要に応じて繰り返しデバイスにネットワーククレデンシャルを提供してもよいです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Mutual Authentication</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+相互認証</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>It is easy for a network to falsely identify itself, yet many IoT devices onboard to networks without first verifying the network’s identity to ensure that it is their intended target network. By authenticating the network (in addition to authenticating the device), trusted network-layer onboarding helps protect the device from joining and being taken over by an unauthorized, imposter network.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ネットワークが身元を偽ることは容易ですが、多くの IoT デバイスは、それが意図した接続先のネットワークであることを確かめるためにネットワークの身元を事前に検証することなく、ネットワークにオンボーディングします。信頼できるネットワーク層オンボーディングは、（デバイスの認証に加えて）ネットワークも認証することで、デバイスが認可されていない偽のネットワークに参加して乗っ取られないように保護することを支援します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Device Management Support</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+デバイス管理のサポート</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Once an IoT device is connected to the network, if it becomes compromised, it can pose a security risk to both the network and other connected devices. Failing to keep a device current with the most recent software and firmware updates may make it more susceptible to compromise. Once compromised, it may be used to attack other devices on the network. While trusted network-layer onboarding is essential to the security of an IoT device and its network, it is important to also deploy additional security measures (e.g., digital signatures of firmware, secure boot, and secure over-the-air updates) to securely update and manage IoT devices throughout the duration of their connection to the network to ensure that they remain secure.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>IoT デバイスがネットワークに接続された後に危殆化すると、ネットワークと、接続されているほかのデバイスの両方にセキュリティリスクをもたらすおそれがあります。デバイスを最新のソフトウェアおよびファームウェアの更新に保たないと、危殆化しやすくなる場合があります。危殆化したデバイスは、ネットワーク上のほかのデバイスへの攻撃に使われるおそれがあります。信頼できるネットワーク層オンボーディングは IoT デバイスとそのネットワークのセキュリティに不可欠ですが、ネットワークに接続されている期間全体を通じて IoT デバイスを安全に更新および管理し、安全な状態を保てるようにするために、追加のセキュリティ対策（たとえば、ファームウェアのデジタル署名、セキュアブート、安全な無線経由（over-the-air）の更新）を併せて展開することも重要です。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Application-layer Onboarding</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+アプリケーション層オンボーディング</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Trusted network-layer onboarding can provide a secure foundation for additional security measures used to protect the device and its network on an ongoing basis. For example, it can provide a foundation for trusted application-layer onboarding by providing the secure exchange of application-layer onboarding bootstrapping information between a device and an application server to which it needs to connect securely. Trusted network-layer onboarding can be immediately and automatically followed by trusted application-layer onboarding, ensuring that a device is securely provisioned not only with its network credentials, but also with application-layer credentials. The device’s application server may then be used to securely download the most recent version of the device’s application to it, as well as to provide ongoing lifecycle management for the device, updating and patching its software as needed to maintain a secure posture on an ongoing basis. The example implementations built as part of the <em>NCCoE Trusted IoT Device Network-Layer Onboarding</em> project demonstrated IoT devices automatically performing several types of trusted application-layer onboarding following successful trusted network-layer onboarding and network connection.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるネットワーク層オンボーディングは、デバイスとそのネットワークを継続的に保護するために使う追加のセキュリティ対策に、安全な基盤を提供できます。たとえば、デバイスと、デバイスが安全に接続する必要のあるアプリケーションサーバーとの間で、アプリケーション層オンボーディングのブートストラップ情報を安全に交換できるようにすることで、信頼できるアプリケーション層オンボーディングの基盤を提供できます。信頼できるネットワーク層オンボーディングの直後に、信頼できるアプリケーション層オンボーディングを自動的に続けて行うことで、デバイスにネットワーククレデンシャルだけでなくアプリケーション層のクレデンシャルも安全に提供されるようにできます。その後、デバイスのアプリケーションサーバーを使って、デバイスのアプリケーションの最新版を安全にダウンロードさせるとともに、継続的に安全な態勢を維持するために必要に応じてソフトウェアを更新しパッチを適用する、デバイスの継続的なライフサイクル管理を提供できます。<em>NCCoE Trusted IoT Device Network-Layer Onboarding</em> プロジェクトの一環として構築した実装例では、信頼できるネットワーク層オンボーディングとネットワーク接続に成功した後、IoT デバイスが数種類の信頼できるアプリケーション層オンボーディングを自動的に実行することを実証しました。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Beyond the examples of trusted network-layer onboarding integrated with application-layer onboarding demonstrated in this project, like Wi-Fi Easy Connect and Open Connectivity Foundation’s (OCF) IoTivity, there are additional methods of demonstrating this capability. An example of this is the integration of the Wireless Broadband Alliance’s (WBA) OpenRoaming framework with the FIDO Device Onboard (FDO) protocol, developed by the FIDO Alliance, which uses asymmetric public-key cryptography to provide a secure method for onboarding IoT devices to any device application-layer management system [4]. Another application-layer protocol in this space is Matter, developed by the Connectivity Standards Alliance (CSA). It incorporates built-in components for secure device application-layer onboarding, utilizing device identity and certificate-based authentication. This application-layer onboarding protocol supports various network transports, including Wi-Fi, Thread, and Ethernet, making it a versatile option for a variety of IoT device network-layer onboarding protocols [5].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このプロジェクトで実証した、Wi-Fi Easy Connect や Open Connectivity Foundation（OCF）の IoTivity のような、信頼できるネットワーク層オンボーディングをアプリケーション層オンボーディングと統合した例以外にも、この能力を実証する方法はあります。その一例が、Wireless Broadband Alliance（WBA）の OpenRoaming フレームワークと、FIDO Alliance が開発した FIDO Device Onboard（FDO）プロトコルとの統合です。FDO は公開鍵暗号を使用して、任意のデバイスアプリケーション層管理システムに IoT デバイスをオンボーディングする安全な方法を提供します [4]。この分野のもう1つのアプリケーション層プロトコルは、Connectivity Standards Alliance（CSA）が開発した Matter です。Matter は、デバイスのアイデンティティと証明書に基づく認証を利用する、安全なデバイスのアプリケーション層オンボーディングのためのコンポーネントを組み込んでいます。このアプリケーション層オンボーディングのプロトコルは、Wi-Fi、Thread、Ethernet などのさまざまなネットワークトランスポートをサポートするため、さまざまな IoT デバイスのネットワーク層オンボーディングのプロトコルに対して汎用性の高い選択肢となります [5]。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Additional Security Capabilities</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+追加のセキュリティ能力</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Trusted network-layer onboarding can also provide a secure foundation for additional security mechanisms, such as device communications intent enforcement (e.g., Manufacturer Usage Description—MUD [6]). MUD provides a standard way to specify the network communications that an IoT device requires to perform its intended functions. For example, the Wi-Fi Easy Connect protocol is specifically designed with the option of securely conveying the MUD file URL from the device to the network. If the network is equipped to support MUD, the Wi-Fi Easy Connect trusted network-layer onboarding process can securely provide the network with the device intent information it needs to ensure that only traffic required for the device to fulfill its designated purpose will be permitted to be sent from and received by the device (see NIST SP 1800-15, <em>Securing Small-Business and Home IoT Devices: Mitigating Network-Based Attacks Using MUD</em> [7]).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>信頼できるネットワーク層オンボーディングは、デバイス通信の意図の強制（たとえば、Manufacturer Usage Description—MUD [6]）など、追加のセキュリティメカニズムにも安全な基盤を提供できます。MUD は、IoT デバイスが意図された機能を実行するために必要とするネットワーク通信を指定する標準的な方法を提供します。たとえば、Wi-Fi Easy Connect プロトコルは、MUD ファイルの URL をデバイスからネットワークへ安全に伝達する選択肢を備えるように特に設計されています。ネットワークが MUD をサポートするように構成されている場合、Wi-Fi Easy Connect の信頼できるネットワーク層オンボーディングプロセスは、デバイスが指定された目的を果たすために必要なトラフィックのみをデバイスが送受信できるよう許可するために必要な、デバイスの通信意図に関する情報をネットワークに安全に提供できます（NIST SP 1800-15, <em>Securing Small-Business and Home IoT Devices: Mitigating Network-Based Attacks Using MUD</em> [7] を参照してください）。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>One of the example implementations built as part of the NCCoE project demonstrated several zero trust-inspired capabilities for performing continuous device authorization after the completion of trusted network-layer onboarding. This build performed a set of ongoing policy-based assurance checks and removed the device from the network if, for example:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NCCoE プロジェクトの一環として構築した実装例の1つでは、信頼できるネットワーク層オンボーディングの完了後に継続的なデバイスの認可を行う、ゼロトラストに着想を得たいくつかの能力を実証しました。このビルドは、ポリシーに基づく一連の継続的な保証の確認を実行し、たとえば次の場合にデバイスをネットワークから取り除きました。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">the vulnerability score (e.g., using the Common Vulnerability Scoring System [CVSS]) for the device’s software bill of materials is determined to be above a set threshold,</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">デバイスのソフトウェア部品表に含まれるソフトウェアの脆弱性スコア（たとえば、Common Vulnerability Scoring System [CVSS] を使用）が、設定されたしきい値を超えていると判定された場合</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">the device attempted to contact an IP address that is on a denylist, or</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">デバイスが、拒否リストに載っている IP アドレスに接続しようとした場合</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0006-b0004-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">the manufacturer of the device is no longer trusted according to criteria determined by the network owner.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ネットワーク所有者が定めた基準に照らして、デバイスの製造者が信頼できなくなった場合</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For background information on the NCCoE Trusted IoT Device Network-Layer Onboarding project, including the functionality supported by five example trusted IoT device onboarding implementations prototyped within the demonstration lab environment, see NIST SP 1800-36, Volume B, Trusted IoT Device Network-Layer Onboarding and Lifecycle Management: Approach, Architecture, and Security Characteristics.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>実証ラボ環境内で試作した、信頼できる IoT デバイスのオンボーディングの5つの実装例がサポートする機能など、NCCoE Trusted IoT Device Network-Layer Onboarding プロジェクトの背景情報については、NIST SP 1800-36, Volume B, Trusted IoT Device Network-Layer Onboarding and Lifecycle Management: Approach, Architecture, and Security Characteristics を参照してください。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] Vailshery L (2024) Number of Internet of Things (IoT) connections worldwide from 2022 to 2023, with forecasts from 2024 to 2033. Statista. Available at https://www.statista.com/statistics/1183457/iot-connected-devices-worldwide/</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] Vailshery L (2024) Number of Internet of Things (IoT) connections worldwide from 2022 to 2023, with forecasts from 2024 to 2033. Statista. 入手先: https://www.statista.com/statistics/1183457/iot-connected-devices-worldwide/</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] Wi-Fi Alliance (2020) Wi-Fi Easy Connect™ Specification Version 3.0. Available at https://www.wi-fi.org/system/files/Wi-Fi_Easy_Connect_Specification_v3.0.pdf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] Wi-Fi Alliance (2020) Wi-Fi Easy Connect™ Specification Version 3.0. 入手先: https://www.wi-fi.org/system/files/Wi-Fi_Easy_Connect_Specification_v3.0.pdf</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] Pritikin M, Richardson M, Eckert T, Behringer M, Watsen K (2021) Bootstrapping Remote Secure Key Infrastructure (BRSKI). (RFC Editor), Request for Comments (RFC) RFC 8995. https://doi.org/10.17487/RFC8995</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] Pritikin M, Richardson M, Eckert T, Behringer M, Watsen K (2021) Bootstrapping Remote Secure Key Infrastructure (BRSKI). (RFC Editor), Request for Comments (RFC) RFC 8995. https://doi.org/10.17487/RFC8995</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] Wireless Broadband Alliance (2025) Openroaming for IoT — FIDO Device Onboard Framework. Available at: https://wballiance.com/openroaming-for-iot-fido-device-onboard-framework/</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] Wireless Broadband Alliance (2025) Openroaming for IoT — FIDO Device Onboard Framework. 入手先: https://wballiance.com/openroaming-for-iot-fido-device-onboard-framework/</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[5] Connectivity Standards Alliance (2025). Matter: The Foundation for Connected Things. Available at: https://csa-iot.org/all-solutions/matter/</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[5] Connectivity Standards Alliance (2025). Matter: The Foundation for Connected Things. 入手先: https://csa-iot.org/all-solutions/matter/</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[6] Lear E, Droms R, Romascanu D (2019) Manufacturer Usage Description Specification. (RFC Editor), Request for Comments (RFC) RFC 8520. https://doi.org/10.17487/RFC8520</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[6] Lear E, Droms R, Romascanu D (2019) Manufacturer Usage Description Specification. (RFC Editor), Request for Comments (RFC) RFC 8520. https://doi.org/10.17487/RFC8520</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[7] Dodson DF, Montgomery DC, Polk WT, Ranganathan M, Souppaya MP, Johnson S, Kadam A, Pratt C, Thakore D, Walker M, Lear E, Weis B, Barker WC, Coclin D, Hojjati A, Wilson C, Jones T, Baykal A, Cohen D, Yeich K, Fashina Y, Grayeli P, Harrington J, Klosterman J, Mulugeta B, Symington S, Singh J (2021) Securing Small-Business and Home Internet of Things (IoT) Devices: Mitigating Network-Based Attacks Using Manufacturer Usage Description (MUD). (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 1800-15. https://doi.org/10.6028/NIST.SP.1800-15</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[7] Dodson DF, Montgomery DC, Polk WT, Ranganathan M, Souppaya MP, Johnson S, Kadam A, Pratt C, Thakore D, Walker M, Lear E, Weis B, Barker WC, Coclin D, Hojjati A, Wilson C, Jones T, Baykal A, Cohen D, Yeich K, Fashina Y, Grayeli P, Harrington J, Klosterman J, Mulugeta B, Symington S, Singh J (2021) Securing Small-Business and Home Internet of Things (IoT) Devices: Mitigating Network-Based Attacks Using Manufacturer Usage Description (MUD). (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 1800-15. https://doi.org/10.6028/NIST.SP.1800-15</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Certain commercial entities, equipment, products, or materials may be identified by name or company logo or other insignia in order to acknowledge their participation in this collaboration or to describe an experimental procedure or concept adequately. Such identification is not intended to imply special status or relationship with NIST or recommendation or endorsement by NIST or NCCoE; neither is it intended to imply that the entities, equipment, products, or materials are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この共同作業への参加に謝意を示すため、または実験の手順や概念を適切に説明するために、特定の商業団体、機器、製品、資材が、名称、企業ロゴ、その他の記章によって示される場合があります。こうした識別は、NISTとの特別な地位や関係、またはNISTもしくはNCCoEによる推奨や承認を意味するものではありません。また、それらの団体、機器、製品、資材が、その目的に対して必ずしも最良の選択肢であることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>NIST Technical Series Policies</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+NIST 技術シリーズのポリシー</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Copyright, Use, and Licensing Statements<br>NIST Technical Series Publication Identifier Syntax</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著作権、使用、およびライセンスに関する声明<br>NIST 技術シリーズ刊行物の識別子の構文</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Author ORCID iDs</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+著者の ORCID iD</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Michael Fagan: 0000-0002-1861-2609,<br>Jeffrey Marron: 0000-0002-7871-683X,<br>Blaine A Mulugeta: 0009-0004-1299-7482,<br>Karen Kent: 0000-0001-6334-9486 ,<br>Murugiah Souppaya 0000-0002-8055-8527,<br>Paul Watrobski 0000-0002-6449-3030</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Michael Fagan: 0000-0002-1861-2609,<br>Jeffrey Marron: 0000-0002-7871-683X,<br>Blaine A Mulugeta: 0009-0004-1299-7482,<br>Karen Kent: 0000-0001-6334-9486 ,<br>Murugiah Souppaya 0000-0002-8055-8527,<br>Paul Watrobski 0000-0002-6449-3030</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How to Cite this NIST Technical Series Publication:</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+本 NIST 技術シリーズ刊行物の引用方法：</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fagan M, Marron J, Souppaya M, Watrobski P, Kent K, Mulugeta B, Symington S (2025) Towards Automating IoT Security: Implementing Trusted Network-Layer Onboarding. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 42. https://doi.org/10.6028/NIST.CSWP.42</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Fagan M, Marron J, Souppaya M, Watrobski P, Kent K, Mulugeta B, Symington S (2025) Towards Automating IoT Security: Implementing Trusted Network-Layer Onboarding. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 42. https://doi.org/10.6028/NIST.CSWP.42</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Contact Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+連絡先</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>iot-onboarding@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>iot-onboarding@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology<br>Attn: Applied Cybersecurity Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 2000)<br>Gaithersburg, MD 20899-2000</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology<br>Attn: Applied Cybersecurity Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 2000)<br>Gaithersburg, MD 20899-2000</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Additional Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+追加情報</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additional information about this publication is available at https://www.nccoe.nist.gov/projects/trusted-iot-device-network-layer-onboarding-and-lifecycle-management, including related content, potential updates, and document history.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物に関する追加情報（関連コンテンツ、更新の可能性、文書の履歴を含みます）は、https://www.nccoe.nist.gov/projects/trusted-iot-device-network-layer-onboarding-and-lifecycle-management で入手できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>All comments are subject to release under the Freedom of Information Act (FOIA).</strong></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>すべてのコメントは、情報公開法（FOIA）に基づく公開の対象となります。</strong></p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.42.pdf">National Institute of Standards and Technology, CSWP 42</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 42";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
