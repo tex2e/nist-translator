@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 36D は、2026年に公開された『SUPI に基づかないページング』で、着信通知における加入者の識別や位置特定を防ぐ 5G の機能を扱う白書です。5G はページングに永続識別子 SUPI ではなく一時識別子を使い、その再割り当てを必須としており、事業者や利用組織にはページングが標準どおりかを検証することを推奨しています。">
+  <title>SUPI に基づかないページング：5G のサイバーセキュリティとプライバシーの機能の適用 | NIST CSWP 36D | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0003" title="No SUPI-Based Paging" data-search="supi に基づかないページング no supi-based paging">SUPI に基づかないページング</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0001" title="Abstract" data-search="要旨 abstract">要旨</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0003" title="Audience" data-search="想定読者 audience">想定読者</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0004" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0006" title="Acknowledgments" data-search="謝辞 acknowledgments">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Overview" data-search="概要 overview">概要</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0003" title="How does paging work?" data-search="ページングの仕組み how does paging work?">ページングの仕組み</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0011" title="What’s the problem?" data-search="何が問題か what’s the problem?">何が問題か</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0002" title="How does “no SUPI-based paging” address the problem?" data-search="「supi に基づかないページング」は問題にどう対処するか how does “no supi-based paging” address the problem?">「SUPI に基づかないページング」は問題にどう対処するか</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0015" title="How can I use “no SUPI-based paging?”" data-search="「supi に基づかないページング」の利用方法 how can i use “no supi-based paging?”">「SUPI に基づかないページング」の利用方法</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0018" title="What else should I know about “no SUPI-based paging?”" data-search="「supi に基づかないページング」に関するその他の留意点 what else should i know about “no supi-based paging?”">「SUPI に基づかないページング」に関するその他の留意点</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0003" title="Summary" data-search="まとめ summary">まとめ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0001" title="Additional Technical Details" data-search="追加の技術詳細 additional technical details">追加の技術詳細</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0004" title="How mobile operators can validate their “no SUPI-based paging”" data-search="モバイル事業者が「supi に基づかないページング」を検証する方法 how mobile operators can validate their “no supi-based paging”">モバイル事業者が「SUPI に基づかないページング」を検証する方法</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0008-b0006" title="Confirming that “no SUPI-based paging” is occurring as expected" data-search="「supi に基づかないページング」が期待どおりに行われていることの確認 confirming that “no supi-based paging” is occurring as expected">「SUPI に基づかないページング」が期待どおりに行われていることの確認</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0011-b0001" title="References" data-search="参考文献 references">参考文献</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0012-b0002" title="NIST Technical Series Policies" data-search="nist 技術シリーズのポリシー nist technical series policies">NIST 技術シリーズのポリシー</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0012-b0003" title="Author ORCID iDs" data-search="著者の orcid id author orcid ids">著者の ORCID iD</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0012-b0004" title="How to Cite this NIST Technical Series Publication:" data-search="本 nist 技術シリーズ刊行物の引用方法： how to cite this nist technical series publication:">本 NIST 技術シリーズ刊行物の引用方法：</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0012-b0005" title="Submit Comments" data-search="コメントの送付先 submit comments">コメントの送付先</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0012-b0007" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2026-03-19</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 36D 日本語訳</span><span class="doc-panel-title" lang="en">No SUPI-Based Paging: Applying 5G Cybersecurity and Privacy Capabilities</span></h1>
+<p class="doc-panel-title-ja">SUPI に基づかないページング：5G のサイバーセキュリティとプライバシーの機能の適用</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/36/d/no-supi-based-paging-applying-5g-cybersecurity-and/final">https://csrc.nist.gov/pubs/cswp/36/d/no-supi-based-paging-applying-5g-cybersecurity-and/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.36D">https://doi.org/10.6028/NIST.CSWP.36D</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 36D は、2026年に公開された『SUPI に基づかないページング』で、着信通知における加入者の識別や位置特定を防ぐ 5G の機能を扱う白書です。5G はページングに永続識別子 SUPI ではなく一時識別子を使い、その再割り当てを必須としており、事業者や利用組織にはページングが標準どおりかを検証することを推奨しています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Cybersecurity White Paper<br>NIST CSWP 36D</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティホワイトペーパー<br>NIST CSWP 36D</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>No SUPI-Based Paging</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+SUPI に基づかないページング</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>Applying 5G Cybersecurity and Privacy Capabilities</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>5G のサイバーセキュリティとプライバシーの機能の適用</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Michael Bartock<br>Jeffrey Cichonski<br>Murugiah Souppaya *<br><em>Information Technology Laboratory</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Michael Bartock<br>Jeffrey Cichonski<br>Murugiah Souppaya *<br><em>Information Technology Laboratory</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Karen Kent<br><em>Trusted Cyber Annex</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Karen Kent<br><em>Trusted Cyber Annex</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Parisa Grayeli<br>Sanjeev Sharma<br><em>The MITRE Corporation</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Parisa Grayeli<br>Sanjeev Sharma<br><em>The MITRE Corporation</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>*Former NIST employee; all work for this publication was done while at NIST</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>*元 NIST 職員。本刊行物に関するすべての作業は NIST 在職中に行われました</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>March 2026</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2026年3月</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Final</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最終版</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from:<br>https://doi.org/10.6028/NIST.CSWP.36D</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物は、以下から無償で入手できます：<br>https://doi.org/10.6028/NIST.CSWP.36D</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+要旨</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This white paper provides an overview of “no Subscription Permanent Identifier (SUPI) based paging,” a 5G capability for protecting users from being identified and located by an attacker. Unlike previous generations of cellular systems, new requirements in 5G standards protect subscriber confidentiality by using a temporary identity (ID) instead of SUPI for the paging protocol, and explicitly define when the temporary ID must be reallocated (refreshed). 5G network operators and organizations using 5G technologies are encouraged to verify that the paging is happening as described in the 5G standards. This white paper is part of a series called Applying 5G Cybersecurity and Privacy Capabilities, which covers 5G cybersecurity- and privacy-supporting capabilities that were implemented as part of the 5G Cybersecurity project at the National Cybersecurity Center of Excellence (NCCoE).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本ホワイトペーパーは、攻撃者によるユーザーの識別や位置特定からユーザーを保護する 5G の機能である「Subscription Permanent Identifier（SUPI）に基づかないページング」の概要を示します。以前の世代のセルラーシステムとは異なり、5G 標準の新しい要件は、ページングプロトコルで SUPI の代わりに一時的な識別情報（ID）を使用することで加入者の機密性を保護し、一時 ID をいつ再割り当て（更新）しなければならないかを明示的に定めています。5G ネットワーク事業者と 5G 技術を利用する組織には、ページングが 5G 標準の記述どおりに行われていることを検証することが推奨されます。本ホワイトペーパーは、「Applying 5G Cybersecurity and Privacy Capabilities（5G のサイバーセキュリティとプライバシーの機能の適用）」と題するシリーズの一部です。このシリーズは、国立サイバーセキュリティ・センター・オブ・エクセレンス（NCCoE）の 5G Cybersecurity プロジェクトの一環として実装された、5G のサイバーセキュリティとプライバシーを支える機能を扱います。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Audience</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+想定読者</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Technology, cybersecurity, and privacy professionals who are involved in using, managing, or providing 5G-enabled services and products. This includes potential private 5G network operators, commercial mobile network operators, and end-user organizations. Readers should already be familiar with the basics of mobile network architectures and components.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G 対応のサービスや製品の利用、管理、提供に携わる、テクノロジー、サイバーセキュリティ、プライバシーの専門家。これには、プライベート 5G ネットワークの運用者となる可能性のある組織、商用モバイルネットワーク事業者、エンドユーザー組織が含まれます。読者は、モバイルネットワークのアーキテクチャとコンポーネントの基礎をすでに理解している必要があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>3GPP, 5G, cybersecurity, paging, privacy, Subscription Concealed Identifier (SUCI), Subscription Permanent Identifier (SUPI)</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>3GPP、5G、サイバーセキュリティ、ページング、プライバシー、Subscription Concealed Identifier（SUCI）、Subscription Permanent Identifier（SUPI）</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgments</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>We are grateful to the following individuals for their generous contributions.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>多大なご貢献をいただいた次の方々に感謝いたします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>AMI: Muthukkumaran Ramalingam, Stefano Righi</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>AMI: Muthukkumaran Ramalingam, Stefano Righi</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>AT&amp;T: Jitendra Patel, Bogdan Ungureanu</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>AT&amp;T: Jitendra Patel, Bogdan Ungureanu</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>CableLabs: Tao Wan</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CableLabs: Tao Wan</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Cisco: Matt Hyatt, Kori Rongey, Steve Vetter *</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Cisco: Matt Hyatt, Kori Rongey, Steve Vetter *</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Dell Technologies: Dan Carroll</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Dell Technologies: Dan Carroll</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Intel Corporation: Steve Orrin</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Intel Corporation: Steve Orrin</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Keysight Technologies: Corey Piggott</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Keysight Technologies: Corey Piggott</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>MiTAC Computing Technology Corp.: Simon Hwang</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>MiTAC Computing Technology Corp.: Simon Hwang</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The MITRE Corporation: Sallie Edwards *, John Kent, Mary Raguso *, Theresa Suloway, Charles Teague *</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>The MITRE Corporation: Sallie Edwards *, John Kent, Mary Raguso *, Theresa Suloway, Charles Teague *</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST: Cherilyn Pascoe, Adam Sedgewick *, Kevin Stine</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST: Cherilyn Pascoe, Adam Sedgewick *, Kevin Stine</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Nokia: Gary Atkinson, Rajasekhar Bodanki, Robert Cranston, Jorge Escobar, Don McBride</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Nokia: Gary Atkinson, Rajasekhar Bodanki, Robert Cranston, Jorge Escobar, Don McBride</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Palo Alto Networks: Aarin Buskirk, Bryan Wenger</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Palo Alto Networks: Aarin Buskirk, Bryan Wenger</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>T-Mobile: Todd Gibson</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>T-Mobile: Todd Gibson</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0022">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>* Former employee; all work for this publication was done while at that organization</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>* 元職員。本刊行物に関するすべての作業は各組織在職中に行われました</em></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Overview</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+概要</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Previous generations of cellular systems often used permanent or quasi-permanent IDs for paging the subscribers – leaving them vulnerable to cybersecurity and privacy risks. This paper explains how 5G networks have mitigated this problem by removing the <em>Subscription Permanent Identifier (SUPI)</em> relationship from paging protocol. Only temporary IDs are used to page User Equipment (UE), and reallocating the temporary IDs is required when certain events associated with a specific user occur, including paging. We refer to this 5G standards enhancement as “no SUPI-based paging.” If mobile UE roams back from 5G to a previous generation system, these new protections may not be available.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>以前の世代のセルラーシステムでは、加入者のページングに永続的または準永続的な ID が使われることが多く、サイバーセキュリティとプライバシーのリスクにさらされていました。本稿では、5G ネットワークがページングプロトコルから <em>Subscription Permanent Identifier（SUPI）</em>との関係を取り除くことで、この問題をどのように軽減したかを説明します。User Equipment（UE）のページングには一時 ID だけが使われ、特定のユーザーに関連する一定のイベント（ページングを含みます）が発生したときには、一時 ID の再割り当てが必須です。本稿では、この 5G 標準の強化を「SUPI に基づかないページング」と呼びます。モバイル UE が 5G から以前の世代のシステムにローミングで戻る場合、これらの新しい保護は利用できない可能性があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How does paging work?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+ページングの仕組み</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All generations of mobile networks alert the UE for incoming calls or messages by broadcasting a cleartext <em>paging message</em>, also known as a <em>paging alert</em>. The mobile network uses a predefined set of radio resources called a <em>paging channel</em> to send the paging alerts. Because there are many UEs registered to the network, paging alerts are distributed across the complete paging channel over several paging occasions (POs), which means that specific radio resources in time and frequency are used to target a certain group of registered UEs. The POs for the group of UEs repeat themselves with a periodicity called a <em>paging cycle</em>. In other words, the paging channel consists of several POs which repeat after each paging cycle.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>すべての世代のモバイルネットワークは、<em>ページングメッセージ</em>（<em>ページング通知</em>とも呼ばれます）を平文でブロードキャストすることで、着信の通話やメッセージを UE に知らせます。モバイルネットワークは、ページング通知を送るために、<em>ページングチャネル</em>と呼ばれる、あらかじめ定義された一組の無線リソースを使用します。ネットワークには多数の UE が登録されているため、ページング通知は、いくつかのページング機会（PO）にわたってページングチャネル全体に分散されます。つまり、時間と周波数における特定の無線リソースが、登録された UE の特定のグループを対象とするために使われます。UE のグループに対する PO は、<em>ページングサイクル</em>と呼ばれる周期で繰り返されます。言い換えると、ページングチャネルは複数の PO で構成され、それらはページングサイクルごとに繰り返されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This concept is illustrated in Figure 1 for one paging cycle. For simplicity, the paging channel is shown as a contiguous set of radio resources. However, these resources don’t need to be contiguous. In this example, PO1 is used to alert UEs 1, 2, and 3; PO2 is used to alert UE 4; PO4 is used to alert UE 5; and PO5 is used to alert UEs 6 and 7. All the UEs are monitoring their respective POs (solid or dashed lightning icons indicate that a page could potentially be transmitted to the UE), but only UEs 1, 5, and 7 are actually paged (shown as the solid yellow lightning icons; the dashed icons indicate a page could have arrived but it didn’t). Depending on the presence or absence of certain UEs in a given area, some POs, like PO3, may be unused in any paging cycle.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1 は、この概念を 1 回のページングサイクルについて示したものです。簡単にするため、ページングチャネルは連続した一組の無線リソースとして示しています。ただし、これらのリソースは連続している必要はありません。この例では、PO1 は UE 1、2、3 への通知に、PO2 は UE 4 への通知に、PO4 は UE 5 への通知に、PO5 は UE 6 と 7 への通知に使われます。すべての UE はそれぞれの PO を監視していますが（実線または破線の稲妻アイコンは、ページが UE に送信される可能性があることを示します）、実際にページングされるのは UE 1、5、7 だけです（黄色の実線の稲妻アイコンで示しています。破線のアイコンは、ページが届く可能性はあったが届かなかったことを示します）。ある地域に特定の UE が存在するかどうかによって、PO3 のように、どのページングサイクルでも使われない PO が生じる場合があります。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0003-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 656px"><img loading="lazy" decoding="async" src="assets/cswp-36d/p0003-drawing-01.png" alt="PDF原本のp.3にある図" width="984" height="400"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=3">原本 PDF p.3</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 1. Example paging scenario for seven UEs</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1. 7 台の UE に対するページングシナリオの例</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>It should be evident from the above example that both the network and a given UE should know which PO would be used for alerting that UE. In cellular networks, a PO is calculated based on the subscriber/UE identity. 5G networks do not associate subscribers by their names. Instead, they use a permanent identifier called the <em>Subscription Permanent Identifier (SUPI)</em> for managing each subscription. The SUPI is written into the <em>Subscriber Identity Module (SIM)</em> provided by the subscriber’s network operator. SUPI is the 5G equivalent of 4G’s <em>International Mobile Subscriber Identity (IMSI)</em>. During the connection process (also referred to as “registration” in technical specifications), a temporary identifier called the 5G Globally Unique Temporary UE Identity (5G-GUTI) is calculated by the network, then associated with and stored within the user equipment (UE) — the mobile device and its SIM. Figure 2 shows these subscriber or UE identities.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>上の例から、ある UE への通知にどの PO が使われるかを、ネットワークとその UE の両方が知っている必要があることは明らかでしょう。セルラーネットワークでは、PO は加入者／UE の識別情報に基づいて計算されます。5G ネットワークは、加入者を氏名で関連付けることはしません。代わりに、<em>Subscription Permanent Identifier（SUPI）</em>と呼ばれる永続識別子を使用して、各加入契約を管理します。SUPI は、加入者のネットワーク事業者が提供する <em>Subscriber Identity Module（SIM）</em>に書き込まれます。SUPI は、4G の <em>International Mobile Subscriber Identity（IMSI）</em>に相当する 5G の識別子です。接続の過程（技術仕様では「登録」とも呼ばれます）では、5G Globally Unique Temporary UE Identity（5G-GUTI）と呼ばれる一時識別子がネットワークによって計算され、その後、User Equipment（UE）、すなわちモバイルデバイスとその SIM に関連付けられ、そこに保存されます。図 2 は、これらの加入者または UE の識別情報を示します。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0004-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 656px"><img loading="lazy" decoding="async" src="assets/cswp-36d/p0004-drawing-01.png" alt="PDF原本のp.4にある図" width="984" height="354"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=4">原本 PDF p.4</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 2: Subscriber or UE-related identities</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 2: 加入者または UE に関連する識別情報</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>What’s the problem?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+何が問題か</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0011-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The mobile network distributes its paging alerts for all users in a predefined manner. To conserve its battery, a UE shuts off radio frequency activity when it is idle and turns the radio hardware on at its PO to check if any paging alert is addressed for it. In 3G and 4G networks, there were three primary weaknesses discovered around paging. These weaknesses introduced privacy implications for users/subscribers. For instance, paging could allow an attacker to infer a victim’s location based on the victim’s permanent identifier or to inject fabricated emergency alerts [1].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>モバイルネットワークは、すべてのユーザーへのページング通知を、あらかじめ定められた方法で配信します。UE はバッテリーを節約するため、アイドル状態のときは無線周波数の動作を停止し、自身の PO で無線ハードウェアを起動して、自分宛てのページング通知があるかどうかを確認します。3G および 4G のネットワークでは、ページングに関して主に 3 つの弱点が発見されました。これらの弱点は、ユーザー／加入者のプライバシーに影響を及ぼしました。たとえば、ページングによって、攻撃者が被害者の恒久識別子に基づいて被害者の位置を推測したり、偽の緊急警報を注入したりできる可能性がありました [1]。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">a.</span><span class="list-body">The PO was related to the subscriber’s permanent identifier (IMSI) based on a formula. This became a vulnerability because by listening to specific POs, one could infer the presence of a specific group of IMSIs/ UEs in that area.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">a.</span><span class="list-body">PO は、計算式に基づいて加入者の永続識別子（IMSI）と関係付けられていました。特定の PO を傍受することで、その地域に特定の IMSI／UE の集団が存在することを推測できたため、これは脆弱性となりました。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0012-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">b.</span><span class="list-body">For paging channel efficiency reasons, multiple UEs fall under the same PO. To uniquely identify a specific user, the paging alert would also contain the permanent identifier or shorter version of the temporary identifier as plaintext. In case of the former, one could directly know the presence of specific IMSIs/UEs in that area by decoding the cleartext paging alerts.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">b.</span><span class="list-body">ページングチャネルの効率上の理由から、複数の UE が同じ PO に割り当てられます。特定のユーザーを一意に識別するため、ページング通知には、永続識別子、または一時識別子の短縮版も平文で含まれていました。前者の場合、平文のページング通知を復号することで、その地域に特定の IMSI／UE が存在することを直接知ることができました。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0012-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">c.</span><span class="list-body">It was subsequently discovered that many networks did not refresh the temporary IDs often enough, which caused them to become quasi-permanent [2]. Again, one could infer the presence of specific UEs in that area by decoding the cleartext paging alerts.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">c.</span><span class="list-body">その後、多くのネットワークが一時 ID を十分な頻度で更新しておらず、そのため一時 ID が準永続的になっていたことが判明しました [2]。この場合も、平文のページング通知を復号することで、その地域に特定の UE が存在することを推測できました。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0012-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To summarize, before 5G the POs had a direct relationship with the permanent UE identity, and each broadcasted cleartext paging alert contained a permanent or quasi-permanent UE identity. This made the paging protocol vulnerable to attacks that could have severe repercussions, including privacy risks to users/subscribers.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>まとめると、5G より前は、PO は永続的な UE 識別情報と直接の関係があり、平文でブロードキャストされる各ページング通知には、永続的または準永続的な UE 識別情報が含まれていました。このため、ページングプロトコルは、ユーザー／加入者へのプライバシーリスクを含め、深刻な影響を及ぼしうる攻撃に対して脆弱でした。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How does “no SUPI-based paging” address the problem?</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+「SUPI に基づかないページング」は問題にどう対処するか</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Starting with 3GPP release 15 in 2019, 5G networks resolved the weaknesses as follows:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2019 年の 3GPP リリース 15 以降、5G ネットワークは次のようにこれらの弱点を解消しました。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0005-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">a.</span><span class="list-body">5G networks always determine paging timing based on a temporary identifier (called 5G-Serving Temporary Mobile Subscriber Identifier or 5G-S-TMSI). Note that 5G-S-TMSI is derived from 5G-GUTI, as explained in the next section.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">a.</span><span class="list-body">5G ネットワークは、常に一時識別子（5G-Serving Temporary Mobile Subscriber Identifier、略称 5G-S-TMSI）に基づいてページングのタイミングを決定します。なお、次の節で説明するように、5G-S-TMSI は 5G-GUTI から導出されます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0005-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">b.</span><span class="list-body">The paging alert contains the temporary identifier 5G-S-TMSI only.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">b.</span><span class="list-body">ページング通知には、一時識別子 5G-S-TMSI だけが含まれます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0005-b0003-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">c.</span><span class="list-body">The 5G standards require the network to reallocate or change the temporary identifier 5G-GUTI after each paging [3].</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">c.</span><span class="list-body">5G 標準は、ネットワークに対し、ページングのたびに一時識別子 5G-GUTI を再割り当てまたは変更することを要求しています [3]。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In other words, 5G does not have a SUPI-based relationship in either the paging occasion calculation or the paging alert contents. Now that there is no long-term association between paging and the UE identity, SUPI is no longer an effective threat vector to attack the paging protocol. This approach of limiting device identification protects user confidentiality and, by extension, user privacy [4].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>言い換えると、5G では、ページング機会の計算にもページング通知の内容にも、SUPI に基づく関係はありません。ページングと UE の識別情報との間に長期的な関連付けがなくなったため、SUPI は、もはやページングプロトコルを攻撃するための有効な脅威ベクトルではありません。デバイスの識別を制限するこの手法は、ユーザーの機密性を保護し、ひいてはユーザーのプライバシーを保護します [4]。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 3 is a simplified version of the 5G architecture that shows the architectural components involved in the paging, with all other components omitted. The UE comprises a SIM and a mobile handset. There is a wireless link between the UE and the Radio Access Network (RAN). On the other side, the RAN is connected to the Core Network (CN) via backhaul traffic transport. The green highlighted UE identifiers are shown either stored at the related component or flowing over the signaling paths. 5G-GUTI is managed by the Access and Mobility Management Function (AMF).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 3 は、ページングに関与するアーキテクチャコンポーネントを示し、ほかのコンポーネントをすべて省略した、5G アーキテクチャの簡略版です。UE は、SIM とモバイル端末で構成されます。UE と無線アクセスネットワーク（RAN）の間には無線リンクがあります。反対側では、RAN がバックホールのトラフィック伝送を介してコアネットワーク（CN）に接続されています。緑色で強調した UE 識別子は、関連するコンポーネントに保存されている状態、またはシグナリング経路上を流れる状態で示しています。5G-GUTI は、Access and Mobility Management Function（AMF）によって管理されます。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0006-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 651px"><img loading="lazy" decoding="async" src="assets/cswp-36d/p0006-drawing-01.png" alt="5G architecture components involved in paging: UE with SIM, wireless link to the RAN, backhaul traffic transport to the AMF in the 5G Core Network, showing where 5G-GUTI and 5G-S-TMSI are stored or sent, with legend" width="976" height="460"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=6">原本 PDF p.6</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 3. 5G architecture components involved in the paging capability</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 3. ページング機能に関与する 5G アーキテクチャコンポーネント</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How can I use “no SUPI-based paging?”</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+「SUPI に基づかないページング」の利用方法</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0015-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5G network functions compliant with 3GPP release 15 or later are required to implement no SUPI-based paging.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>3GPP リリース 15 以降に準拠する 5G ネットワーク機能は、SUPI に基づかないページングを実装しなければなりません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Network operators can coordinate with their 5G equipment vendors to verify that the paging protocol for UEs is not based on SUPI and the temporary IDs are reallocated as expected.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ネットワーク事業者は、5G 機器ベンダーと連携して、UE に対するページングプロトコルが SUPI に基づいていないこと、および一時 ID が期待どおりに再割り当てされていることを検証できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Organizations using 5G technologies should understand how this capability can mitigate cybersecurity and privacy risks and to check with their service provider to ensure that the paging protocol for UEs is as expected.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G 技術を利用する組織は、この機能がサイバーセキュリティとプライバシーのリスクをどのように軽減できるかを理解するとともに、サービスプロバイダーに確認して、UE に対するページングプロトコルが期待どおりであることを確かめるべきです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>What else should I know about “no SUPI-based paging?”</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+「SUPI に基づかないページング」に関するその他の留意点</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0018-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5G-S-TMSI is an important identifier to know in the paging context. In the paging and service request procedures, a shortened form of the 5G-GUTI, the 5G-S-TMSI, is used to enable more efficient radio signaling. If the UE has a valid 5G-GUTI, it also has a valid 5G-S-TMSI. This relationship is shown in Figure 4. Because 5G-S-TMSI has a direct relationship to 5G-GUTI, it changes/refreshes each time 5G-GUTI changes or is reallocated. AMF and the UE can derive the 5G-S-TMSI from the current 5G-GUTI. The UE stores the full 5G-GUTI locally. However, for the paging procedure, it calculates the paging occasion based on the derived 5G-S-TMSI and listens for the matching 5G-S-TMSI on the paging channel.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G-S-TMSI は、ページングに関して知っておくべき重要な識別子です。ページングとサービス要求の手順では、より効率的な無線シグナリングを可能にするために、5G-GUTI の短縮形である 5G-S-TMSI が使われます。UE が有効な 5G-GUTI を持っていれば、有効な 5G-S-TMSI も持っています。この関係を図 4 に示します。5G-S-TMSI は 5G-GUTI と直接の関係があるため、5G-GUTI が変更されるか再割り当てされるたびに、変更／更新されます。AMF と UE は、現在の 5G-GUTI から 5G-S-TMSI を導出できます。UE は、完全な 5G-GUTI をローカルに保存します。ただし、ページング手順では、導出した 5G-S-TMSI に基づいてページング機会を計算し、ページングチャネル上で一致する 5G-S-TMSI を待ち受けます。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0007-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 631px"><img loading="lazy" decoding="async" src="assets/cswp-36d/p0007-figure-01.png" alt="Structure of 5G-GUTI: MCC, MNC, AMF Identifier (AMF Region ID, AMF Set ID, AMF Pointer) and 5G-TMSI; 5G-S-TMSI consists of AMF Set ID, AMF Pointer and 5G-TMSI, with legend" width="958" height="608"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=7">原本 PDF p.7</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 4. 5G-S-TMSI structure</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 4. 5G-S-TMSI の構造</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Summary</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+まとめ</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5G standards have mitigated the UE paging-related cybersecurity and privacy risks of previous generations of cellular networks. The enhancement, which is referred as “No SUPI-based paging” in this white paper, ensures that permanent or quasi-permanent IDs are not used in the 5G paging protocol. Network operators and organizations using 5G technologies are encouraged to understand this enhancement and expect that if a UE roams back from 5G to a previous generation system, these new protections may not be available.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G 標準は、以前の世代のセルラーネットワークにおける UE のページング関連のサイバーセキュリティとプライバシーのリスクを軽減しました。本ホワイトペーパーで「SUPI に基づかないページング」と呼ぶこの強化により、5G のページングプロトコルでは永続的または準永続的な ID が使われないことが保証されます。ネットワーク事業者と 5G 技術を利用する組織には、この強化について理解し、UE が 5G から以前の世代のシステムにローミングで戻る場合、これらの新しい保護が利用できない可能性があることを想定しておくことが推奨されます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Additional Technical Details</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+追加の技術詳細</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The rest of this white paper is intended for readers seeking more in-depth knowledge of “no SUPI-based paging” functionality. The technical information presented here is implemented and observed in the NCCoE 5G Cybersecurity testbed.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本ホワイトペーパーの以降の部分は、「SUPI に基づかないページング」の機能についてより深い知識を求める読者を対象としています。ここで示す技術情報は、NCCoE 5G Cybersecurity テストベッドで実装し、観察したものです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For background information on the NCCoE 5G Cybersecurity project, including the architecture and components of the 5G standalone network built within the demonstration lab environment, see NIST SP 1800-33 Volume B, 5G Cybersecurity, Approach, Architecture, and Security Characteristics [5].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>実証ラボ環境内に構築した 5G スタンドアロンネットワークのアーキテクチャとコンポーネントを含む、NCCoE 5G Cybersecurity プロジェクトの背景情報については、NIST SP 1800-33 Volume B, 5G Cybersecurity, Approach, Architecture, and Security Characteristics [5] を参照してください。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How mobile operators can validate their “no SUPI-based paging”</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+モバイル事業者が「SUPI に基づかないページング」を検証する方法</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The mobile operators must make sure that their deployments are validated against the UE paging protocol described in the 3GPP standards (Release 15+).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>モバイル事業者は、自社の展開が、3GPP 標準（リリース 15 以降）に記述された UE ページングプロトコルに照らして検証されていることを確認しなければなりません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Confirming that “no SUPI-based paging” is occurring as expected</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+「SUPI に基づかないページング」が期待どおりに行われていることの確認</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For this project, the NCCoE 5G demonstration network was configured to emulate some scenarios where paging was triggered at the core network. Protection was verified by using network taps and tools to look at the contents of specific protocol messages flowing across different interfaces. The overall scenario is as described below (see Figure 5). This is an example sequence of different scenarios triggered during our lab test; however, these could be independently triggered in another order. Note that for brevity, the message sequence chart omits some intermediate steps like mutual authentication and key agreement between the UE and core network. It also skips showing the intermediate Radio Resource Control (RRC) connection establishment/release between the UE and the RAN node, i.e., gNB (the RRC connection is needed to transport the messages between the UE and core network via the RAN). Also, multiple instances of the same scenario are shown only once. The term “Temporary ID” is used to imply either 5G-GUTI or 5G-S-TMSI, depending on the procedure.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このプロジェクトでは、コアネットワークでページングがトリガーされるいくつかのシナリオを模擬するように、NCCoE の 5G 実証ネットワークを設定しました。保護は、ネットワークタップとツールを使い、さまざまなインターフェースを流れる特定のプロトコルメッセージの内容を調べることで検証しました。全体のシナリオは以下のとおりです（図 5 を参照）。これは、ラボ試験中にトリガーしたさまざまなシナリオを実行した一連の例です。ただし、これらのシナリオは別の順序で個別にトリガーすることもできます。なお、簡潔にするため、メッセージシーケンスチャートでは、UE とコアネットワークの間の相互認証と鍵合意など、いくつかの中間ステップを省略しています。また、UE と RAN ノード、すなわち gNB との間で行われる中間的な無線リソース制御（RRC）接続の確立／解放も示していません（RAN を介して UE とコアネットワークの間でメッセージを運ぶには RRC 接続が必要です）。また、同じシナリオが複数回発生する場合も、1 回だけ示しています。「一時 ID」という用語は、手順に応じて 5G-GUTI または 5G-S-TMSI のいずれかを意味します。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Step 1: The UE (Samsung S22) camps (does cell selection) on gNB.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 1：UE（Samsung S22）が gNB に在圏します（セル選択を行います）。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0008-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 2 to 3: UE does “initial registration” with the core network via gNB. It uses the encrypted version of SUPI, namely SUCI, in the registration request. A Temporary ID is allocated by AMF and provided to the UE.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 2～3：UE が、gNB を介してコアネットワークへの「初期登録」を行います。登録要求では、SUPI を暗号化したもの、すなわち SUCI を使用します。AMF が一時 ID を割り当て、UE に提供します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0008-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 4 to 6: At the expiry of the periodic registration update timer at UE, it does another registration. This time the type of registration is “periodic registration updating” and the Temporary ID is used for identification. A new Temporary ID is allocated by AMF and provided to the UE.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 4～6：UE の定期登録更新タイマーが満了すると、UE はもう一度登録を行います。このときの登録の種類は「定期登録更新」であり、識別には一時 ID が使われます。AMF が新しい一時 ID を割り当て、UE に提供します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0008-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 7 to 9: Some UE application triggers uplink data activity. The UE sends a “High priority access” Service Request to the core. A new Temporary ID is allocated by AMF and provided to the UE.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 7～9：UE 上のあるアプリケーションが、アップリンクのデータ通信を発生させます。UE は、「High priority access（高優先度アクセス）」の Service Request をコアに送ります。AMF が新しい一時 ID を割り当て、UE に提供します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0008-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Steps 10 to 13: Due to a mobile terminated service (like incoming call), paging is required by the core network. The AMF pages the UE via gNB. The UE responds to paging with a “Mobile terminated services” Service Request. A new Temporary ID is allocated by AMF and provided to the UE.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">ステップ 10～13：移動機着信サービス（着信通話など）のために、コアネットワークによるページングが必要になります。AMF は、gNB を介して UE をページングします。UE は、「Mobile terminated services（移動機着信サービス）」の Service Request でページングに応答します。AMF が新しい一時 ID を割り当て、UE に提供します。</span></p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0009-b0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 589px"><img loading="lazy" decoding="async" src="assets/cswp-36d/p0009-figure-01.png" alt="Message sequence among UE, gNB (RAN), AMF and other network functions (Core) in 13 steps: initial registration, periodic registration, service request and paging, with the Temporary ID allocated or reallocated at steps 3, 6, 9 and 13" width="896" height="1009"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=9">原本 PDF p.9</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 5. Paging scenario</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 5. ページングのシナリオ</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 6 shows the packet log captured with Wireshark at gNB. The timestamps 163.13 to 163.66s correspond to steps 2 to 3 (initial registration). Steps 4 to 6 (periodic registration) correspond to the timestamps 944.90 to 944.91s. Steps 7 to 9 (service request) correspond to the timestamps 1006.2 to 1006.4s. Finally, steps 10 to 13 (paging) correspond to the timestamps 1125.4 to 1126.2s. The last column shows the 5G-TMSI value used in the corresponding transaction. A value change from the previous rows indicates the temporary ID reallocation. Notice that here the temporary IDs are sequential in this AMF implementation and somewhat predictable because we have a single UE connecting to the network. However, in practice the reallocated values for a specific UE will be difficult to track because hundreds of UEs are connecting to the live network randomly and these values are distributed among them.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 6 は、gNB で Wireshark を使って取得したパケットログを示します。タイムスタンプ 163.13～163.66 秒は、ステップ 2～3（初期登録）に対応します。ステップ 4～6（定期登録）はタイムスタンプ 944.90～944.91 秒、ステップ 7～9（サービス要求）はタイムスタンプ 1006.2～1006.4 秒に対応します。最後に、ステップ 10～13（ページング）はタイムスタンプ 1125.4～1126.2 秒に対応します。最後の列には、対応するトランザクションで使われた 5G-TMSI の値が示されています。前の行から値が変化していれば、一時 ID が再割り当てされたことを示します。この AMF の実装では一時 ID が連番になっており、ネットワークに接続する UE が 1 台だけなので、ある程度予測可能であることに注意してください。しかし実際には、稼働中のネットワークには数百台の UE がランダムに接続し、これらの値がそれらの UE に分配されるため、特定の UE に再割り当てされた値を追跡するのは困難です。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0010-b0002" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 648px"><img loading="lazy" decoding="async" src="assets/cswp-36d/p0010-figure-01.png" alt="Wireshark packet log with columns Time, Source, Destination, procedureCode, Message type, Registration or service type, Type of identity and 5G-TMSI; the 5G-TMSI value changes from 3250586114 to 3250586117" width="983" height="282"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=10">原本 PDF p.10</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Figure 6. Wireshark packet log at gNB</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 6. gNB における Wireshark のパケットログ</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] Singla A, Hussain SR, Chowdhury O, Bertino E, Li N (2020), Protecting the 4G and 5G Cellular Paging Protocols against Security and Privacy Attacks. <em>Proceedings on Privacy Enhancing Technologies 2020</em> (Privacy Enhancing Technologies Symposium), 2020, pp. 126-142. https://doi.org/10.2478/popets-2020-0008</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] Singla A, Hussain SR, Chowdhury O, Bertino E, Li N (2020), Protecting the 4G and 5G Cellular Paging Protocols against Security and Privacy Attacks. <em>Proceedings on Privacy Enhancing Technologies 2020</em> (Privacy Enhancing Technologies Symposium), 2020, pp. 126-142. https://doi.org/10.2478/popets-2020-0008</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] Hong B, Bae S, Kim Y (2018), GUTI Reallocation Demystified: Cellular Location Tracking with Changing Temporary Identifier. <em>Network and Distributed Systems Security (NDSS) Symposium 2018</em> (NDSS Symposium, San Diego, CA, USA). http://dx.doi.org/10.14722/ndss.2018.23349</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] Hong B, Bae S, Kim Y (2018), GUTI Reallocation Demystified: Cellular Location Tracking with Changing Temporary Identifier. <em>Network and Distributed Systems Security (NDSS) Symposium 2018</em> (NDSS Symposium, San Diego, CA, USA). http://dx.doi.org/10.14722/ndss.2018.23349</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] Bartock M, Cichonski J, Souppaya M, Scarfone K, Grayeli P, Sharma S (2026) Reallocation of Temporary Identities (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) 36C. https://doi.org/10.6028/NIST.CSWP.36C</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] Bartock M, Cichonski J, Souppaya M, Scarfone K, Grayeli P, Sharma S (2026) Reallocation of Temporary Identities (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) 36C. https://doi.org/10.6028/NIST.CSWP.36C</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] P. K. Nakarmi (2019), <em>Fighting IMSI catchers: A look at 5G cellular paging privacy.</em> Available at https://www.ericsson.com/en/blog/2019/5/fighting-imsi-catchers-5g-cellular-paging-privacy</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] P. K. Nakarmi (2019), <em>Fighting IMSI catchers: A look at 5G cellular paging privacy.</em> 入手先: https://www.ericsson.com/en/blog/2019/5/fighting-imsi-catchers-5g-cellular-paging-privacy</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[5] Bartock M, Cichonski J, Souppaya M, Dey S, Grayeli P, Mulugeta B, Sharma S, Teague C, Scarfone K, Righi S, Ramalingam M, Rhea P, Santharam M, Mosley R, Ungureanu B, Patel J, Wan T, Romness P, Hyatt M, Lebel L, Carroll D, Orrin S, Brown L, Zhou Y, Piggott C, Jones M, Yeh M, Atkinson G, Eustace D, Wenger B, Morgan S, Balmakhtar M, Schumacher G (2022) 5G Cybersecurity. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 1800-33B. Available at https://www.nccoe.nist.gov/sites/default/files/2022-04/nist-5G-sp1800-33b-preliminary-draft.pdf</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[5] Bartock M, Cichonski J, Souppaya M, Dey S, Grayeli P, Mulugeta B, Sharma S, Teague C, Scarfone K, Righi S, Ramalingam M, Rhea P, Santharam M, Mosley R, Ungureanu B, Patel J, Wan T, Romness P, Hyatt M, Lebel L, Carroll D, Orrin S, Brown L, Zhou Y, Piggott C, Jones M, Yeh M, Atkinson G, Eustace D, Wenger B, Morgan S, Balmakhtar M, Schumacher G (2022) 5G Cybersecurity. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) 1800-33B. 入手先: https://www.nccoe.nist.gov/sites/default/files/2022-04/nist-5G-sp1800-33b-preliminary-draft.pdf</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Certain commercial equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such identification does not imply recommendation or endorsement of any product or service by NIST, nor does it imply that the materials or equipment identified are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、実験手順を十分に特定するため、商用または非商用の機器、装置、ソフトウェア、または資材を特定しています。こうした特定は、NIST がいかなる製品やサービスも推奨または保証することを意味するものではなく、また、特定された資材や機器がその目的にとって必ずしも最良のものであることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>NIST Technical Series Policies</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+NIST 技術シリーズのポリシー</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Copyright, Use, and Licensing Statements<br>NIST Technical Series Publication Identifier Syntax</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著作権、使用、およびライセンスに関する声明<br>NIST 技術シリーズ刊行物の識別子の構文</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Author ORCID iDs</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+著者の ORCID iD</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Michael Bartock: 0000-0003-0875-4555<br>Jeffrey Cichonski: 0009-0006-1137-2549<br>Karen Kent: 0000-0001-6334-9486<br>Murugiah Souppaya: 0000-0002-8055-8527</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Michael Bartock: 0000-0003-0875-4555<br>Jeffrey Cichonski: 0009-0006-1137-2549<br>Karen Kent: 0000-0001-6334-9486<br>Murugiah Souppaya: 0000-0002-8055-8527</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How to Cite this NIST Technical Series Publication:</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+本 NIST 技術シリーズ刊行物の引用方法：</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Bartock M, Cichonski J, Souppaya M, Kent K, Grayeli P, Sharma S. (2026) No SUPI-Based Paging: Applying 5G Cybersecurity and Privacy Capabilities. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 36D. https://doi.org/10.6028/NIST.CSWP.36D</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Bartock M, Cichonski J, Souppaya M, Kent K, Grayeli P, Sharma S. (2026) No SUPI-Based Paging: Applying 5G Cybersecurity and Privacy Capabilities. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 36D. https://doi.org/10.6028/NIST.CSWP.36D</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Submit Comments</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+コメントの送付先</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5g-security@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5g-security@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology<br>Attn: Applied Cybersecurity Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 2000)<br>Gaithersburg, MD 20899-2000</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology<br>Attn: Applied Cybersecurity Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 2000)<br>Gaithersburg, MD 20899-2000</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Additional Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+追加情報</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additional information about this publication is available at https://www.nccoe.nist.gov/5g-cybersecurity, including related content, potential updates, and document history.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物に関する追加情報（関連コンテンツ、更新の可能性、文書の履歴を含みます）は、https://www.nccoe.nist.gov/5g-cybersecurity で入手できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All comments are subject to release under the Freedom of Information Act (FOIA).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>すべてのコメントは、情報公開法（FOIA）に基づいて公開される場合があります。</p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36D.pdf">National Institute of Standards and Technology, CSWP 36D</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 36D";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
