@@ -1,0 +1,1638 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 31 は、2024年に公開された『重要 AI システムのためのプロキシによる妥当性確認および検証』で、直接テストすることが難しい重要 AI システムの検証手法を扱うホワイトペーパーです。類似性の高いプロキシシステムを特定または構築し、リスクレベルの評価から類似性テスト、誤用ケースのテストに至る 5 つのフェーズで検証するプロセスを説明しています。">
+  <title>重要 AI システムのためのプロキシによる妥当性確認および検証：プロキシ設計プロセス | NIST CSWP 31 | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+<label class="toc-show-all"><input type="checkbox" id="toc-show-all"> 深い階層も表示（1 件）</label>    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0002" title="Proxy Validation and Verification for Critical AI Systems" data-search="重要 ai システムのためのプロキシによる妥当性確認および検証 proxy validation and verification for critical ai systems">重要 AI システムのためのプロキシによる妥当性確認および検証</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0002" title="NIST Technical Series Policies" data-search="nist テクニカルシリーズのポリシー nist technical series policies">NIST テクニカルシリーズのポリシー</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0003" title="Publication History" data-search="刊行履歴 publication history">刊行履歴</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0004" title="How to Cite this NIST Technical Series Publication:" data-search="この nist テクニカルシリーズ刊行物の引用方法: how to cite this nist technical series publication:">この NIST テクニカルシリーズ刊行物の引用方法:</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0005" title="Author ORCID iDs" data-search="著者の orcid id author orcid ids">著者の ORCID iD</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0006" title="Contact Information" data-search="連絡先 contact information">連絡先</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0008" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Abstract" data-search="概要 abstract">概要</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0003" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0001" title="Table of Contents" data-search="目次 table of contents">目次</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0013" title="List of Tables" data-search="表一覧 list of tables">表一覧</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0017" title="List of Figures" data-search="図一覧 list of figures">図一覧</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0001" title="Executive Summary" data-search="エグゼクティブサマリー executive summary">エグゼクティブサマリー</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0006-b0001" title="1. Introduction" data-search="1. はじめに 1. introduction">1. はじめに</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0006-b0005" title="1.1. Background" data-search="1.1. 背景 1.1. background">1.1. 背景</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0007-b0001" title="2. CAIS Validation and Verification Process — 5 phases" data-search="2. cais の妥当性確認および検証プロセス — 5 つのフェーズ 2. cais validation and verification process — 5 phases">2. CAIS の妥当性確認および検証プロセス — 5 つのフェーズ</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0007-b0005" title="2.1. Phase 1: Assess CAIS Risk Level" data-search="2.1. フェーズ 1：cais のリスクレベルの評価 2.1. phase 1: assess cais risk level">2.1. フェーズ 1：CAIS のリスクレベルの評価</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0007-b0007" title="Critical Infrastructure Sectors" data-search="重要インフラ分野 critical infrastructure sectors">重要インフラ分野</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0008-b0012" title="2.2. Phase 2: System Evaluation to Find Proxy Equivalents" data-search="2.2. フェーズ 2：プロキシ等価物を見つけるためのシステム評価 2.2. phase 2: system evaluation to find proxy equivalents">2.2. フェーズ 2：プロキシ等価物を見つけるためのシステム評価</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0009-b0010" title="2.2.1. Physical Operational Environment" data-search="2.2.1. 物理的な運用環境 2.2.1. physical operational environment">2.2.1. 物理的な運用環境</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0009-b0012" title="2.2.2. Application Purpose" data-search="2.2.2. アプリケーションの目的 2.2.2. application purpose">2.2.2. アプリケーションの目的</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0010-b0003" title="2.2.3. Operational Characteristics" data-search="2.2.3. 運用特性 2.2.3. operational characteristics">2.2.3. 運用特性</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0010-b0010" title="2.2.4. AI/ML Development Algorithms" data-search="2.2.4. ai/ml 開発アルゴリズム 2.2.4. ai/ml development algorithms">2.2.4. AI/ML 開発アルゴリズム</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0011-b0003" title="2.2.5. AI/ML Development Techniques" data-search="2.2.5. ai/ml 開発手法 2.2.5. ai/ml development techniques">2.2.5. AI/ML 開発手法</a>
+      <a class="toc-item toc-depth-4" href="#pdf-p0011-b0005" title="2.2.5.1. Flexibility of the Proposed Taxonomy" data-search="2.2.5.1. 提案する分類体系の柔軟性 2.2.5.1. flexibility of the proposed taxonomy">2.2.5.1. 提案する分類体系の柔軟性</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0011-b0007" title="2.2.6. CAIS and Proxy Taxonomy Template" data-search="2.2.6. cais とプロキシの分類体系テンプレート 2.2.6. cais and proxy taxonomy template">2.2.6. CAIS とプロキシの分類体系テンプレート</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0012-b0003" title="2.3. Phase 3: CAIS/Proxy Similarity Testing" data-search="2.3. フェーズ 3：cais／プロキシの類似性テスト 2.3. phase 3: cais/proxy similarity testing">2.3. フェーズ 3：CAIS／プロキシの類似性テスト</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0013-b0002" title="2.4. Phase 4: Misuse Cases for Further Testing" data-search="2.4. フェーズ 4：追加テストのための誤用ケース 2.4. phase 4: misuse cases for further testing">2.4. フェーズ 4：追加テストのための誤用ケース</a>
+      <a class="toc-item toc-depth-2" href="#pdf-p0014-b0004" title="2.5. Phase 5: Proxy Misuse Case Testing" data-search="2.5. フェーズ 5：プロキシの誤用ケースのテスト 2.5. phase 5: proxy misuse case testing">2.5. フェーズ 5：プロキシの誤用ケースのテスト</a>
+      <a class="toc-item toc-depth-3" href="#pdf-p0015-b0001" title="References" data-search="参考文献 references">参考文献</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0016-b0001" title="Appendix A. Glossary" data-search="付録 a. 用語集 appendix a. glossary">付録 A. 用語集</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2024-09-26</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 31 日本語訳</span><span class="doc-panel-title" lang="en">Proxy Validation and Verification for Critical AI Systems: A Proxy Design Process</span></h1>
+<p class="doc-panel-title-ja">重要 AI システムのためのプロキシによる妥当性確認および検証：プロキシ設計プロセス</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/31/proxy-validation-and-verification-for-cais/final">https://csrc.nist.gov/pubs/cswp/31/proxy-validation-and-verification-for-cais/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.31">https://doi.org/10.6028/NIST.CSWP.31</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 31 は、2024年に公開された『重要 AI システムのためのプロキシによる妥当性確認および検証』で、直接テストすることが難しい重要 AI システムの検証手法を扱うホワイトペーパーです。類似性の高いプロキシシステムを特定または構築し、リスクレベルの評価から類似性テスト、誤用ケースのテストに至る 5 つのフェーズで検証するプロセスを説明しています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Cybersecurity White Paper<br>NIST CSWP 31</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティ ホワイトペーパー<br>NIST CSWP 31</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Proxy Validation and Verification for Critical AI Systems</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+重要 AI システムのためのプロキシによる妥当性確認および検証</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>A Proxy Design Process</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>プロキシ設計プロセス</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Phillip Laplante<br>Joanna DeFranco<br>Rick Kuhn<br>Jeff Voas<br>Computer Security Division<br>Information Technology Laboratory</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Phillip Laplante<br>Joanna DeFranco<br>Rick Kuhn<br>Jeff Voas<br>Computer Security Division<br>Information Technology Laboratory</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Mohamad Kassab<br>Engineering Division<br>Penn State University</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Mohamad Kassab<br>Engineering Division<br>Penn State University</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from:<br>https://doi.org/10.6028/NIST.CSWP.31</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物は次の URL から無料で入手できます：<br>https://doi.org/10.6028/NIST.CSWP.31</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>September 26, 2024</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2024年9月26日</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Certain commercial entities, equipment, or materials may be identified in this document in order to describe an experimental procedure or concept adequately. Such identification is not intended to imply recommendation or endorsement by the National Institute of Standards and Technology (NIST), nor is it intended to imply that the entities, materials, or equipment are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本書では、実験手順や概念を適切に説明するため、特定の商業団体、機器、または資材を挙げている場合があります。こうした記載は、米国国立標準技術研究所（NIST）による推奨または支持を意味するものではなく、記載された団体、資材、または機器がその目的に利用できるものの中で必ずしも最良であることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>NIST Technical Series Policies</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+NIST テクニカルシリーズのポリシー</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Copyright, Use, and Licensing Statements<br>NIST Technical Series Publication Identifier Syntax</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著作権、利用、およびライセンスに関する声明<br>NIST テクニカルシリーズ刊行物の識別子の構文</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Publication History</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+刊行履歴</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Approved by the NIST Editorial Review Board on 2024-09-03</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2024-09-03 に NIST 編集審査委員会（Editorial Review Board）が承認</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How to Cite this NIST Technical Series Publication:</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+この NIST テクニカルシリーズ刊行物の引用方法:</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Laplante P, DeFranco J, Kuhn R, Voas J, Kassab M (2023) Proxy Validation and Verification for Critical AI Systems: A Proxy Design Process. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 31. https://doi.org/10.6028/NIST.CSWP.31</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Laplante P, DeFranco J, Kuhn R, Voas J, Kassab M (2023) Proxy Validation and Verification for Critical AI Systems: A Proxy Design Process. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 31. https://doi.org/10.6028/NIST.CSWP.31</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Author ORCID iDs</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+著者の ORCID iD</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Phillip Laplante: 0000-0002-0415-271X<br>Joanna DeFranco: 0000-0001-8966-5532<br>Rick Kuhn: 0000-0003-0050-1596<br>Jeff Voas: 0000-0003-1139-3690<br>Mohamad Kassab: 0000-0002-3647-8511</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Phillip Laplante: 0000-0002-0415-271X<br>Joanna DeFranco: 0000-0001-8966-5532<br>Rick Kuhn: 0000-0003-0050-1596<br>Jeff Voas: 0000-0003-1139-3690<br>Mohamad Kassab: 0000-0002-3647-8511</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Contact Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+連絡先</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0006-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>cswp-31-comments@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>cswp-31-comments@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology<br>Attn: Computer Security Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 8930) Gaithersburg, MD 20899-8930</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology<br>Attn: Computer Security Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 8930) Gaithersburg, MD 20899-8930</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Additional Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+追加情報</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additional information about this publication is available at https://csrc.nist.gov/publications/cswp, including related content, potential updates, and document history.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物に関する追加情報（関連コンテンツ、更新の可能性、文書の履歴を含む）は、https://csrc.nist.gov/publications/cswp で入手できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All comments are subject to release under the Freedom of Information Act (FOIA).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>寄せられたコメントはすべて、情報自由法（FOIA）に基づく公開の対象となります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+概要</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This white paper describes a five-phase process that includes identifying or building proxy systems that have high similarity to a critical AI system (CAIS), representing a kind of validation, and verifying the proxy by creating and testing both use and misuse cases of each proxy against its CAIS.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本ホワイトペーパーは、重要 AI システム（CAIS）と高い類似性をもつプロキシシステムを特定または構築し（一種の妥当性確認に当たります）、各プロキシについて、その CAIS に対するユースケースと誤用ケースの両方を作成してテストすることで、プロキシを検証する、5 つのフェーズからなるプロセスを説明します。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>artificial intelligence; critical systems; critical AI system; validation and verification testing.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>人工知能、重要システム、重要 AI システム、妥当性確認および検証のテスト。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Table of Contents</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+目次</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0005-b0001">Executive Summary</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0005-b0001">エグゼクティブサマリー</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0006-b0001">1. Introduction</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0006-b0001">1. はじめに</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0006-b0005">1.1. Background</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0006-b0005">1.1. 背景</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-multi" id="pdf-p0004-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link ptoc-line ptoc-line-depth-1" href="#pdf-p0007-b0001">2. CAIS Validation and Verification Process —</a><span class="ptoc-text ptoc-line ptoc-line-depth-1">5 phases</span></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link ptoc-line ptoc-line-depth-1" href="#pdf-p0007-b0001">2. CAIS の妥当性確認および検証プロセス —</a><span class="ptoc-text ptoc-line ptoc-line-depth-1">5 つのフェーズ</span></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0007-b0005">2.1. Phase 1: Assess CAIS Risk Level</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0007-b0005">2.1. フェーズ 1：CAIS のリスクレベルの評価</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0004-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0008-b0012">2.2. Phase 2: System Evaluation to Find Proxy Equivalents</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0008-b0012">2.2. フェーズ 2：プロキシ等価物を見つけるためのシステム評価</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-3" id="pdf-p0004-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0009-b0010">2.2.1. Physical Operational Environment</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0009-b0010">2.2.1. 物理的な運用環境</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-3" id="pdf-p0004-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0009-b0012">2.2.2. Application Purpose</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0009-b0012">2.2.2. アプリケーションの目的</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-3" id="pdf-p0004-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0010-b0003">2.2.3. Operational Characteristics</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0010-b0003">2.2.3. 運用特性</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-3" id="pdf-p0004-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0010-b0010">2.2.4. AI/ML Development Algorithms</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0010-b0010">2.2.4. AI/ML 開発アルゴリズム</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-3" id="pdf-p0004-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0011-b0003">2.2.5. AI/ML Development Techniques</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0011-b0003">2.2.5. AI/ML 開発手法</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-3" id="pdf-p0004-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0011-b0007">2.2.6. CAIS and Proxy Taxonomy Template</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0011-b0007">2.2.6. CAIS とプロキシの分類体系テンプレート</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0010-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0012-b0003">2.3. Phase 3: CAIS/Proxy Similarity Testing</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0012-b0003">2.3. フェーズ 3：CAIS／プロキシの類似性テスト</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0010-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0013-b0002">2.4. Phase 4: Misuse Cases for Further Testing</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0013-b0002">2.4. フェーズ 4：追加テストのための誤用ケース</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-2" id="pdf-p0004-b0010-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0014-b0004">2.5. Phase 5: Proxy Misuse Case Testing</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0014-b0004">2.5. フェーズ 5：プロキシの誤用ケースのテスト</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0015-b0001">References</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0015-b0001">参考文献</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0016-b0001">Appendix A. Glossary</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0016-b0001">付録 A. 用語集</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>List of Tables</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+表一覧</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0011-b0009">Table 1. Example CAIS template use</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0011-b0009">表 1. CAIS テンプレートの使用例</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0012-b0001">Table 2. Example matching proxies</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0012-b0001">表 2. 対応するプロキシの例</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0014-b0002">Table 3. Misuse case and criticality level for the robot weed killer</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0014-b0002">表 3. ロボット除草機の誤用ケースと重要度レベル</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>List of Figures</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+図一覧</h3>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0007-b0004">Fig. 1. The 5 phases of the CAIS validation and verification process</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0007-b0004">図 1. CAIS の妥当性確認および検証プロセスの 5 つのフェーズ</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0009-b0009">Fig. 2. CAIS taxonomy proposed in [1]</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0009-b0009">図 2. [1] で提案された CAIS 分類体系</a></p>        </div>
+      </section>
+      <section class="row pair paragraph ptoc ptoc-depth-1" id="pdf-p0004-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><a class="ptoc-link" href="#pdf-p0013-b0001">Fig. 3. CAIS/Proxy similarity testing</a></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><a class="ptoc-link" href="#pdf-p0013-b0001">図 3. CAIS／プロキシの類似性テスト</a></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Executive Summary</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+エグゼクティブサマリー</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This white paper suggests that prior testing artifacts from similar artificial intelligence (AI) systems can be reused for new AI software. Testing AI and machine learning software is difficult, and applying prior testing results from similar systems as a proxy would be a significant research advance.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本ホワイトペーパーは、類似する人工知能（AI）システムの過去のテスト成果物を、新しい AI ソフトウェアに再利用できることを示唆します。AI および機械学習のソフトウェアのテストは困難であり、類似システムの過去のテスト結果をプロキシとして適用することは、研究上の大きな前進となります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>1. Introduction</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+1. はじめに</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The goal of this work is to increase trust in critical AI systems (CAISs) through proxy verification and validation. In a CAIS, executing certain test cases is not always possible, such as when a test case could expose testers and the public to significant harm, when an operational profile is extremely difficult or impossible to arrange, or when the costs of such testing are prohibitively high for an extremely low likelihood scenario. In these situations, it may be appropriate to use a non-critical equivalent or proxy system to model the extreme cases in a way that imbues confidence in the scenarios [1].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本作業の目標は、プロキシによる検証および妥当性確認を通じて、重要 AI システム（CAIS）への信頼を高めることです。CAIS では、特定のテストケースの実行が常に可能とは限りません。たとえば、テストケースがテスト担当者や一般の人々を重大な危害にさらすおそれがある場合、運用プロファイルを整えることがきわめて困難または不可能な場合、発生可能性がきわめて低いシナリオに対するテストの費用が法外に高い場合などです。このような状況では、非重要な等価システム、すなわちプロキシシステムを用いて、そのシナリオに対する確信をもたらす形で極端なケースをモデル化することが適切な場合があります [1]。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To address this need, this work describes a five-phase process that includes identifying or building proxy systems that have high similarity to a CAIS, representing a kind of validation and verification (V&amp;V) of the proxy by creating and testing both use and misuse cases of each proxy against its CAIS. This notion of V&amp;V results from “similar” systems to a different system is novel. The key to success is the ability to demonstrate and measure “similarity.”</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このニーズに対応するため、本作業では、CAIS と高い類似性をもつプロキシシステムを特定または構築し、各プロキシについて、その CAIS に対するユースケースと誤用ケースの両方を作成してテストすることで、プロキシの検証および妥当性確認（V&amp;V）を行う、5 つのフェーズからなるプロセスを説明します。「類似」システムから別のシステムへの V&amp;V の結果を得るというこの考え方は、新規性があります。成功の鍵は、「類似性」を示し、測定できることです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>In some respects, this framework is similar to the problem of transfer learning, where a model trained on one data set for a particular environment is used in a different environment or when its use environment changes. A notable difference between proxy V&amp;V and transfer learning is that both the model and the environment may differ in the proxy V&amp;V case. Both frameworks share the need for measures of similarity, and such measures have been the subject of research in transfer learning [2]. Statistical and other measures from transfer learning can be used to quantify similarities and differences between data sets that contain examples of elements in the environment with values assigned to attributes. Measures can be used to quantify the degree to which examples in one class or category differ from examples in another class, such as the presence or absence of values and the magnitude of attribute value differences between two or more classes. Such measures could be adapted to the proxy V&amp;V problem to compute similarities between different models and their use environments.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>この枠組みは、ある点で転移学習の問題に似ています。転移学習では、特定の環境向けの 1 つのデータセットで訓練されたモデルを、別の環境で、またはその使用環境が変化したときに使用します。プロキシ V&amp;V と転移学習の顕著な違いは、プロキシ V&amp;V ではモデルと環境の両方が異なりうる点です。どちらの枠組みにも類似性の尺度が必要であり、そうした尺度は転移学習で研究されてきました [2]。転移学習の統計的その他の尺度を用いると、環境内の要素の例に属性値が割り当てられたデータセット間の類似点と相違点を定量化できます。尺度を用いて、あるクラスまたはカテゴリの例が別のクラスの例とどの程度異なるかを定量化することもできます。たとえば、値の有無や、2 つ以上のクラス間の属性値の差の大きさです。こうした尺度は、異なるモデルとその使用環境の間の類似性を計算するために、プロキシ V&amp;V の問題へ適用できる可能性があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0006-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>1.1. Background</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+1.1. 背景</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0006-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Special Publication (SP) 800-37r2 (Revision 2), Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy [3], describes a process that integrates trustworthiness characteristics (e.g., security, privacy); emphasizes continual test, evaluation, verification, and validation (TEVV); and promotes cyber supply chain risk management across the life cycles of AI systems. System requirements validation and testing are important aspects of any development life cycle model, particularly for critical infrastructure systems. The processes described herein are intended to support and augment other validation and testing processes that align with the Risk Management Framework.</p><details class="source-image"><summary>原本PDFの抜粋画像</summary><img loading="lazy" decoding="async" src="assets/cswp-31/p0006-table-01.png" alt="原本 PDF p.6 の画像抜粋" width="928" height="265"></details><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=6">原本 PDF p.6</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST Special Publication（SP）800-37r2（Revision 2）、Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy [3] は、信頼性の特性（たとえば、セキュリティ、プライバシー）を統合し、継続的なテスト、評価、検証、妥当性確認（TEVV）を重視し、AI システムのライフサイクル全体にわたるサイバーサプライチェーンリスク管理を促進するプロセスを説明しています。システム要件の妥当性確認とテストは、どのような開発ライフサイクルモデルにおいても、とくに重要インフラのシステムにとって重要な側面です。本書で説明するプロセスは、リスク管理フレームワークに沿った他の妥当性確認およびテストのプロセスを支援し、補強することを意図しています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>2. CAIS Validation and Verification Process — 5 phases</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+2. CAIS の妥当性確認および検証プロセス — 5 つのフェーズ</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The five-phase process in Fig. 1 shows the validation process [4] to determine risk (Phase 1) and identify a proxy (Phase 2), verify the proxy by analyzing similarities in the proxy system (Phase 3), create misuse cases and categorize risk (Phase 4), and test the misuse cases (Phase 5). Phases 1 and 2 are adapted from [4].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1 の 5 つのフェーズからなるプロセスは、リスクを判定し（フェーズ 1）、プロキシを特定し（フェーズ 2）、プロキシシステムの類似点を分析してプロキシを検証し（フェーズ 3）、誤用ケースを作成してリスクを分類し（フェーズ 4）、誤用ケースをテストする（フェーズ 5）という、妥当性確認プロセス [4] を示しています。フェーズ 1 と 2 は [4] から適応したものです。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0007-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 656px"><img loading="lazy" decoding="async" src="assets/cswp-31/p0007-drawing-01.png" alt="PDF原本のp.7にある図" width="984" height="177"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 1. The 5 phases of the CAIS validation and verification process</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 1. CAIS の妥当性確認および検証プロセスの 5 つのフェーズ</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.1. Phase 1: Assess CAIS Risk Level</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.1. フェーズ 1：CAIS のリスクレベルの評価</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0007-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The U.S. Cybersecurity Infrastructure and Security Agency (CISA) defines 16 critical infrastructure sectors in which destruction would have a “debilitating effect on security, national economic security, national public health or safety, or any combination thereof” [5]. Thus, systems that fall under the 16 sectors could be considered critical systems.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>米国サイバーセキュリティ・インフラストラクチャセキュリティ庁（CISA）は、16 の重要インフラ分野を定義しており、これらが破壊された場合には「セキュリティ、国家の経済的安全保障、国家の公衆衛生もしくは安全、またはこれらの組み合わせに対して、機能を損なうほどの影響」が生じるとしています [5]。したがって、この 16 分野に該当するシステムは、重要システムと見なせる場合があります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0007-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>Critical Infrastructure Sectors</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+重要インフラ分野</h5>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">Chemical: Basic chemicals, specialty chemicals, agricultural chemicals, and consumer products</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">化学：基礎化学品、特殊化学品、農業用化学品、および消費者向け製品</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">Commercial facilities: Entertainment/media, gaming, lodging, outdoor events, public assembly, real estate, retail, and sports leagues</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">商業施設：エンターテインメント／メディア、ゲーム、宿泊、屋外イベント、公共の集会、不動産、小売、およびスポーツリーグ</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">Communications: Providers of voice services using interconnected terrestrial, satellite, and wireless transmission systems</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">通信：相互接続された地上、衛星、および無線の伝送システムを用いた音声サービスの提供者</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body">Critical manufacturing: Metals; machinery; electrical equipment, appliances, and components; and transportation equipment</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body">重要製造業：金属、機械、電気機器・家電・部品、および輸送機器</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">5.</span><span class="list-body">Dams: Critical water retention and control services</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">5.</span><span class="list-body">ダム：重要な貯水・制水サービス</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">6.</span><span class="list-body">Defense industrial base: Research, development, production, delivery, and maintenance of military weapons systems, subsystems, and components or parts to meet U.S. military requirements</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">6.</span><span class="list-body">国防産業基盤：米軍の要件を満たすための、軍事兵器システム、サブシステム、およびコンポーネントまたは部品の研究、開発、製造、納入、および保守</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">7.</span><span class="list-body">Emergency services: Highly skilled and trained personnel and physical and cyber resources that provide prevention, preparedness, response, and recovery services during day-to-day operations and incident response</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">7.</span><span class="list-body">緊急サービス：日常業務およびインシデント対応の間に、予防、備え、対応、および復旧のサービスを提供する、高度な技能と訓練を備えた要員、ならびに物理的およびサイバーのリソース</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">8.</span><span class="list-body">Energy: Electricity, oil, and natural gas</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">8.</span><span class="list-body">エネルギー：電力、石油、および天然ガス</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0007-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">9.</span><span class="list-body">Financial services: Depository institutions, providers of investment products, insurance companies, other credit and financial organizations, and providers of critical financial utilities and services that support these functions</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=7">原本 PDF p.7</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">9.</span><span class="list-body">金融サービス：預金を取り扱う金融機関、投資商品の提供者、保険会社、その他の信用・金融組織、およびこれらの機能を支える重要な金融ユーティリティとサービスの提供者</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">10.</span><span class="list-body">Food and agriculture: Farms, restaurants, registered food manufacturing, processing, and storage facilities</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">10.</span><span class="list-body">食品・農業：農場、飲食店、登録された食品製造・加工・保管施設</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">11.</span><span class="list-body">Government facilities: Office buildings, military installations, national laboratories, courthouses</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">11.</span><span class="list-body">政府施設：オフィスビル、軍事施設、国立研究所、裁判所</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">12.</span><span class="list-body">Healthcare and public health: Protection from terrorism, infectious disease outbreaks, and natural disasters</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">12.</span><span class="list-body">医療・公衆衛生：テロリズム、感染症の流行、自然災害からの保護</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">13.</span><span class="list-body">Information technology: Providers of computing services, network, and data storage facilities</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">13.</span><span class="list-body">情報技術：コンピューティングサービス、ネットワーク、およびデータ保管施設の提供者</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">14.</span><span class="list-body">Nuclear reactors, materials, waste: Active power reactors, research and test reactors, nuclear fuel cycle facilities, and other radioactive sources used for medical diagnostics and treatment</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">14.</span><span class="list-body">原子炉、原子力物質、廃棄物：稼働中の発電用原子炉、研究用・試験用原子炉、核燃料サイクル施設、および医療診断・治療に用いるその他の放射線源</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">15.</span><span class="list-body">Transportation systems: Aviation, highway and motor carriers, maritime transportation, mass transit/passenger rail, pipeline systems, freight rail, postal, and shipping</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">15.</span><span class="list-body">運輸システム：航空、幹線道路・自動車運送、海上輸送、大量輸送／旅客鉄道、パイプラインシステム、貨物鉄道、郵便、および配送</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0008-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">16.</span><span class="list-body">Water and wastewater: Wells, reservoirs, water treatment facilities, and water distribution infrastructure</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">16.</span><span class="list-body">水道・下水道：井戸、貯水池、浄水施設、および水道配水インフラストラクチャ</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Each of these sectors may further classify systems under their domain to create risk categories that reflect the level of AI integration. For example, levels of AI integration in a healthcare system could be considered assistive, augmentative, or autonomous.<sup class="fnref"><a href="#pdf-p0008-b0014" data-fn="pdf-p0008-b0014" aria-label="脚注 1">1</a></sup> An autonomous healthcare system would be considered a CAIS.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これらの分野はそれぞれ、自らの領域に属するシステムをさらに分類し、AI の統合の度合いを反映したリスクカテゴリを作成することがあります。たとえば、医療システムにおける AI の統合の度合いは、支援型、拡張型、または自律型と考えられる場合があります。<sup class="fnref"><a href="#pdf-p0008-b0014" data-fn="pdf-p0008-b0014" aria-label="脚注 1">1</a></sup> 自律型の医療システムは CAIS と見なされます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Once a system is classified as a CAIS, a metaphorically equivalent system (or proxy) must be identified. The goal of the proxy is to have the functional equivalence of the CAIS to enable safe testing. For example, an autonomous vehicle may have a robot vacuum as a testing proxy if it has significant operational and implementation similarities. It is unlikely that the proxy coverage of the CAIS will be complete, but this does not negate the value of proxy testing. The goal of the proxy is to cover those features that cannot be directly tested in the CAIS. Whether something is a good proxy may also be highly dependent on implementation.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>あるシステムが CAIS に分類されたら、比喩的に等価なシステム（またはプロキシ）を特定しなければなりません。プロキシの目標は、安全なテストを可能にするために、CAIS と機能的に等価であることです。たとえば、自律走行車は、運用面および実装面で大きな類似性があれば、ロボット掃除機をテスト用のプロキシにできる場合があります。プロキシが CAIS を完全にカバーすることはまずありませんが、それでプロキシによるテストの価値が否定されるわけではありません。プロキシの目標は、CAIS では直接テストできない機能をカバーすることです。あるものが優れたプロキシかどうかは、実装に大きく左右される場合もあります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>A proxy system may have domain equivalence (e.g., both the CAIS and proxy system may be space systems), but domain equivalence is not a prerequisite for proxy validation and verification.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>プロキシシステムは、ドメインが等価である場合があります（たとえば、CAIS とプロキシシステムがどちらも宇宙システムである場合）。しかし、ドメインの等価性は、プロキシの検証および妥当性確認の前提条件ではありません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The imputation of the proxy test results to the CAIS substantially depends on selecting the appropriate set of system features. The functional equivalence is determined by a feature extraction process using the taxonomy described in Phase 2.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>プロキシのテスト結果を CAIS に帰属させられるかどうかは、適切なシステム特徴の集合を選択できるかに大きく依存します。機能的等価性は、フェーズ 2 で説明する分類体系を用いた特徴抽出プロセスによって判定されます。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0008-b0014" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">1</span>For more information, see www.ama-assn.org.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">1</span>詳細は www.ama-assn.org を参照してください。<div class="fn-backrefs"><a href="#pdf-p0008-b0008" aria-label="脚注 1 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0008-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.2. Phase 2: System Evaluation to Find Proxy Equivalents</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.2. フェーズ 2：プロキシ等価物を見つけるためのシステム評価</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0008-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>An example taxonomy for CAISs is proposed in [1]. The taxonomy is used to match the CAIS’s characteristics to a testing proxy (i.e., non-critical prototype or digital twin). This taxonomy assesses the functional equivalence of the testing proxy. As Fig. 2 illustrates, the proposed CAIS taxonomy includes the following five dimensions: physical operational environment, AI application purpose, operational characteristics, artificial intelligence/machine learning (AI/ML) technologies, and AI/ML techniques.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=8">原本 PDF p.8</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CAIS の分類体系の例が [1] で提案されています。この分類体系は、CAIS の特性をテスト用プロキシ（すなわち、非重要なプロトタイプまたはデジタルツイン）に対応づけるために使用されます。この分類体系は、テスト用プロキシの機能的等価性を評価します。図 2 に示すように、提案された CAIS 分類体系には、物理的な運用環境、AI アプリケーションの目的、運用特性、人工知能／機械学習（AI/ML）技術、AI/ML 手法という 5 つの次元が含まれます。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0009-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 656px"><img loading="lazy" decoding="async" src="assets/cswp-31/p0009-drawing-01.png" alt="PDF原本のp.9にある図" width="984" height="312"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=9">原本 PDF p.9</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 2. CAIS taxonomy proposed in [1]</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 2. [1] で提案された CAIS 分類体系</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.2.1. Physical Operational Environment</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.2.1. 物理的な運用環境</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Physical environments refer to both natural environments (e.g., lakes, oceans, forests) and human-created environments (e.g., offices, factories, schools), which can affect the quality of life for both people and systems. Operational environments (OEs) generally include air, space, and subsurface terrains (e.g., maritime, oceanography, hydrology). Cyberspace should also be considered an OE given how data can travel through the physical world.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>物理的な環境とは、自然環境（たとえば、湖、海洋、森林）と人間が作った環境（たとえば、オフィス、工場、学校）の両方を指し、これらは人とシステムの両方にとっての生活の質に影響を及ぼしうるものです。運用環境（OE）には一般に、空中、宇宙、および地下の地形（たとえば、海事、海洋学、水文学）が含まれます。データが物理世界を通じて移動しうることを踏まえると、サイバー空間も OE と見なすべきです。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0009-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.2.2. Application Purpose</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.2.2. アプリケーションの目的</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Determining an application’s purpose helps to identify proxy characteristics. In general, an AI application is designed and built based on certain characteristics, sometimes referred to as “design for X” or DfX, where X stands for excellence or for a quality requirement (e.g., testability, reliability, etc.). Designing this way ensures that the most important characteristics of a CAIS are reflected in the final design of the proxy.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>アプリケーションの目的を判定することは、プロキシの特性を特定するのに役立ちます。一般に、AI アプリケーションは特定の特性に基づいて設計・構築されます。これは「design for X」または DfX と呼ばれることがあり、X は卓越性、または品質要件（たとえば、テスト容易性、信頼性など）を表します。このように設計することで、CAIS の最も重要な特性がプロキシの最終的な設計に確実に反映されます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>System characteristics can be analyzed by reviewing its domain and goals, such as determining whether a system domain is in the area of communication, learning, planning, reasoning, or providing a service. Overall AI goals can then be identified, such as language processing, computer vision, deep learning, data science, or machine learning. This analysis informs the next phase of determining operational characteristics. For example, if a goal of a CAIS is to operate autonomously, the proxy must also be the same type of autonomous system.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>システムの特性は、そのドメインと目標を確認することで分析できます。たとえば、システムのドメインが、通信、学習、計画立案、推論、サービスの提供のいずれの領域にあるかを判定します。次に、AI の全体的な目標を特定できます。たとえば、言語処理、コンピュータービジョン、ディープラーニング、データサイエンス、機械学習などです。この分析は、運用特性を判定する次のフェーズの材料となります。たとえば、CAIS の目標の 1 つが自律的に動作することであれば、プロキシも同じ種類の自律システムでなければなりません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0009-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Definitions for the characteristics should be consistent. For example, in NIST Special Publication (SP) 1011-I-2-0, the DoD defined an autonomous vehicle to have levels with “no human operator aboard the principal components, which acts in the physical world to accomplish assigned tasks. It may be mobile or stationary. It can include any and all associated supporting components such as operated control units (OCU)s” [6]. They also offered examples, such as unmanned ground vehicles (UGV), unmanned aerial vehicles/systems (UAV/UAS), unmanned maritime vehicles (UMV) (e.g., unmanned underwater vehicles [UUV] or unmanned water service borne vehicles [USV]), unattended munitions (UM), and unattended ground sensors (UGS). Missiles, rockets, submunitions, and artillery are not considered the principal components of unmanned systems [6]. As another example, SAE J3016, “Taxonomy and Definitions for Terms Related to Driving Automation Systems for On-Road Motor Vehicles” [7], describes five different levels of autonomy for autonomous vehicles.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=9">原本 PDF p.9</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>特性の定義は一貫しているべきです。たとえば、NIST Special Publication（SP）1011-I-2-0 では、DoD が自律走行車を、複数のレベルを持つものとして、「主要コンポーネントに人間のオペレーターが搭乗しておらず、割り当てられたタスクを遂行するために物理世界で作用するもの。移動型の場合も固定型の場合もあります。操作制御装置（OCU）など、関連するあらゆる支援コンポーネントを含めることができます」と定義しました [6]。また、無人地上車両（UGV）、無人航空機／システム（UAV/UAS）、無人海上車両（UMV）（たとえば、無人水中車両（UUV）や無人水上サービス車両（USV））、無人弾薬（UM）、無人地上センサー（UGS）などの例も示しました。ミサイル、ロケット、子弾薬、火砲は、無人システムの主要コンポーネントとは見なされません [6]。別の例として、SAE J3016「Taxonomy and Definitions for Terms Related to Driving Automation Systems for On-Road Motor Vehicles」[7] は、自律走行車の自律性を5つの異なるレベルに分類しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>After defining the type of autonomous vehicle, it should be determined whether the system is fully or semi-autonomous. Semi-autonomous is defined as an unmanned system that is capable of autonomous operation between human interactions [8].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>自律走行車の種類を定義した後は、そのシステムが完全自律か半自律かを判定すべきです。半自律とは、人間とのやり取りの間は自律的に動作できる無人システムとして定義されます [8]。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0010-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.2.3. Operational Characteristics</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.2.3. 運用特性</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Operational characteristics represent potential behaviors and effects on the system, and matching them is vital for proxy accuracy. There are many possible ways to organize and standardize these characteristics, such as:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>運用特性は、システムに生じうる挙動と影響を表すものであり、それらを対応させることはプロキシの精度にとって不可欠です。これらの特性を整理・標準化する方法は多数ありえます。たとえば、次のとおりです。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0010-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">O1. Moving/stationary [no=0/yes=1]</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">O1. 移動型／固定型［no=0／yes=1］</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0010-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">O2. Mission: Navigation, target acquisition, target attack, gathering something, delivering something/payload (e.g., gas, water, packages) [can be &gt;1 of these; \(b_1 b_2 b_3 b_4 b_5\), where \(b_i=1\) if the domain applies]</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">O2. ミッション：ナビゲーション、目標捕捉、目標攻撃、何かの収集、何か／ペイロード（たとえば、ガス、水、荷物など）の配送［これらのうち複数に該当する場合があります。\(b_1 b_2 b_3 b_4 b_5\)（ドメインが該当する場合は \(b_i=1\)）］</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0010-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">O3. Financial consequences [on a scale of 0-9, where 0 represents no financial consequences and 9 represents catastrophic financial consequences]</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">3.</span><span class="list-body">O3. 金銭的影響［0〜9 の尺度。0 は金銭的影響なし、9 は壊滅的な金銭的影響を表す］</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0010-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body">O4. Social consequences [on a scale of 0-9, where 0 represents no social consequences and 9 represents catastrophic social consequences (e.g., privacy, elections, compliance/law)]</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">4.</span><span class="list-body">O4. 社会的影響［0〜9 の尺度。0 は社会的影響なし、9 は壊滅的な社会的影響（たとえば、プライバシー、選挙、コンプライアンス／法律）を表す］</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0010-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">5.</span><span class="list-body">O5. Human risk [on a scale of 0-9, where 0 represents no human risk and 9 represents catastrophic human risk (e.g., to the operator, user, passenger)]</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">5.</span><span class="list-body">O5. 人的リスク［0〜9 の尺度。0 は人的リスクなし、9 は壊滅的な人的リスク（たとえば、オペレーター、ユーザー、乗客に対するもの）を表す］</span></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0010-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.2.4. AI/ML Development Algorithms</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.2.4. AI/ML 開発アルゴリズム</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The NIST AI Glossary [9] defines AI as:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST AI 用語集 [9] は、AI を次のように定義しています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>…an interdisciplinary field, usually regarded as a branch of computer science, dealing with models and systems for the performance of functions generally associated with human intelligence, such as reasoning and learning.</p><details class="source-image"><summary>原本PDFの抜粋画像</summary><img loading="lazy" decoding="async" src="assets/cswp-31/p0010-table-01.png" alt="原本 PDF p.10 の画像抜粋" width="723" height="119"></details><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>…推論や学習など、一般に人間の知能に関連づけられる機能を実行するためのモデルとシステムを扱う学際的な分野であり、通常はコンピューターサイエンスの一分野と見なされます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>That same glossary defines ML as “a general approach for determining models from data” [9].</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>同じ用語集では、ML を「データからモデルを決定するための一般的な手法」と定義しています [9]。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0010-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>CAIS algorithms — whether AI, ML, or deep learning — depend on the application, and proxy AI/ML algorithms should match the algorithms of a CAIS and the learning type (i.e., supervised versus unsupervised). Example algorithms include Naïve Bayes estimation, linear regression, principal component analysis, and decision trees.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=10">原本 PDF p.10</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CAIS のアルゴリズムは、AI、ML、ディープラーニングのいずれであっても、アプリケーションに依存します。プロキシの AI/ML アルゴリズムは、CAIS のアルゴリズムと学習の種類（すなわち、教師ありか教師なしか）に一致させるべきです。アルゴリズムの例には、ナイーブベイズ推定、線形回帰、主成分分析、決定木があります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>An important consideration when selecting a proxy is the availability and equivalency of the training data sets for ML algorithms. Confidence in the results of any ML algorithm testing of the proxy system depends on the equivalency of that data set to the CAIS. In some cases, this equivalency may be impossible to achieve.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>プロキシを選定する際の重要な考慮事項は、ML アルゴリズムの訓練データセットの利用可能性と等価性です。プロキシシステムの ML アルゴリズムのテスト結果をどれだけ信頼できるかは、そのデータセットが CAIS と等価かどうかに依存します。場合によっては、この等価性を達成できないこともあります。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.2.5. AI/ML Development Techniques</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.2.5. AI/ML 開発手法</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The techniques used to develop matching proxies for a CAIS should also be considered since testing could capture side effects and unintended behaviors induced by these techniques. Development considerations include the programming languages used (e.g., C++, Python, etc.), development environments, and software development processes.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CAIS に対応するプロキシの開発に使う手法も考慮すべきです。これらの手法が引き起こす副作用や意図しない挙動を、テストで捉えられる可能性があるためです。開発に関する考慮事項には、使用するプログラミング言語（たとえば、C++、Python など）、開発環境、ソフトウェア開発プロセスが含まれます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h6>2.2.5.1. Flexibility of the Proposed Taxonomy</h6>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h6>
+2.2.5.1. 提案する分類体系の柔軟性</h6>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Sections 2.2.1 through 2.2.5 represent a generic structure for a proposed CAIS taxonomy. It is a starting point to identify and use proxy systems for testing, and long-term use and negotiation will refine and improve the taxonomy. Different domains (e.g., aerospace, medical, power generation and distribution) may further refine and evolve specific taxonomies and dimensions of evaluation. Furthermore, the granularity of the Likert scales is arbitrary. For example, a scale of 0-99 or another could be used for any of the factors.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2.2.1 節から 2.2.5 節は、提案する CAIS 分類体系の汎用的な構造を表しています。これは、テスト用のプロキシシステムを特定して使用するための出発点であり、長期的な使用と調整を通じて分類体系は改良され、改善されていきます。さまざまなドメイン（たとえば、航空宇宙、医療、発電と配電）が、固有の分類体系と評価の次元をさらに改良し、発展させることもあります。さらに、リッカート尺度の粒度は任意です。たとえば、どの要因にも 0〜99 の尺度やその他の尺度を使用できます。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0011-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h5>2.2.6. CAIS and Proxy Taxonomy Template</h5>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h5>
+2.2.6. CAIS とプロキシの分類体系テンプレート</h5>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The template shown in Table 1 can be used to determine the distinguishing features of a CAIS and its proxies. Table 1 demonstrates the CAIS taxonomy with an autonomous vehicle that is given the consequences of the risks of operational failure. The goal is to test the navigation system’s obstacle avoidance algorithm.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>表 1 に示すテンプレートは、CAIS とそのプロキシを区別する特徴を判定するために使用できます。表 1 は、運用上の故障リスクがもたらす影響を踏まえた自律走行車を用いて、CAIS 分類体系を例示しています。目標は、ナビゲーションシステムの障害物回避アルゴリズムをテストすることです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Table 1. Example CAIS template use</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>表 1. CAIS テンプレートの使用例</p>        </div>
+      </section>
+      <section class="row pair table" id="pdf-p0011-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<table><thead><tr><th></th><th>Phy. Op. Envmt.</th><th>AI App. Purpose</th><th>Operational Charac.</th><th>Dev. Algorithm</th><th>Dev. Tech.</th></tr></thead><tbody><tr><td>Autonomous Vehicle</td><td>Land</td><td>Reasoning, learning, planning, services</td><td>O1:1; 02: 11111; O3: 0; O4: 9; 05: 9</td><td>KMP Algorithm</td><td>Java</td></tr></tbody></table>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<table><thead><tr><th></th><th>物理運用環境</th><th>AI アプリ目的</th><th>運用特性</th><th>開発アルゴリズム</th><th>開発手法</th></tr></thead><tbody><tr><td>自律走行車</td><td>陸上</td><td>推論、学習、計画立案、サービス</td><td>O1:1; O2: 11111; O3: 0; O4: 9; O5: 9［訳注: 原本では「02」「05」。第 2.2.3 節の O2、O5 の定義に合わせました。］</td><td>KMP アルゴリズム</td><td>Java</td></tr></tbody></table>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0011-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Table 2 shows two proxy systems analyzed using the CAIS taxonomy: a robot weed killer and a robot vacuum. The validation of similarity of the CAIS and proxy match will occur in Phase 3.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=11">原本 PDF p.11</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>表 2 は、CAIS 分類体系を用いて分析した 2 つのプロキシシステム、ロボット除草機とロボット掃除機を示しています。CAIS とプロキシの対応の類似性の妥当性確認は、フェーズ 3 で行います。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Table 2. Example matching proxies</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>表 2. 対応するプロキシの例</p>        </div>
+      </section>
+      <section class="row pair table" id="pdf-p0012-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<table><thead><tr><th></th><th>Phy. Op. Envmt.</th><th>AI App. Purpose</th><th>Operational Charac.</th><th>Dev. Algorithm</th><th>Dev. Tech.</th></tr></thead><tbody><tr><td>Robot Weed Killer</td><td>Land</td><td>Reasoning, learning, planning, services</td><td>O1:1; 02: 11111; O3: 0; O4: 0; 05: 9</td><td>KMP Algorithm</td><td>Java</td></tr><tr><td>Robot Vacuum</td><td>Land</td><td>Reasoning, learning, planning, services</td><td>O1:1; 02: 11111; O3: 0; O4: 0; 05: 9</td><td>KMP Algorithm</td><td>Java</td></tr></tbody></table>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<table><thead><tr><th></th><th>物理運用環境</th><th>AI アプリ目的</th><th>運用特性</th><th>開発アルゴリズム</th><th>開発手法</th></tr></thead><tbody><tr><td>ロボット除草機</td><td>陸上</td><td>推論、学習、計画立案、サービス</td><td>O1:1; O2: 11111; O3: 0; O4: 0; O5: 9［訳注: 原本では「02」「05」。第 2.2.3 節の O2、O5 の定義に合わせました。］</td><td>KMP アルゴリズム</td><td>Java</td></tr><tr><td>ロボット掃除機</td><td>陸上</td><td>推論、学習、計画立案、サービス</td><td>O1:1; O2: 11111; O3: 0; O4: 0; O5: 9［訳注: 原本では「02」「05」。第 2.2.3 節の O2、O5 の定義に合わせました。］</td><td>KMP アルゴリズム</td><td>Java</td></tr></tbody></table>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0012-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.3. Phase 3: CAIS/Proxy Similarity Testing</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.3. フェーズ 3：CAIS／プロキシの類似性テスト</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Testing occurs in both Phase 3 and Phase 5 of the CAIS Proxy Validation process, where Phase 3 focuses on similarity testing and Phase 5 focuses on misuse case testing. This process is described in detail in [1]. If the similarity testing is successful in Phase 3, misuse cases are created in Phase 4 to ultimately be tested in Phase 5.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>テストは、CAIS プロキシ妥当性確認プロセスのフェーズ 3 とフェーズ 5 の両方で行います。フェーズ 3 は類似性テストに、フェーズ 5 は誤用ケースのテストに焦点を当てます。このプロセスは [1] で詳しく説明されています。フェーズ 3 の類似性テストが成功したら、フェーズ 4 で誤用ケースを作成し、最終的にフェーズ 5 でテストします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>For example, multiple proxies for the autonomous vehicle were created in Phase 2. Each proxy has increasing levels of criticality and functionality for an autonomous vehicle — robot vacuum (level 1) → robot weed killer (level 2) → robot lawn mower (level 3) → autonomous vehicle (level 4) — in that,</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>たとえば、フェーズ 2 で自律走行車の複数のプロキシを作成しました。各プロキシは、自律走行車に対する重要度と機能性のレベルが順に高くなります。すなわち、ロボット掃除機（レベル 1）→ロボット除草機（レベル 2）→ロボット芝刈り機（レベル 3）→自律走行車（レベル 4）という順です。これは、次の点によるものです。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">They all use similar navigation system algorithms.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">いずれも類似のナビゲーションシステムアルゴリズムを使用します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">They all use similar obstacle avoidance algorithms.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">いずれも類似の障害物回避アルゴリズムを使用します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0012-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">Each proxy can have multiple failure use cases at various levels of criticality.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">各プロキシには、さまざまな重要度レベルの複数の故障ユースケースがありえます。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0012-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Therefore, in Phase 3, appropriate use case scenarios of each proxy are tested against each other and against the CAIS to validate the matching process (Fig. 3). In other words, using these proxy examples from Phase 2, the robot vacuum would be tested against the robot weed killer and then against the autonomous vehicle to validate the dimensions claimed in Phase 2.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=12">原本 PDF p.12</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>したがって、フェーズ 3 では、対応づけのプロセスの妥当性を確認するために、各プロキシの適切なユースケースシナリオを、プロキシ同士の間で、また CAIS に対してテストします（図 3）。言い換えれば、フェーズ 2 のこれらのプロキシの例を使うと、フェーズ 2 で主張した次元の妥当性を確認するために、ロボット掃除機をロボット除草機に対してテストし、次に自律走行車に対してテストすることになります。</p>        </div>
+      </section>
+      <section class="row source-only pair figure figure-wide" id="pdf-p0012-g0001" aria-label="図表">
+        <div class="col-12 figure-body text" lang="en"><div class="figure-frame" style="max-width: 656px"><img loading="lazy" decoding="async" src="assets/cswp-31/p0012-drawing-01.png" alt="PDF原本のp.12にある図" width="984" height="305"></div><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=12">原本 PDF p.12</a></div></div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Fig. 3. CAIS/Proxy similarity testing</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>図 3. CAIS／プロキシの類似性テスト</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0013-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.4. Phase 4: Misuse Cases for Further Testing</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.4. フェーズ 4：追加テストのための誤用ケース</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Write misuse cases for each proxy using criticality analysis. The process is based on Interagency Report (IR) 8179, Criticality Analysis Process Model: Prioritizing Systems and Components [8]. Although CAP is intended for information asset risk analysis and management, the model provides an approach to analyzing and understanding essential systems, subsystems, components, subcomponents, and their operating environments. Specifically, this approach will be used by following two steps:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>重要度分析を用いて、各プロキシの誤用ケースを記述します。このプロセスは、Interagency Report（IR）8179「Criticality Analysis Process Model: Prioritizing Systems and Components」[8] に基づきます。CAP は情報資産のリスク分析と管理を意図したものですが、このモデルは、不可欠なシステム、サブシステム、コンポーネント、サブコンポーネント、およびそれらの運用環境を分析して理解するためのアプローチを提供します。具体的には、次の 2 つのステップに従ってこのアプローチを使用します。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0013-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">Determine the misuse cases of a proxy: Use the CAP process to determine what can go wrong during a proxy’s operation. In this step, analyze workflows, dependencies, boundaries, interactions, intersections, connections, constraints, and triggers of the system and its components.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">プロキシの誤用ケースを決定する：CAP のプロセスを用いて、プロキシの運用中に何が問題になりうるかを判定します。このステップでは、システムとそのコンポーネントのワークフロー、依存関係、境界、相互作用、交差、接続、制約、およびトリガーを分析します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0013-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">Categorize the misuse cases with increasing levels of risk:</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">リスクのレベルが高くなる順に誤用ケースを分類する：</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>CAIS 1 → proxy 1 → misuse case 1-N, where each use case has an increasing level of risk</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CAIS 1 → プロキシ 1 → 誤用ケース 1-N（各ユースケースのリスクのレベルは順に高くなる）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0006-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>CAIS 1 → proxy 2 → misuse case 1-N, where each use case has an increasing level of risk</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>CAIS 1 → プロキシ 2 → 誤用ケース 1-N（各ユースケースのリスクのレベルは順に高くなる）</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>Example</strong> (results shown in Table 3)<strong>:</strong></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>例</strong>（結果は表 3 に示す）<strong>：</strong></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>Robot weed killer — a proxy for an autonomous vehicle:</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>ロボット除草機 — 自律走行車のプロキシ：</em></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0013-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">Determine the misuse cases:</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">1.</span><span class="list-body">誤用ケースを決定する：</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0013-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">a.</span><span class="list-body">Define the workflow paths, dependences, and boundaries. Identify the interactions, intersections, connections, dependencies, constraints, and triggers of the system and its components (e.g., GPS, ML, other sensors that could fail, weather, etc.).</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">a.</span><span class="list-body">ワークフローの経路、依存関係、および境界を定義します。システムとそのコンポーネントの相互作用、交差、接続、依存関係、制約、およびトリガーを特定します（たとえば、GPS、ML、故障する可能性のあるその他のセンサー、天候など）。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Example:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>例：</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Dependencies: Sensors, GPS, ML data set</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>依存関係：センサー、GPS、ML データセット</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Constraints: Weather</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>制約：天候</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Trigger: Identify and avoid obstacles, and spray weeds.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>トリガー：障害物の識別と回避、および雑草への薬剤散布。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-1" id="pdf-p0013-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">b.</span><span class="list-body">Determine dysfunctional states (misuse cases), such as broken sensors, malicious entities, downtime, slow operating speeds, or misidentified obstacles.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">b.</span><span class="list-body">センサーの故障、悪意のあるエンティティ、ダウンタイム、動作速度の低下、障害物の誤識別などの、機能不全状態（誤用ケース）を決定します。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0013-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Questions to ask (results shown in Table 3):</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>問うべき質問（結果は表 3 に示す）：</p>        </div>
+      </section>
+      <section class="row pair list_item depth-2" id="pdf-p0013-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">i.</span><span class="list-body">What will happen to the functions/capabilities delivered by the subsystem when components or subcomponents fail and result in an adverse operating state?</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">i.</span><span class="list-body">コンポーネントやサブコンポーネントが故障して有害な運用状態になった場合、サブシステムが提供する機能／能力はどうなりますか。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-2" id="pdf-p0013-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">ii.</span><span class="list-body">What will the impact on subsystem operations be?</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">ii.</span><span class="list-body">サブシステムの運用への影響はどのようなものですか。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-2" id="pdf-p0013-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">iii.</span><span class="list-body">Which of the components are most important for the subsystem to continue operating?</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=13">原本 PDF p.13</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">iii.</span><span class="list-body">サブシステムが運用を継続するうえで最も重要なコンポーネントはどれですか。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0014-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">Categorize the misuse cases with increasing levels of risk.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">2.</span><span class="list-body">リスクのレベルが高くなる順に誤用ケースを分類します。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Table 3. Misuse case and criticality level for the robot weed killer</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>表 3. ロボット除草機の誤用ケースと重要度レベル</p>        </div>
+      </section>
+      <section class="row pair table" id="pdf-p0014-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<table><thead><tr><th>Example Misuse Case Name</th><th>Misuse Case Steps</th><th>Criticality Level (Low, Moderate, High)</th></tr></thead><tbody><tr><td>Failed camera sensor</td><td>GPS follows the learned path to the garden.<br>The sensor misidentifies or avoids a weed.<br>An actuator sprays poison on an object, vegetable, human, or animal.</td><td>Low → High, depending on what is damaged or sprayed</td></tr><tr><td>Failed ML</td><td>The algorithm has been hacked.<br>The actuator intentionally avoids weeds or intentionally runs into objects.</td><td>Low → High, depending on what is sprayed</td></tr><tr><td>Failed GPS</td><td>The GPS fails, and the robot weed killer sprays a neighbor or breaks/runs into a garden ornament or a fence.</td><td>Low → High, depending on what is broken or sprayed</td></tr></tbody></table>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<table><thead><tr><th>誤用ケース名の例</th><th>誤用ケースのステップ</th><th>重要度レベル（低、中、高）</th></tr></thead><tbody><tr><td>カメラセンサーの故障</td><td>GPS が学習済みの経路をたどって庭に向かいます。<br>センサーが雑草を誤識別する、または回避します。<br>アクチュエーターが対象物、野菜、人、または動物に毒物を散布します。</td><td>低 → 高（何が損傷を受けるか、何に散布されるかによる）</td></tr><tr><td>ML の故障</td><td>アルゴリズムがハッキングされています。<br>アクチュエーターが意図的に雑草を避ける、または意図的に対象物に突っ込みます。</td><td>低 → 高（何に散布されるかによる）</td></tr><tr><td>GPS の故障</td><td>GPS が故障し、ロボット除草機が隣人に薬剤を散布する、または庭の装飾品やフェンスを壊す／それらに突っ込みます。</td><td>低 → 高（何が壊れるか、何に散布されるかによる）</td></tr></tbody></table>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0014-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>2.5. Phase 5: Proxy Misuse Case Testing</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+2.5. フェーズ 5：プロキシの誤用ケースのテスト</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0014-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Test the misuse case scenarios determined in Phase 5 for each similar proxy tested in Phase 3.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=14">原本 PDF p.14</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>フェーズ 3 でテストした類似の各プロキシについて、フェーズ 5 で決定した誤用ケースのシナリオをテストします。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0015-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>References</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+参考文献</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[1] DeFranco JF, Kassab M, Laplante P (2022) A Taxonomy of Critical AI System Characteristics for Use in Proxy System Testing. IEEE International Symposium on Software Reliability Engineering Workshops (ISSREW), (IEEE Charlotte, NC) pp. 342-346. https://doi.org/10.1109/ISSREW55968.2022.00090</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[1] DeFranco JF, Kassab M, Laplante P (2022) A Taxonomy of Critical AI System Characteristics for Use in Proxy System Testing. IEEE International Symposium on Software Reliability Engineering Workshops (ISSREW), (IEEE Charlotte, NC) pp. 342-346. https://doi.org/10.1109/ISSREW55968.2022.00090</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[2] Weiss K, Khoshgoftaar TM, Wang D (2016) A survey of transfer learning. Journal of Big Data 3, Article 9, pp 1-40. https://doi.org/10.1186/s40537-016-0043-6</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[2] Weiss K, Khoshgoftaar TM, Wang D (2016) A survey of transfer learning. Journal of Big Data 3, Article 9, pp 1-40. https://doi.org/10.1186/s40537-016-0043-6</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0002-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[3] Ross R (2018) Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy. NIST Special Publication (SP) NIST SP 800-37r2. https://doi.org/10.6028/NIST.SP.800-37r2</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[3] Ross R (2018) Risk Management Framework for Information Systems and Organizations: A System Life Cycle Approach for Security and Privacy. NIST Special Publication (SP) NIST SP 800-37r2. https://doi.org/10.6028/NIST.SP.800-37r2</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0002-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[4] Laplante P, Kassab M, DeFranco J (2022) Proxy Verification and Validation for Critical Autonomous and AI Systems. IEEE 29th Annual Software Technology Conference (STC), (IEEE, Virtual) pp 37-40. https://doi.org/10.1109/STC55697.2022.00014</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[4] Laplante P, Kassab M, DeFranco J (2022) Proxy Verification and Validation for Critical Autonomous and AI Systems. IEEE 29th Annual Software Technology Conference (STC), (IEEE, Virtual) pp 37-40. https://doi.org/10.1109/STC55697.2022.00014</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0002-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[5] Critical Infrastructure Sectors, Cybersecurity &amp; Infrastructure Security Agency, CISA, Arlington, VA. Available at https://www.cisa.gov/critical-infrastructure-sectors</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[5] Critical Infrastructure Sectors, Cybersecurity &amp; Infrastructure Security Agency, CISA, Arlington, VA. 次のURLで入手できます：https://www.cisa.gov/critical-infrastructure-sectors</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0002-s5">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[6] Huang H (ed.) (2008) Autonomy Levels for Unmanned Systems (ALFUS) Framework. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) NIST SP 011-I-2.0. https://doi.org/10.6028/NIST.SP.1011-I-2.0</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[6] Huang H (ed.) (2008) Autonomy Levels for Unmanned Systems (ALFUS) Framework. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) NIST SP 011-I-2.0. https://doi.org/10.6028/NIST.SP.1011-I-2.0</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0002-s6">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[7] Society of Automotive Engineers (2014) Taxonomy and Definitions for Terms Related to Driving Automation Systems for On-Road Motor Vehicles. SAE J3106. Available at www.sae.org</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[7] Society of Automotive Engineers (2014) Taxonomy and Definitions for Terms Related to Driving Automation Systems for On-Road Motor Vehicles. SAE J3106. 入手先: www.sae.org</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[8] Paulsen C, Boyens J, Bartol N, Winkler K (2018) Criticality Analysis Process Model: Prioritizing Systems and Components. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) NIST IR 8179. https://doi.org/10.6028/NIST.IR.8179</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[8] Paulsen C, Boyens J, Bartol N, Winkler K (2018) Criticality Analysis Process Model: Prioritizing Systems and Components. (National Institute of Standards and Technology, Gaithersburg, MD), NIST Interagency or Internal Report (IR) NIST IR 8179. https://doi.org/10.6028/NIST.IR.8179</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0015-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>[9] National Institute of Standards and Technology (2023) The Language of Trustworthy AI: An In-Depth Glossary of Terms. Available at https://airc.nist.gov/AI_RMF_Knowledge_Base/Glossary</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=15">原本 PDF p.15</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>[9] National Institute of Standards and Technology (2023) The Language of Trustworthy AI: An In-Depth Glossary of Terms. 入手先: https://airc.nist.gov/AI_RMF_Knowledge_Base/Glossary</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0016-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Appendix A. Glossary</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+付録 A. 用語集</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>critical AI system (CAIS)</strong><br>Any system incorporating critical software and in which failure can cause substantial harm to the public. [1]</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>重要 AI システム（critical AI system：CAIS）</strong><br>重要ソフトウェアを組み込んでおり、故障が一般の人々に重大な危害をもたらしうるあらゆるシステム。[1]</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>validation</strong><br>The process of evaluating a system or component during or at the end of the development process to determine whether it satisfies specified requirements (INCOSE).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>妥当性確認（validation）</strong><br>システムまたはコンポーネントが、指定された要件を満たすかどうかを判定するために、開発プロセスの途中または終了時に評価するプロセス（INCOSE）。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>verification</strong><br>The process of evaluating a system or component to determine whether the products of a given development phase satisfy the conditions imposed at the start of that phase (INCOSE).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>検証（verification）</strong><br>ある開発フェーズの成果物が、そのフェーズの開始時に課された条件を満たすかどうかを判定するために、システムまたはコンポーネントを評価するプロセス（INCOSE）。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>V&amp;V</strong><br>Validation and verification (also verification and validation).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>V&amp;V</strong><br>妥当性確認および検証（validation and verification。verification and validation とも）。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0016-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>proxy V&amp;V</strong><br>Using a non-critical system with comparable properties to a critical one as a testing substitute. [1]</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf#page=16">原本 PDF p.16</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>プロキシ V&amp;V</strong><br>重要システムと同等の性質をもつ非重要システムを、テストの代替として使用すること。[1]</p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.31.pdf">National Institute of Standards and Technology, CSWP 31</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      renderMathInElement(document.querySelector("main"), {
+        throwOnError: false,
+        strict: "ignore",
+        maxExpand: 20000,
+        trust: false
+      });
+    });
+  </script>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 31";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
