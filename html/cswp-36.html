@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // 描画前にテーマを当て、切り替え前の表示が一瞬見えるのを防ぐ（rfc-translater と同じ仕組み）。
+    // 保存した設定（isDarkMode）が無ければ、OS の設定（prefers-color-scheme）に従う。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      var dark = saved === null ? window.matchMedia('(prefers-color-scheme: dark)').matches : saved === 'true';
+      var root = document.documentElement;
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+    })();
+  </script>  <meta name="description" content="NIST CSWP 36 は、2026年に公開された『5G のサイバーセキュリティとプライバシーの機能の適用：ホワイトペーパーシリーズの紹介』で、NCCoE の 5G に関する白書シリーズの導入となる文書です。5G 標準の保護に残るギャップや選択肢を背景に、テストベッドで実装した個々の機能について指針と知見を示すシリーズの目的、想定読者、各論文の構成を説明しています。">
+  <title>5G のサイバーセキュリティとプライバシーの機能の適用：ホワイトペーパーシリーズの紹介 | NIST CSWP 36 | 非公式 英日対訳</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css?v=9eb0d0b484">
+  <link rel="stylesheet" href="header.css?v=9eb0d0b484">
+</head>
+<body>
+<nav class="nt-nav" aria-label="サイト">
+  <div class="nt-nav-inner">
+    <a class="nt-brand" href="index.html">NIST Trans</a>
+    <a class="nt-link" href="index.html?series=sp800">SP 800</a>
+    <a class="nt-link" href="index.html?series=fips">FIPS</a>
+    <a class="nt-link" href="index.html?series=ir">IR</a>
+    <button type="button" class="nt-theme" id="nt-theme" aria-label="ダークテーマに切り替え" title="ダークテーマに切り替え">
+      <svg class="nt-icon-moon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg>
+      <svg class="nt-icon-sun" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg>
+    </button>
+    <span class="nt-user"><small>@tex2e</small></span>
+  </div>
+</nav>
+<script>
+  // ヘッダー右上の太陽・月のボタンでテーマを切り替える。押した選択は保存し、選んでいない間は OS の設定に従う。
+  (function () {
+    var root = document.documentElement;
+    var button = document.getElementById('nt-theme');
+    function set(dark) {
+      root.classList.toggle('dark-theme', dark);
+      root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      var label = dark ? 'ライトテーマに切り替え' : 'ダークテーマに切り替え';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+    set(root.classList.contains('dark-theme'));
+    button.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark-theme');
+      set(dark);
+      try { localStorage.setItem('isDarkMode', String(dark)); } catch (e) {}
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+      var saved = null;
+      try { saved = localStorage.getItem('isDarkMode'); } catch (e) {}
+      if (saved === null) set(event.matches);
+    });
+  })();
+</script>  <div class="toc-bar" id="toc-bar" hidden>
+    <button type="button" class="toc-bar-open" aria-haspopup="dialog" aria-controls="toc-dialog">&#9776; 目次</button>
+    <a class="toc-bar-current" href="#"></a>
+  </div>
+  <dialog class="toc-dialog" id="toc-dialog" aria-label="目次">
+    <div class="toc-head">
+      <strong>目次</strong>
+      <button type="button" class="toc-close" aria-label="閉じる" title="閉じる">&times;</button>
+    </div>
+    <input type="search" class="toc-filter" placeholder="見出しを絞り込む（日本語・英語）" aria-label="見出しを絞り込む">
+    <nav class="toc-list" aria-label="見出しの一覧">
+      <a class="toc-item toc-depth-1" href="#pdf-p0001-b0003" title="Applying 5G Cybersecurity and Privacy Capabilities" data-search="5g のサイバーセキュリティとプライバシーの機能の適用 applying 5g cybersecurity and privacy capabilities">5G のサイバーセキュリティとプライバシーの機能の適用</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0001" title="Abstract" data-search="要旨 abstract">要旨</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0002-b0003" title="Audience" data-search="想定読者 audience">想定読者</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0001" title="Keywords" data-search="キーワード keywords">キーワード</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0003" title="Acknowledgments" data-search="謝辞 acknowledgments">謝辞</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0009" title="5G Cybersecurity and Privacy Challenges" data-search="5g のサイバーセキュリティとプライバシーの課題 5g cybersecurity and privacy challenges">5G のサイバーセキュリティとプライバシーの課題</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0003-b0012" title="Addressing the Challenges" data-search="課題への対処 addressing the challenges">課題への対処</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0004-b0001" title="White Paper Series" data-search="ホワイトペーパーシリーズ white paper series">ホワイトペーパーシリーズ</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0002" title="NIST Technical Series Policies" data-search="nist 技術シリーズのポリシー nist technical series policies">NIST 技術シリーズのポリシー</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0003" title="Author ORCID iDs" data-search="著者の orcid id author orcid ids">著者の ORCID iD</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0004" title="How to Cite this NIST Technical Series Publication:" data-search="本 nist 技術シリーズ刊行物の引用方法： how to cite this nist technical series publication:">本 NIST 技術シリーズ刊行物の引用方法：</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0005" title="Contact Information" data-search="連絡先 contact information">連絡先</a>
+      <a class="toc-item toc-depth-1" href="#pdf-p0005-b0007" title="Additional Information" data-search="追加情報 additional information">追加情報</a>
+    </nav>
+  </dialog>
+  <div class="container" id="top">
+    <main>
+      <div class="intro">
+        <div class="doc-panel" role="region" aria-label="資料の情報">
+<p class="doc-panel-dates"><span>公開日 : 2026-03-19</span><span>原文取得日 : 2026-12-21</span></p>          <div class="doc-panel-titles">
+          <h1 class="doc-panel-heading"><span class="doc-panel-number">NIST CSWP 36 日本語訳</span><span class="doc-panel-title" lang="en">Applying 5G Cybersecurity and Privacy Capabilities: Introduction to the White Paper Series</span></h1>
+<p class="doc-panel-title-ja">5G のサイバーセキュリティとプライバシーの機能の適用：ホワイトペーパーシリーズの紹介</p>          </div>
+          <span class="doc-panel-item">原文URL : <a href="https://csrc.nist.gov/pubs/cswp/36/applying-5g-cybersecurity-and-privacy-capabilities/final">https://csrc.nist.gov/pubs/cswp/36/applying-5g-cybersecurity-and-privacy-capabilities/final</a></span><br>
+<span class="doc-panel-item">原本 PDF : <a href="https://doi.org/10.6028/NIST.CSWP.36">https://doi.org/10.6028/NIST.CSWP.36</a></span><br>          <span class="doc-panel-item">訳文 : 有志による非公式の日本語訳（AI による翻訳とレビュー）</span>
+        </div>
+        <div class="doc-summary"><p>[要約] NIST CSWP 36 は、2026年に公開された『5G のサイバーセキュリティとプライバシーの機能の適用：ホワイトペーパーシリーズの紹介』で、NCCoE の 5G に関する白書シリーズの導入となる文書です。5G 標準の保護に残るギャップや選択肢を背景に、テストベッドで実装した個々の機能について指針と知見を示すシリーズの目的、想定読者、各論文の構成を説明しています。</p></div>
+      </div>
+
+      <section class="row pair paragraph" id="pdf-p0001-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>NIST Cybersecurity White Paper<br>NIST CSWP 36</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>NIST サイバーセキュリティホワイトペーパー<br>NIST CSWP 36</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0001-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h2>Applying 5G Cybersecurity and Privacy Capabilities</h2>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h2>
+5G のサイバーセキュリティとプライバシーの機能の適用</h2>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>Introduction to the White Paper Series</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>ホワイトペーパーシリーズの紹介</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Michael Bartock, Jeffrey Cichonski, Murugiah Souppaya *<br><em>Information Technology Laboratory</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Michael Bartock, Jeffrey Cichonski, Murugiah Souppaya *<br><em>Information Technology Laboratory</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Karen Kent<br><em>Trusted Cyber Annex</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Karen Kent<br><em>Trusted Cyber Annex</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Parisa Grayeli, Sanjeev Sharma<br><em>The MITRE Corporation</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Parisa Grayeli, Sanjeev Sharma<br><em>The MITRE Corporation</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0009-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Thomas McCarthy, Muthukkumaran Ramalingam, Presanna Raman, Stefano Righi<br><em>AMI</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Thomas McCarthy, Muthukkumaran Ramalingam, Presanna Raman, Stefano Righi<br><em>AMI</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Jitendra Patel, Bogdan Ungureanu<br><em>AT&amp;T</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Jitendra Patel, Bogdan Ungureanu<br><em>AT&amp;T</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Tao Wan<br><em>CableLabs</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Tao Wan<br><em>CableLabs</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Matt Hyatt, Kori Rongey<br><em>Cisco</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Matt Hyatt, Kori Rongey<br><em>Cisco</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Dan Carroll<br><em>Dell Technologies</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Dan Carroll<br><em>Dell Technologies</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0014">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Steve Orrin<br><em>Intel Corporation</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Steve Orrin<br><em>Intel Corporation</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0015">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Corey Piggott<br><em>Keysight Technologies</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Corey Piggott<br><em>Keysight Technologies</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0016">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Simon Hwang<br><em>MiTAC Computing Technology Corp.</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Simon Hwang<br><em>MiTAC Computing Technology Corp.</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0017">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Gary Atkinson, Rajasekhar Bodanki, Robert Cranston, Jorge Escobar, Don McBride<br><em>Nokia</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Gary Atkinson, Rajasekhar Bodanki, Robert Cranston, Jorge Escobar, Don McBride<br><em>Nokia</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0017-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Aarin Buskirk, Bryan Wenger<br><em>Palo Alto Networks</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Aarin Buskirk, Bryan Wenger<br><em>Palo Alto Networks</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0018">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Todd Gibson<br><em>T-Mobile</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Todd Gibson<br><em>T-Mobile</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0018-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>*Former NIST employee; all work for this publication was done while at NIST</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>*元 NIST 職員。本刊行物に関するすべての作業は NIST 在職中に行われました</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0019">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>March 2026</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>2026年3月</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0020">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Final</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>最終版</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0001-b0021">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This publication is available free of charge from:<br>https://doi.org/10.6028/NIST.CSWP.36</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=1">原本 PDF p.1</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物は、以下から無償で入手できます：<br>https://doi.org/10.6028/NIST.CSWP.36</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Abstract</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+要旨</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This document introduces the white paper series titled Applying 5G Cybersecurity and Privacy Capabilities. This series is being published by the National Cybersecurity Center of Excellence (NCCoE) 5G Cybersecurity project. 5G introduced new security capabilities in the standards focusing on securing interoperable interfaces rather than the underlying IT infrastructure, leaving gaps and options in specified cybersecurity and privacy protections that complicate how organizations assess, deploy, and supplement security for 5G systems. The 5G Cybersecurity project implemented security capabilities within the 5G standards and for the underlying IT infrastructure not specified in 5G standards and demonstrated their effectiveness. Each paper in the series includes implementation guidelines and testbed-derived implementation findings for an individual technical cybersecurity- or privacy-supporting capability available in 5G systems or their supporting infrastructures. Each of the capabilities has been implemented in the NCCoE 5G Cybersecurity testbed as part of the NCCoE project, and each white paper reflects the results of that implementation and its testing.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本書は、「Applying 5G Cybersecurity and Privacy Capabilities（5G のサイバーセキュリティとプライバシーの機能の適用）」と題するホワイトペーパーシリーズを紹介するものです。このシリーズは、国立サイバーセキュリティ・センター・オブ・エクセレンス（NCCoE）の5G Cybersecurityプロジェクトにより刊行されます。5Gは、基盤となるITインフラストラクチャではなく、相互運用可能なインターフェースの保護に重点を置いた新しいセキュリティ機能を標準に導入しました。そのため、規定されたサイバーセキュリティおよびプライバシー保護にはギャップや選択肢が残り、組織が5Gシステムのセキュリティを評価し、導入し、補完する方法が複雑になっています。5G Cybersecurityプロジェクトは、5G標準に規定されたセキュリティ機能と、5G標準では規定されていない基盤ITインフラストラクチャ向けのセキュリティ機能を実装し、その有効性を実証しました。シリーズの各論文には、5Gシステムまたはそれを支えるインフラストラクチャで利用可能な、サイバーセキュリティまたはプライバシーを支える個々の技術的機能について、実装ガイドラインとテストベッドから得られた実装上の知見を記載しています。各機能は、NCCoEプロジェクトの一環としてNCCoEの5G Cybersecurityテストベッドに実装されており、各ホワイトペーパーは、その実装とテストの結果を反映しています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0002-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Audience</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+想定読者</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This series is intended for technology, security, and privacy program managers who are concerned with how to identify, understand, assess, and mitigate cybersecurity and privacy risk for 5G networks. The information is targeting three types of organizations:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このシリーズは、5G ネットワークのサイバーセキュリティリスクとプライバシーリスクをどのように特定し、理解し、評価し、軽減するかに関心を持つ、テクノロジー、セキュリティ、プライバシーのプログラムマネージャーを対象としています。情報は、次の 3 種類の組織を対象としています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>Potential private 5G network operators.</strong> Private 5G networks are expected to become a reality, such as at universities and large companies. Any organization considering deploying and operating its own 5G network will need to manage its security using a risk-based approach. This series will explain a range of security capabilities and the risks each capability helps mitigate, which will provide valuable information for organizations’ risk management purposes.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>プライベート 5G ネットワークの運用者となる可能性のある組織。</strong>プライベート 5G ネットワークは、大学や大企業などで現実のものになると見込まれています。自組織の 5G ネットワークを展開し運用することを検討する組織は、リスクベースのアプローチでそのセキュリティを管理する必要があります。このシリーズは、さまざまなセキュリティ機能と、各機能が軽減に役立つリスクを説明します。これは、組織のリスク管理の目的に役立つ情報となります。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>Commercial mobile network operators.</strong> This series will provide commercial mobile network operators a better understanding of cloud security capabilities that are already available in the systems their vendors provide. These security capabilities are beyond what 5G standards currently specify and can provide complementary protection at this time. This is increasingly important as operations move to commodity platforms and software, and as mobile network technology merges with IT.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>商用モバイルネットワーク事業者。</strong>このシリーズは、商用モバイルネットワーク事業者が、自社のベンダーが提供するシステムですでに利用可能なクラウドセキュリティ機能をよりよく理解できるようにします。これらのセキュリティ機能は、現在の 5G 標準が規定する範囲を超えるものであり、現時点で補完的な保護を提供できます。運用がコモディティプラットフォームやソフトウェアへ移行し、モバイルネットワーク技術が IT と融合するのに伴い、その重要性は高まっています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><strong>Organizations using and managing 5G-enabled technology.</strong> Before organizations adopt 5G-enabled technologies, they should make cybersecurity risk management decisions regarding their use, management, and maintenance.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><strong>5G 対応技術を利用し管理する組織。</strong>組織は、5G 対応技術を採用する前に、その使用、管理、保守に関するサイバーセキュリティのリスク管理上の判断を行うべきです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The information in this series should help to inform those decisions.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このシリーズの情報は、そうした判断に役立つはずです。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>This series may be helpful to participants in 5G-related standards efforts (e.g., from standards developing organizations) who want to identify gaps in standards to inform their future work. Cybersecurity researchers who want to build 5G cybersecurity research testbeds may also find this series useful as a reference.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このシリーズは、5G 関連の標準化活動の参加者（たとえば標準化団体の参加者）が、今後の作業に生かすために標準のギャップを特定する際にも役立つ場合があります。5G サイバーセキュリティの研究用テストベッドを構築したいサイバーセキュリティ研究者も、このシリーズを参考資料として有用と考えるかもしれません。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0002-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All readers should already know the basic concepts of 5G; there are many resources available on 5G basics, including those from the GSM Association (GSMA)<sup class="fnref"><a href="#pdf-p0002-b0010" data-fn="pdf-p0002-b0010" aria-label="脚注 1">1</a></sup>. Readers should also be familiar with fundamental cybersecurity concepts. No previous knowledge of 5G-specific security or hardware roots of trust is necessary.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>読者は、5G の基本概念をすでに知っているものとします。5G の基礎に関する資料は、GSM Association（GSMA）<sup class="fnref"><a href="#pdf-p0002-b0010" data-fn="pdf-p0002-b0010" aria-label="脚注 1">1</a></sup> のものを含め、数多くあります。読者は、サイバーセキュリティの基本概念にも精通している必要があります。5G 固有のセキュリティやハードウェアルートオブトラストに関する予備知識は必要ありません。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0002-b0010" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">1</span>GSMA review of 5G systems and security aspects can be found here: https://www.gsma.com/security/securing-the-5g-era/<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=2">原本 PDF p.2</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">1</span>GSMA による 5G システムとセキュリティ面のレビューは、https://www.gsma.com/security/securing-the-5g-era/ で入手できます。<div class="fn-backrefs"><a href="#pdf-p0002-b0009" aria-label="脚注 1 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Keywords</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+キーワード</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5G, cybersecurity, privacy</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5G、サイバーセキュリティ、プライバシー</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>Acknowledgments</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+謝辞</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>We are grateful to the following individuals for their generous contributions.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>多大なご貢献をいただいた次の方々に感謝いたします。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Sallie Edwards *, John Kent, Mary Raguso *, Theresa Suloway, Charles Teague *<br><em>The MITRE Corporation</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Sallie Edwards *, John Kent, Mary Raguso *, Theresa Suloway, Charles Teague *<br><em>The MITRE Corporation</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Cherilyn Pascoe, Adam Sedgewick *, Kevin Stine<br><em>NIST</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Cherilyn Pascoe, Adam Sedgewick *, Kevin Stine<br><em>NIST</em></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p><em>* Former employee; all work for this publication was done while at that organization</em></p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p><em>* 元職員。本刊行物に関するすべての作業は各組織在職中に行われました</em></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0009">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h3>5G Cybersecurity and Privacy Challenges</h3>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h3>
+5G のサイバーセキュリティとプライバシーの課題</h3>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0010">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5G technology for broadband cellular networks will significantly improve how humans and machines communicate, operate, and interact in the physical and virtual world. 5G provides increased bandwidth and capacity and low latency. However, professionals in the fields of technology, cybersecurity, and privacy are faced with safeguarding this technology while its development, deployment, and usage are still evolving. As 5G evolves, its capabilities are simultaneously being specified in standards bodies, implemented by equipment vendors, deployed by network operators, and adopted by consumers.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>ブロードバンドセルラーネットワーク向けの 5G 技術は、人間と機械が物理世界と仮想世界でコミュニケーションし、運用し、相互作用する方法を大きく向上させます。5G は、帯域幅と容量を拡大し、低遅延を実現します。しかし、技術、サイバーセキュリティ、プライバシーの分野の専門家は、この技術の開発、展開、利用がなお進展している間に、その安全を確保するという課題に直面しています。5G が進化するにつれ、その機能は、標準化団体による規定、機器ベンダーによる実装、ネットワーク事業者による展開、消費者による採用が同時に進んでいます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0011">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Current standards development primarily focuses on the security of the standards-based, interoperable interfaces between 5G components. The 5G standards do not specify cybersecurity or privacy protections to deploy on the underlying IT components that support and operate the 5G system, and the security controls that the standards do define are left to implementation and deployment decisions. This lack of specifications increases the complexity for organizations planning to leverage 5G. They are challenged to determine what cybersecurity and privacy capabilities 5G can provide, how they can deploy these features, and what supplementary capabilities they may need to implement to safeguard data and communications.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>現在の標準策定は、主に、5G コンポーネント間の標準ベースの相互運用可能なインターフェースのセキュリティに重点を置いています。5G 標準は、5G システムを支え運用する基盤 IT コンポーネントに展開すべきサイバーセキュリティ保護やプライバシー保護を規定しておらず、標準が定めるセキュリティ管理策も、実装と展開の判断に委ねられています。この規定の欠如により、5G の活用を計画する組織にとって複雑さが増しています。組織は、5G がどのようなサイバーセキュリティ機能とプライバシー機能を提供できるか、それらの機能をどのように展開できるか、データと通信を保護するためにどのような補完的機能を実装する必要があるかを判断するという課題に直面しています。</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0003-b0012">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Addressing the Challenges</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+課題への対処</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0003-b0012-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>To address these challenges, the NCCoE is collaborating with 5G operators and technology providers to develop and implement example solution approaches for safeguarding 5G standalone (SA) networks through a combination of the following measures:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>これらの課題に対処するため、NCCoE は 5G 事業者および技術プロバイダーと協力し、次の措置を組み合わせて 5G スタンドアロン（SA）ネットワークを保護する、ソリューション例のアプローチを開発し実装しています。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0013">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">strengthening the system’s architectural components;</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">システムのアーキテクチャコンポーネントを強化すること。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0013-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">providing a trusted and secure cloud-native hosting infrastructure to support the 5G Core Network functions, and associated workloads;</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">5G コアネットワーク機能と関連するワークロードを支える、信頼できる安全なクラウドネイティブのホスティングインフラストラクチャを提供すること。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0013-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">leveraging 5G standards-based security capabilities for radio access network (RAN) components; and</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">無線アクセスネットワーク（RAN）コンポーネントに対し、5G 標準ベースのセキュリティ機能を活用すること。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0003-b0013-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">enabling the cybersecurity and privacy features introduced in the 5G standards, including demonstrating how to continuously monitor 5G traffic on both signaling and data layers to detect and prevent cybersecurity attacks and threats.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=3">原本 PDF p.3</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">5G 標準で導入されたサイバーセキュリティ機能とプライバシー機能を有効にすること。これには、サイバーセキュリティ攻撃や脅威を検知し防止するために、シグナリング層とデータ層の両方で 5G トラフィックを継続的に監視する方法の実証を含みます。</span></p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0004-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>White Paper Series</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+ホワイトペーパーシリーズ</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0001-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Each white paper in the series presents information, guideline, and implementation findings for an individual technical cybersecurity- or privacy-supporting capability available in 5G systems or their supporting infrastructures. The capabilities have been implemented in a testbed<sup class="fnref"><a href="#pdf-p0004-b0005" data-fn="pdf-p0004-b0005" aria-label="脚注 2">2</a></sup> as part of the NCCoE project, and each white paper’s contents, especially guideline and implementation findings, directly stem from these implementations and their testing. The white paper series provides detailed information on selected cybersecurity and privacy capabilities from the broad range of capabilities available for 5G systems and infrastructures. The series is intended to support risk-based decisions for organizations deploying, operating, or relying on 5G networks.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>シリーズの各ホワイトペーパーは、5G システムまたはそれを支えるインフラストラクチャで利用可能な、サイバーセキュリティまたはプライバシーを支える個々の技術的機能について、情報、ガイドライン、実装上の知見を示します。これらの機能は、NCCoE プロジェクトの一環としてテストベッド<sup class="fnref"><a href="#pdf-p0004-b0005" data-fn="pdf-p0004-b0005" aria-label="脚注 2">2</a></sup> に実装されており、各ホワイトペーパーの内容、とくにガイドラインと実装上の知見は、これらの実装とそのテストから直接得られたものです。このホワイトペーパーシリーズは、5G システムとインフラストラクチャで利用可能な幅広い機能のなかから、選定したサイバーセキュリティ機能とプライバシー機能について詳細な情報を提供します。このシリーズは、5G ネットワークを展開し、運用し、またはそれに依存する組織によるリスクベースの意思決定を支援することを目的としています。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Each paper has an <strong>Overview</strong> covering the following topics for its cybersecurity or privacy capability:</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>各論文には、そのサイバーセキュリティ機能またはプライバシー機能について、次のトピックを扱う<strong>概要</strong>があります。</p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">The <strong>cybersecurity or privacy problem</strong> that the capability is being used to address. This forms the rationale for why the specific capability exists and provides the reader enough technical context, including pointers to additional resources with more technical details about the problem, to inform risk-based determinations around using a specific capability.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">その機能が対処するために使われている<strong>サイバーセキュリティまたはプライバシーの問題</strong>。これは、その機能が存在する理由の根拠となるものであり、特定の機能の使用に関するリスクベースの判断に役立つよう、問題に関する技術的な詳細を扱った追加資料への案内を含め、十分な技術的背景を読者に提供します。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0002-s2">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>How the capability addresses the problem</strong>, including contextual information around when the capability was introduced, where is it expected to be available, and what is necessary to enable it.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>その機能が問題にどのように対処するか</strong>。機能がいつ導入されたか、どこで利用できる見込みか、有効にするために何が必要かといった背景情報を含みます。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0002-s3">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>Which 5G architecture components are involved</strong> in the functionality of this capability.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>この機能の動作に関与する 5G アーキテクチャコンポーネント</strong>。</span></p>        </div>
+      </section>
+      <section class="row pair list_item depth-0" id="pdf-p0004-b0002-s4">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body"><strong>Tips on enabling, configuring, and using the capability</strong>, as informed by our testbed implementation.</span></p>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p class="list-line"><span class="list-marker">•</span><span class="list-body">テストベッドでの実装から得られた、<strong>その機能の有効化、設定、使用に関するヒント</strong>。</span></p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Each paper has a <strong>Technical Details</strong> section. It is intended for readers seeking more in-depth knowledge of the cybersecurity or privacy capability. Much technical effort was invested in the deployment, configuration, and validation of each capability in the NCCoE 5G Cybersecurity project testbed. This section of the white papers provides an opportunity to share some of the insight that was garnered while working with these capabilities. Expect this section to provide insights like what particular 5G messages contain, how to measure platform integrity, or how to verify that the capability is working as expected.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>各論文には<strong>Technical Details</strong>セクションがあります。これは、サイバーセキュリティ機能またはプライバシー機能についてより深い知識を求める読者を対象としています。NCCoE 5G Cybersecurity プロジェクトのテストベッドでは、各機能の展開、設定、検証に多くの技術的労力を投じました。ホワイトペーパーのこのセクションは、これらの機能に取り組むなかで得られた知見の一部を共有する機会となります。このセクションでは、特定の 5G メッセージに何が含まれるか、プラットフォームの完全性をどのように測定するか、または機能が期待どおりに動作していることをどのように検証するかといった知見を紹介します。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0004-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>The white paper series can be found on https://www.nccoe.nist.gov/5g-cybersecurity</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=4">原本 PDF p.4</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>このホワイトペーパーシリーズは、https://www.nccoe.nist.gov/5g-cybersecurity で入手できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0001">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Certain commercial equipment, instruments, software, or materials, commercial or non-commercial, are identified in this paper in order to specify the experimental procedure adequately. Such identification does not imply recommendation or endorsement of any product or service by NIST, nor does it imply that the materials or equipment identified are necessarily the best available for the purpose.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本稿では、実験手順を十分に特定するため、商用または非商用の機器、装置、ソフトウェア、または資材を特定しています。こうした特定は、NIST がいかなる製品やサービスも推奨または保証することを意味するものではなく、また、特定された資材や機器がその目的にとって必ずしも最良のものであることを意味するものでもありません。</p>        </div>
+      </section>
+      <section class="row source-only pair footnote" id="pdf-p0004-b0005" aria-label="脚注の英日対訳">
+        <div class="english col-sm-12 col-md-6 text" lang="en"><span class="fn-num">2</span>More information about the NCCoE’s 5G Cybersecurity testbed can be found on www.nccoe.nist.gov/5g-cybersecurity.<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=4">原本 PDF p.4</a></div></div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<span class="fn-num">2</span>NCCoE の 5G Cybersecurity テストベッドの詳細は、www.nccoe.nist.gov/5g-cybersecurity に掲載されています。<div class="fn-backrefs"><a href="#pdf-p0004-b0001-s1" aria-label="脚注 2 の参照元へ戻る">↩ 本文へ</a></div>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0002">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>NIST Technical Series Policies</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+NIST 技術シリーズのポリシー</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0002-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Copyright, Use, and Licensing Statements<br>NIST Technical Series Publication Identifier Syntax</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>著作権、使用、およびライセンスに関する声明<br>NIST 技術シリーズ刊行物の識別子の構文</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0003">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Author ORCID iDs</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+著者の ORCID iD</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0003-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Michael Bartock: 0000-0003-0875-4555<br>Jeffrey Cichonski: 0009-0006-1137-2549<br>Karen Kent: 0000-0001-6334-9486<br>Murugiah Souppaya: 0000-0002-8055-8527</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Michael Bartock: 0000-0003-0875-4555<br>Jeffrey Cichonski: 0009-0006-1137-2549<br>Karen Kent: 0000-0001-6334-9486<br>Murugiah Souppaya: 0000-0002-8055-8527</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0004">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>How to Cite this NIST Technical Series Publication:</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+本 NIST 技術シリーズ刊行物の引用方法：</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0004-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Bartock M. et al. (2026) Applying 5G Cybersecurity and Privacy Capabilities: Introduction to the White Paper Series (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 36 ipd. https://doi.org/10.6028/NIST.CSWP.36</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>Bartock M. et al. (2026) Applying 5G Cybersecurity and Privacy Capabilities: Introduction to the White Paper Series (National Institute of Standards and Technology, Gaithersburg, MD), NIST Cybersecurity White Paper (CSWP) NIST CSWP 36 ipd. https://doi.org/10.6028/NIST.CSWP.36</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0005">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Contact Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+連絡先</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0005-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>5g-security@nist.gov</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>5g-security@nist.gov</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0006">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>National Institute of Standards and Technology<br>Attn: Applied Cybersecurity Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 2000) Gaithersburg, MD 20899-2000</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>National Institute of Standards and Technology<br>Attn: Applied Cybersecurity Division, Information Technology Laboratory<br>100 Bureau Drive (Mail Stop 2000) Gaithersburg, MD 20899-2000</p>        </div>
+      </section>
+      <section class="row pair heading" id="pdf-p0005-b0007">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+          <h4>Additional Information</h4>
+<div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<h4>
+追加情報</h4>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0007-s1">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>Additional information about this publication is available at https://www.nccoe.nist.gov/5g-cybersecurity, including related content, potential updates, and document history.</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>本刊行物に関する追加情報（関連コンテンツ、更新の可能性、文書の履歴を含みます）は、https://www.nccoe.nist.gov/5g-cybersecurity で入手できます。</p>        </div>
+      </section>
+      <section class="row pair paragraph" id="pdf-p0005-b0008">
+        <div class="english col-sm-12 col-md-6 text" lang="en">
+<p>All comments are subject to release under the Freedom of Information Act (FOIA).</p><div class="source-ref"><a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf#page=5">原本 PDF p.5</a></div>          
+        </div>
+        <div class="japanese col-sm-12 col-md-6 text" lang="ja">
+<p>すべてのコメントは、情報公開法（FOIA）に基づいて公開される場合があります。</p>        </div>
+      </section>
+      <footer>
+        <p>非公式の日本語訳です。NIST および米国商務省が作成・承認・推奨したものではありません。NIST のロゴと米国商務省の紋章は、公的な標章のため掲載していません。原文の出典: <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.36.pdf">National Institute of Standards and Technology, CSWP 36</a>。Republished courtesy of the National Institute of Standards and Technology.</p>
+      </footer>
+    </main>
+  </div>
+  <script>
+    // 段落にマウスを乗せたとき、左側に「リンク」「原文」「報告」を表示する（rfc-translater と同じ操作）
+    (function () {
+      var main = document.querySelector("main");
+      if (!main) return;
+      document.documentElement.classList.add("has-row-tools");
+      var tools = document.createElement("div");
+      tools.className = "row-tools";
+      tools.innerHTML = '<a href="#" class="row-tool-link" title="この段落へのリンクをコピー">リンク</a>' +
+        '<a href="#" class="row-tool-orig" target="_blank" rel="noopener">原文</a>' +
+        '<a href="#" class="row-tool-report" target="_blank" rel="noopener" title="この段落の誤訳を GitHub で報告">報告</a>';
+      // 誤訳の報告先と、報告に含める原文・訳文の最大文字数（URL が長くなりすぎないようにする）
+      var ISSUE_URL = "https://github.com/tex2e/nist-translator/issues/new";
+      var ISSUE_TEXT_MAX = 1200;
+      var DOC_NUMBER = "CSWP 36";
+      var current = null;
+      main.addEventListener("mouseover", function (event) {
+        var row = event.target.closest("section.pair[id], section.preserved-source[id]");
+        if (!row || row === current) return;
+        current = row;
+        var source = row.querySelector(".source-ref a, figcaption a[href*='#page=']");
+        var orig = tools.querySelector(".row-tool-orig");
+        orig.hidden = !source;
+        if (source) { orig.href = source.href; orig.title = source.textContent.trim() + " を開く"; }
+        tools.querySelector(".row-tool-link").href = "#" + row.id;
+        tools.querySelector(".row-tool-report").href = issueUrl(row, source);
+        row.appendChild(tools);
+      });
+      tools.querySelector(".row-tool-link").addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!current) return;
+        var url = location.origin + location.pathname + "#" + current.id;
+        history.replaceState(null, "", "#" + current.id);
+        document.querySelectorAll(".row-highlight").forEach(function (el) { el.classList.remove("row-highlight"); });
+        current.classList.add("row-highlight");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(function () { toast("リンクをコピーしました"); },
+                                                   function () { window.prompt("リンク", url); });
+        } else {
+          window.prompt("リンク", url);
+        }
+      });
+      // 段落の文字。数式は KaTeX の表示ではなく TeX の原文にする（表示用と読み上げ用の文字が二重に入らないように）
+      function plainText(element) {
+        if (!element) return "";
+        var copy = element.cloneNode(true);
+        copy.querySelectorAll(".katex").forEach(function (math) {
+          var tex = math.querySelector('annotation[encoding="application/x-tex"]');
+          math.replaceWith(tex ? "$" + tex.textContent + "$" : math.textContent);
+        });
+        copy.querySelectorAll(".row-tools, .draft-badge, .source-ref").forEach(function (el) { el.remove(); });
+        var holder = document.createElement("div");
+        holder.style.cssText = "position:absolute;left:-9999px;white-space:pre-wrap";
+        holder.appendChild(copy);
+        document.body.appendChild(holder);
+        var text = copy.innerText;
+        holder.remove();
+        text = text.trim().replace(/\n{3,}/g, "\n\n");
+        return text.length > ISSUE_TEXT_MAX ? text.slice(0, ISSUE_TEXT_MAX) + " …（省略）" : text;
+      }
+      // 段落の誤訳を報告する GitHub Issue の作成 URL
+      function issueUrl(row, source) {
+        var page = source && /#page=(\d+)/.exec(source.href);
+        var en = plainText(row.querySelector(".english"));
+        var ja = plainText(row.querySelector(".japanese"));
+        var lines = ["対象: " + location.origin + location.pathname + "#" + row.id];
+        if (source) lines.push("原本: " + source.href);
+        lines.push("", "## 原文", "```", en, "```", "");
+        if (ja) lines.push("## 現在の訳", "```", ja, "```", "");
+        lines.push("## 問題点・修正案", "");
+        var title = "NIST " + DOC_NUMBER + " の翻訳の誤り" + (page ? "（原本 p." + page[1] + "）" : "");
+        return ISSUE_URL + "?" + new URLSearchParams({ title: title, body: lines.join("\n") }).toString();
+      }
+      // 2 段組の列に収まらない表は、その段落だけ英文と訳文を上下に並べる（画面幅が変わったら判定し直す）
+      function fitTables() {
+        document.querySelectorAll("section.pair").forEach(function (row) {
+          if (!row.querySelector("table")) return;
+          row.classList.remove("pair-wide");
+          var sides = row.querySelectorAll(":scope > .english, :scope > .japanese");
+          var wide = Array.prototype.some.call(sides, function (side) { return side.scrollWidth > side.clientWidth + 1; });
+          row.classList.toggle("pair-wide", wide);
+        });
+      }
+      var fitTimer = null;
+      window.addEventListener("load", fitTables);
+      window.addEventListener("resize", function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitTables, 150); });
+      var toastBox = null, timer = null;
+      function toast(message) {
+        if (!toastBox) { toastBox = document.createElement("div"); toastBox.className = "row-toast";
+          toastBox.setAttribute("role", "status"); document.body.appendChild(toastBox); }
+        toastBox.textContent = message; toastBox.classList.add("show");
+        clearTimeout(timer); timer = setTimeout(function () { toastBox.classList.remove("show"); }, 1600);
+      }
+    })();
+  </script>
+  <script>
+    // 脚注の参照番号にマウスを載せる（またはキーボードで選ぶ）と、同じ言語の脚注を番号の近くに表示する。
+    // 押せば脚注の行へ移動し、脚注の「本文へ」で戻れる。タッチ操作では表示せず、移動だけにする。
+    (function () {
+      var links = document.querySelectorAll(".fnref a[data-fn]");
+      if (!links.length || !window.matchMedia("(hover: hover)").matches) return;
+      var box = document.createElement("div");
+      box.className = "fn-popover";
+      box.setAttribute("role", "tooltip");
+      box.hidden = true;
+      document.body.appendChild(box);
+      function show(link) {
+        var row = document.getElementById(link.dataset.fn);
+        var side = link.closest("[lang]");
+        var column = row && row.querySelector('[lang="' + (side ? side.getAttribute("lang") : "ja") + '"]');
+        if (!column) return;
+        var copy = column.cloneNode(true);
+        copy.querySelectorAll(".source-ref, .fn-backrefs, .draft-badge").forEach(function (node) { node.remove(); });
+        box.innerHTML = copy.innerHTML;
+        box.hidden = false;
+        var rect = link.getBoundingClientRect();
+        var left = Math.min(rect.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - box.offsetWidth - 12);
+        box.style.left = Math.max(window.scrollX + 12, left) + "px";
+        var below = rect.bottom + window.scrollY + 6;
+        box.style.top = (rect.bottom + box.offsetHeight + 6 > window.innerHeight
+          ? rect.top + window.scrollY - box.offsetHeight - 6 : below) + "px";
+      }
+      function hide() { box.hidden = true; }
+      links.forEach(function (link) {
+        link.addEventListener("mouseenter", function () { show(link); });
+        link.addEventListener("focus", function () { show(link); });
+        link.addEventListener("mouseleave", hide);
+        link.addEventListener("blur", hide);
+      });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") hide(); });
+    })();
+  </script>
+  <script>
+    // 目次（rfc-translater と同じ操作）。読み進めると上部に「目次」と現在の節名を出し、押すと左から目次を開く。
+    (function () {
+      var bar = document.getElementById("toc-bar");
+      var dialog = document.getElementById("toc-dialog");
+      if (!bar || !dialog || typeof dialog.showModal !== "function") return;
+      var items = Array.prototype.slice.call(dialog.querySelectorAll(".toc-item"));
+      var entries = items.map(function (item) {
+        return { item: item, row: document.getElementById(item.getAttribute("href").slice(1)) };
+      }).filter(function (entry) { return entry.row; });
+      if (!entries.length) return;
+      var filter = dialog.querySelector(".toc-filter");
+      var showAll = document.getElementById("toc-show-all");
+      var current = null, barEntry = undefined, scheduled = false;
+      var currentLink = bar.querySelector(".toc-bar-current");
+      var THRESHOLD = 72;  // 画面上端からこの距離より上にある最後の見出しを「表示中の節」とする
+
+      function update() {
+        scheduled = false;
+        var lo = 0, hi = entries.length - 1, found = null;
+        while (lo <= hi) {
+          var mid = (lo + hi) >> 1;
+          if (entries[mid].row.getBoundingClientRect().top <= THRESHOLD) { found = entries[mid]; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        current = found;
+        // ページ冒頭（資料の情報や要約が見えている間）は出さない
+        bar.hidden = !(window.scrollY > 0 && entries[0].row.getBoundingClientRect().top < window.innerHeight * 0.5);
+        if (current !== barEntry) {
+          barEntry = current;
+          currentLink.textContent = current ? current.item.textContent : "";
+          currentLink.title = current ? current.item.title : "";
+          currentLink.href = current ? current.item.getAttribute("href") : "#";
+        }
+      }
+      // スクロール中は 60ms ごとにまとめて判定する（描画のタイミングに依存しないので、裏のタブでも止まらない）
+      function schedule() { if (!scheduled) { scheduled = true; setTimeout(update, 60); } }
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", schedule);
+
+      function applyFilter() {
+        var words = filter.value.normalize("NFKC").toLowerCase().split(/\s+/).filter(Boolean);
+        var all = words.length > 0 || (showAll && showAll.checked);
+        dialog.classList.toggle("toc-all", all);
+        items.forEach(function (item) {
+          var text = item.dataset.search.normalize("NFKC");
+          item.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+        });
+      }
+      function open() {
+        filter.value = "";
+        // 現在の節が深い階層なら、深い階層も表示した状態で開く
+        if (showAll && current && /toc-depth-4/.test(current.item.className)) showAll.checked = true;
+        applyFilter();
+        items.forEach(function (item) {
+          var on = current && item === current.item;
+          item.classList.toggle("toc-current", !!on);
+          if (on) item.setAttribute("aria-current", "location"); else item.removeAttribute("aria-current");
+        });
+        dialog.showModal();
+        filter.focus();
+        if (current) current.item.scrollIntoView({ block: "center" });
+      }
+      bar.querySelector(".toc-bar-open").addEventListener("click", open);
+      dialog.querySelector(".toc-close").addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest(".toc-item")) dialog.close();  // 外側か項目を押したら閉じる
+      });
+      filter.addEventListener("input", applyFilter);
+      if (showAll) showAll.addEventListener("change", applyFilter);
+      filter.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
+        else if (event.key === "Enter" && !event.isComposing) {
+          var first = items.filter(function (item) { return !item.hidden && item.offsetParent !== null; })[0];
+          if (first) { event.preventDefault(); dialog.close(); location.hash = first.getAttribute("href"); }
+        }
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
