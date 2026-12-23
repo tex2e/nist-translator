@@ -292,7 +292,8 @@ def _save_crop(page, box, asset_dir, asset_prefix, name, table=False):
     # retained as a separate block, so keep it out of the source table image.
     top = box[1] + 2 if table else box[1] - 3
     padded = _bounded_bbox((box[0] - 3, top, box[2] + 3, box[3] + 3), page)
-    page.crop(padded).to_image(resolution=144).save(str(path))
+    # Without anti-aliasing thin lines of a drawing can vanish.
+    page.crop(padded).to_image(resolution=144, antialias=True).save(str(path))
     return "%s/%s" % (asset_prefix.rstrip("/"), name), hashlib.sha256(path.read_bytes()).hexdigest()
 
 
