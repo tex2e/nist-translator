@@ -10,6 +10,7 @@ import html
 import re
 from collections import defaultdict
 from pathlib import Path
+from PIL import Image
 
 from .pdf_source_repairs import figure_region, repair_font_maps
 
@@ -292,8 +293,11 @@ def _save_crop(page, box, asset_dir, asset_prefix, name, table=False):
     # retained as a separate block, so keep it out of the source table image.
     top = box[1] + 2 if table else box[1] - 3
     padded = _bounded_bbox((box[0] - 3, top, box[2] + 3, box[3] + 3), page)
-    # Without anti-aliasing thin lines of a drawing can vanish.
-    page.crop(padded).to_image(resolution=144, antialias=True).save(str(path))
+    # Without anti-aliasing thin lines of a drawing can vanish, and pdfplumber's own
+    # 256-colour reduction can turn light greys (input fields, table shading) white.
+    image = page.crop(padded).to_image(resolution=144, antialias=True).annotated
+    image.convert("RGB").quantize(256, method=Image.Quantize.MAXCOVERAGE,
+                                  dither=Image.Dither.NONE).save(str(path), optimize=True)
     return "%s/%s" % (asset_prefix.rstrip("/"), name), hashlib.sha256(path.read_bytes()).hexdigest()
 
 
