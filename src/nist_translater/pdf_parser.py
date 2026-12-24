@@ -10,6 +10,7 @@ import html
 import re
 from collections import defaultdict
 from pathlib import Path
+from PIL import Image
 
 from .pdf_source_repairs import figure_region, repair_font_maps
 
@@ -282,6 +283,23 @@ def _table_html(table):
     return "".join(parts), not ambiguous
 
 
+def reduce_colours(image):
+    """256-colour copy of an RGB image that keeps its large areas exact.
+
+    The 128 most frequent colours stay as they are, so light greys (input fields, table
+    shading) neither turn white nor take on a tint; the other 128 cover the rest.
+    """
+    colours = image.getcolors(1 << 24)
+    options = {"method": Image.Quantize.MAXCOVERAGE, "dither": Image.Dither.NONE}
+    if len(colours) <= 256:
+        return image.quantize(256, **options)
+    frequent = [colour for _, colour in sorted(colours, reverse=True)[:128]]
+    rest = image.quantize(128, **options).getpalette()[:128 * 3]
+    palette = Image.new("P", (1, 1))
+    palette.putpalette([value for colour in frequent for value in colour] + rest)
+    return image.quantize(palette=palette, dither=Image.Dither.NONE)
+
+
 def _save_crop(page, box, asset_dir, asset_prefix, name, table=False):
     if asset_dir is None:
         return None, None
@@ -292,7 +310,9 @@ def _save_crop(page, box, asset_dir, asset_prefix, name, table=False):
     # retained as a separate block, so keep it out of the source table image.
     top = box[1] + 2 if table else box[1] - 3
     padded = _bounded_bbox((box[0] - 3, top, box[2] + 3, box[3] + 3), page)
-    page.crop(padded).to_image(resolution=144).save(str(path))
+    # Without anti-aliasing thin lines of a drawing can vanish.
+    image = page.crop(padded).to_image(resolution=144, antialias=True).annotated
+    reduce_colours(image.convert("RGB")).save(str(path), optimize=True)
     return "%s/%s" % (asset_prefix.rstrip("/"), name), hashlib.sha256(path.read_bytes()).hexdigest()
 
 
