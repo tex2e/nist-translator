@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from nist_translater.list_markers import list_marker, name_initials  # noqa: E402
+from nist_translater.list_markers import list_marker, list_paragraphs, name_initials  # noqa: E402
 
 
 def item(english, japanese="", **fields):
@@ -48,6 +48,35 @@ class ListMarkerTest(unittest.TestCase):
         self.assertEqual(initials, {"T. Doyle and J. Lane"})
         self.assertEqual(list_marker(blocks[0], initials)[0], "•")
         self.assertEqual(list_marker(blocks[2], initials)[0], "B.")
+
+    def paragraphs(self, *blocks):
+        return list_paragraphs([item(text, text, kind=kind, **{"depth" if kind == "list_item" else "indent": level})
+                                for kind, text, level in blocks])
+
+    def test_paragraphs_that_continue_a_list(self):
+        found = self.paragraphs(("list_item", "a. One", 0), ("list_item", "b. Two", 0), ("paragraph", "c. Three", 0),
+                                ("paragraph", "d. Four", 1), ("paragraph", "Discussion", 0))
+        self.assertEqual(found, {"c. Three": 0, "d. Four": 0})
+        # an item with a nested list, and a nested list of one item
+        found = self.paragraphs(("paragraph", "a. One", 0), ("list_item", "1. x", 1), ("paragraph", "b. Two", 0))
+        self.assertEqual(found, {"a. One": 0, "b. Two": 0})
+        found = self.paragraphs(("list_item", "1. One", 0), ("paragraph", "a. Only", 1))
+        self.assertEqual(found, {"a. Only": 1})
+
+        # a bullet left in the text
+        found = self.paragraphs(("paragraph", "▪ Zero", 0), ("paragraph", "Text", 0), ("paragraph", "▪ One", 1),
+                                ("paragraph", "▪ Two", 1), ("list_item", "Three", 0))
+        self.assertEqual(found, {"▪ One": 1, "▪ Two": 1})
+
+    def test_paragraphs_that_are_not_items(self):
+        near = ("list_item", "• x", 0)
+        for texts in (("[1] Ross", "[2] Smith"), ("6.2 Tools", "6.3 Equipment"), ("Q. Why?", "A. Because"),
+                      ("(1) AUDIT REVIEW | ACTIONS Specify", "(2) AUDIT REVIEW | TOOLS Use")):
+            blocks = [("paragraph", text, 0) for text in texts]
+            self.assertEqual(self.paragraphs(near, *blocks), {}, texts)
+        # without a list nearby, and across a heading
+        self.assertEqual(self.paragraphs(("paragraph", "a. One", 0), ("paragraph", "b. Two", 0)), {})
+        self.assertEqual(self.paragraphs(("list_item", "a. One", 0), ("heading", "H", 0), ("paragraph", "b. Two", 0)), {})
 
 
 if __name__ == "__main__":

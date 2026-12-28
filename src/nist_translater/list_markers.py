@@ -8,6 +8,7 @@ displayed text (display only; the data is unchanged).
 import html
 import re
 import unicodedata
+from collections import Counter
 
 LABEL = (r"[(（]?(?:\d{1,3}(?:\.\d{1,3})*|[A-Za-z]|[ivxl]{2,6}|[IVXL]{2,6})[.)．）]"
          r"|\d{1,3}(?:\.\d{1,3}){1,4}|\[\d{1,3}\]")
@@ -90,3 +91,94 @@ def list_marker(block, initials=()):
     if printed_ja and _bare(printed_ja) != _bare(printed):
         return "•", english, japanese  # the two sides disagree: leave the text as it is
     return printed, rest, rest_ja if printed_ja else japanese
+
+
+ROMAN = {"i": 1, "v": 5, "x": 10, "l": 50}
+# "(7) AUDIT RECORD REVIEW | PERMITTED ACTIONS ...": the title of a control enhancement
+CONTROL_TITLE = re.compile(r"[^a-z|]{4,}\|")
+
+
+def _places(marker):
+    """[(style, number)] of a label; "i." and "v." are both a letter and a roman numeral."""
+    core, style = marker.strip("()[]."), re.sub(r"[A-Za-z0-9]+", "#", marker)
+    if "." in core:
+        return []
+    if core.isdigit():
+        return [("1" + style, int(core))]
+    case, found = "A" if core.isupper() else "a", []
+    if len(core) == 1:
+        found.append((case + style, ord(core)))
+    if re.fullmatch(r"[ivxl]+", core.lower()):
+        values = [ROMAN[c] for c in core.lower()]
+        found.append((case + "roman" + style, sum(-v if v < max(values[n:]) else v for n, v in enumerate(values))))
+    return found
+
+
+def list_paragraphs(blocks, reach=40):
+    """{id: depth} of the paragraphs that are items of a list ("d. ..." after the items a. to c.).
+
+    The extraction left some items of a list as paragraphs. A paragraph counts as an item when
+    its label continues the labels around it, up to the next heading, and that run contains a
+    list item or stands directly next to one (an item with a nested list). Numbered references
+    and titles of control enhancements are only taken when a list item is in the run. Section
+    numbers ("6.3 Tangential Equipment") are never taken: those paragraphs are lost headings.
+    """
+    runs, last = [], {}  # last: style -> (number, index, run)
+    for index, block in enumerate(blocks):
+        if block["kind"] == "heading":
+            last = {}
+        if block["kind"] not in {"list_item", "paragraph"}:
+            continue
+        marker = _split(block["html"])[0]
+        if block["kind"] == "list_item" and block.get("ordered") and block.get("ordinal"):
+            marker = str(block["ordinal"])
+            marker = marker if marker[-1] in ".)]" else marker + "."
+        if not marker or re.fullmatch(BULLET, marker):
+            continue
+        for style, number in _places(marker):
+            before = last.get(style)
+            if before and before[0] + 1 == number and index - before[1] <= reach:
+                run = before[2]
+            else:
+                run = []
+                runs.append(run)
+            run.append(index)
+            last[style] = (number, index, run)
+    def level(index):
+        return blocks[index].get("depth" if blocks[index]["kind"] == "list_item" else "indent") or 0
+
+    def neighbours(index):
+        return [near for near in (index - 1, index + 1)
+                if 0 <= near < len(blocks) and blocks[near]["kind"] == "list_item"]
+
+    found = {}
+    for run in sorted(runs, key=len):  # the longer run decides for a label that is in two
+        paragraphs = [index for index in run if blocks[index]["kind"] == "paragraph"]
+        texts = [html.unescape(re.sub(r"<[^>]+>", "", blocks[index]["html"])).strip() for index in run]
+        if len(run) == 1:
+            # a list of one item ("a. ..."), set in or with a nested list
+            if not paragraphs or not re.match(r"\(?[a-z][.)]", texts[0]) or not any(
+                    level(run[0]) or level(near) for near in neighbours(run[0])):
+                continue
+        elif len(paragraphs) == len(run):
+            if any(text[0] == "[" or CONTROL_TITLE.match(text.split(None, 1)[-1]) for text in texts):
+                continue
+            if not any(neighbours(index) for index in run):
+                continue
+        # the items of one run are printed at one level; the measured levels differ now and then
+        levels = Counter(level(index) for index in run if blocks[index]["kind"] == "list_item") or Counter(
+            level(index) for index in run)
+        depth = levels.most_common(1)[0][0]
+        for index in paragraphs:
+            if list_marker(blocks[index])[0] != "•":  # the two languages agree on the label
+                found[blocks[index]["id"]] = depth
+    # a printed bullet in the text, next to a list item or to another such paragraph
+    for order in (range(len(blocks)), range(len(blocks) - 1, -1, -1)):
+        beside = False
+        for index in order:
+            block = blocks[index]
+            bullet = block["kind"] == "paragraph" and re.fullmatch(BULLET, _split(block["html"])[0] or "")
+            if bullet and beside:
+                found[block["id"]] = level(index)
+            beside = block["kind"] == "list_item" or bool(bullet and beside)
+    return found
