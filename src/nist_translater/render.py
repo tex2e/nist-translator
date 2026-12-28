@@ -10,6 +10,7 @@ from markupsafe import Markup
 
 from .translation import audit_translations
 from .source_quality import assert_publishable_source
+from .list_markers import list_marker, list_paragraphs, name_initials
 from .footnotes import gather_footnotes, link_footnotes, split_footnotes
 
 
@@ -181,6 +182,11 @@ def build_site(document, meta, template_path, output_path):
         for member in group["members"]
     }
     content_by_id = {block["id"]: block for block in document["contents"]}
+    initials = name_initials(document["contents"])
+    list_depths = list_paragraphs([block for block in document["contents"] if block["html"].strip() and not any(
+        block.get(key) for key in ("duplicate_artifact_of", "math_duplicate_of", "page_furniture",
+                                   "figure_text_of", "third_party_excerpt"))
+        and block["id"] not in math_by_member])
     visible = []
     stale = 0
     headings = []
@@ -246,14 +252,12 @@ def build_site(document, meta, template_path, output_path):
             continue
         item = dict(block)
         item["english_html"] = Markup(table_break_points(block["html"]))
-        if block["kind"] == "list_item":
-            ordinal = str(block.get("ordinal") or "").strip()
-            if not block.get("ordered") or not ordinal:
-                item["list_marker"] = "•"
-            else:
-                # "2." or "(a)" already carry their punctuation; "2" and "ii" get a period
-                item["list_marker"] = ordinal if ordinal[-1] in ".)]" else ordinal + "."
-        item["japanese_html"] = Markup(table_break_points(block["html_ja"]))
+        is_item = block["kind"] == "list_item" or block["id"] in list_depths
+        if is_item:
+            item["list_marker"], english, japanese = list_marker(block, initials)
+            item["english_html"] = Markup(table_break_points(english))
+        item["japanese_html"] = Markup(table_break_points(
+            japanese if is_item else block["html_ja"]))
         # An unverified table is shown as the image of the original; its
         # extracted text is offered below as an unchecked reference.
         if (block["kind"] == "table" and block.get("source_image") and
@@ -326,6 +330,9 @@ def build_site(document, meta, template_path, output_path):
         if not line:
             continue
         entries = line.get("entries") or [line]
+        # the line below is the whole text with its section number: no second marker
+        if item["kind"] == "list_item" and (item["list_marker"] == "•" or item["english_html"] != item["html"]):
+            item["list_marker"] = ""
         # one entry: the row is indented; several entries in one block: each line is indented
         item["toc_depth"] = line["depth"] if len(entries) == 1 else "multi"
         for side, field in (("english_html", "en"), ("japanese_html", "ja")):
@@ -338,6 +345,10 @@ def build_site(document, meta, template_path, output_path):
                 parts.append('<a class="ptoc-link%s" href="#%s">%s</a>' % (depth, html.escape(entry["target"]), body)
                              if entry["target"] else '<span class="ptoc-text%s">%s</span>' % (depth, body))
             item[side] = Markup("".join(parts))
+    # items of a list that the extraction left as paragraphs, except lines of the printed contents
+    for item in visible:
+        if item["id"] in list_depths and item["kind"] == "paragraph" and not item.get("toc_depth"):
+            item["kind"], item["depth"] = "list_item", list_depths[item["id"]]
 
     env = Environment(
         loader=FileSystemLoader(str(template_path.parent)),
