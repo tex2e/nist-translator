@@ -297,7 +297,15 @@ def reduce_colours(image):
     rest = image.quantize(128, **options).getpalette()[:128 * 3]
     palette = Image.new("P", (1, 1))
     palette.putpalette([value for colour in frequent for value in colour] + rest)
-    return image.quantize(palette=palette, dither=Image.Dither.NONE)
+    reduced = image.quantize(palette=palette, dither=Image.Dither.NONE)
+    # Pillow looks a colour up in cells of 4 levels per channel, so a frequent colour can
+    # still land on a neighbour (white became 249, 251, 252). Assign those directly.
+    index = {colour: position for position, colour in enumerate(frequent)}
+    raw = image.tobytes()
+    reduced.frombytes(bytes(
+        index.get(colour, position)
+        for colour, position in zip(zip(raw[::3], raw[1::3], raw[2::3]), reduced.tobytes())))
+    return reduced
 
 
 def _save_crop(page, box, asset_dir, asset_prefix, name, table=False):

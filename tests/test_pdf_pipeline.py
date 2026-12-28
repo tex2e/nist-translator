@@ -3,8 +3,9 @@ import unittest
 from pathlib import Path
 
 from bs4 import BeautifulSoup
+from PIL import Image
 
-from src.nist_translater.pdf_parser import _bounded_bbox, parse_pdf_document
+from src.nist_translater.pdf_parser import _bounded_bbox, parse_pdf_document, reduce_colours
 from src.nist_translater.render import build_site
 from src.nist_translater.translation import audit_translations, carry_translations
 
@@ -259,6 +260,17 @@ class PdfPipelineTests(unittest.TestCase):
         carry_translations(previous, current)
         self.assertEqual([block["html_ja"] for block in current["contents"]],
                          ["NISTクレジット", "NIST提供"])
+
+    def test_reduce_colours_keeps_large_areas_exact(self):
+        # Neighbouring light greys share a lookup cell in Pillow; both must survive.
+        image = Image.new("RGB", (300, 300), (255, 255, 255))
+        image.paste((253, 253, 253), (0, 100, 300, 200))
+        for x in range(300):
+            image.putpixel((x, 0), (x % 256, x * 7 % 256, x * 13 % 256))
+        reduced = reduce_colours(image).convert("RGB")
+        self.assertEqual(reduced.size, image.size)
+        self.assertEqual(reduced.getpixel((5, 50)), (255, 255, 255))
+        self.assertEqual(reduced.getpixel((5, 150)), (253, 253, 253))
 
 
 if __name__ == "__main__":
