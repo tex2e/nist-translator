@@ -1,5 +1,7 @@
 # NIST Trans — NIST SP 800・FIPS・IR 英日対訳（非公式）
 
+## 🌐 公開サイト: <https://tex2e.github.io/nist-translator/html/>
+
 NIST（米国国立標準技術研究所）の Special Publication 800 シリーズ、FIPS、NIST IR（Interagency or Internal Report）を、段落ごとに英文と日本語訳を並べて読めるようにした静的サイトと、その生成ツールです。
 
 > [!IMPORTANT]
