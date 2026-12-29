@@ -1180,6 +1180,6 @@ Python は `.venv/bin/python`。コマンドはリポジトリのルートで実
 - [reports/math-candidates.json](math-candidates.json)：平文になっている数式の候補
 - [reports/official-marks.json](official-marks.json)：掲載しない標章の一覧
 - [reports/translation-review-issues.json](translation-review-issues.json)：訳レビューの記録
-- [reports/unresolved-translations.md](unresolved-translations.md)：以前の未解決の訳
+- [reports/unresolved-translations.md](unresolved-translations.md)：以前の未解決の訳74件の記録（すべて解決済み）
 - [reports/extraction-audit.md](extraction-audit.md)：抽出監査の記録
 - [reports/work-in-progress/](work-in-progress/)：ワークフローのスクリプトと補助スクリプト
