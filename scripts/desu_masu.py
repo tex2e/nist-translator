@@ -97,6 +97,8 @@ def convert_predicate(text):
         return text[:len(text) - len("である")] + "です"
     if pos == "助動詞" and ctype.startswith("助動詞-ダ"):          # だ
         return head + "です"
+    if pos == "助動詞" and ctype.startswith("助動詞-タイ"):        # 参照されたい → 参照してください。ほかの「〜たい」は訳し分けが要るので残す
+        return text[:-len("されたい")] + "してください" if text.endswith("されたい") else None
     if pos == "助動詞" and ctype.startswith("助動詞-タ"):          # past: した → しました, であった → でした
         if prev is None:
             return None
