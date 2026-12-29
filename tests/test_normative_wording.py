@@ -22,6 +22,10 @@ MEANING = {
 }
 # 要件語そのものを説明している箇所（用語の定義など）
 ABOUT_KEYWORDS = {("sp800-63", "IDCompCntls--0001")}
+# 要件語は「検証しなければなりません（SHALL）」のように文末表現の後ろの括弧に入れる
+OUTSIDE_PARENTHESES = re.compile(
+    r"(?<!（)(?<![A-Za-z])(?:SHALL NOT|SHALL|SHOULD NOT|SHOULD|MAY)(?![A-Za-z])"
+)
 
 
 def sentences(html):
@@ -50,6 +54,20 @@ class NormativeWordingTest(unittest.TestCase):
                 for sentence in sentences(block.get("html_ja") or ""):
                     if unclear(sentence):
                         found.append((stem, block["id"], unclear(sentence), sentence))
+        self.assertEqual(found, [])
+
+    def test_keywords_do_not_interrupt_sentences(self):
+        self.assertTrue(OUTSIDE_PARENTHESES.search("署名をSHALL検証しなければなりません。"))
+        self.assertFalse(OUTSIDE_PARENTHESES.search("署名を検証しなければなりません（SHALL）。"))
+        found = []
+        for stem in STEMS:
+            document = json.loads((ROOT / "data" / f"{stem}-trans.json").read_text())
+            for block in document["contents"]:
+                if block["id"].startswith("notations") or (stem, block["id"]) in ABOUT_KEYWORDS:
+                    continue
+                text = re.sub(r"<[^>]+>", "", block.get("html_ja") or "")
+                if OUTSIDE_PARENTHESES.search(text):
+                    found.append((stem, block["id"], text[:80]))
         self.assertEqual(found, [])
 
 
