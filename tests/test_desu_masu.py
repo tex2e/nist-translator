@@ -20,6 +20,26 @@ class DesuMasuTest(unittest.TestCase):
                               ("構成がありうる", "構成があり得ます")]:
             self.assertEqual(desu_masu.convert_predicate(plain), polite)
 
+    def test_tai_is_not_read_as_past(self):
+        # 「たい」を過去の「た」と取り違えて「参照されました」にしない
+        for plain, polite in [("付録Aを参照されたい", "付録Aを参照してください"),
+                              ("次の点に注意されたい", "次の点に注意してください"),
+                              ("今後検討したい", None),
+                              ("付録Aが参照された", "付録Aが参照されました"),
+                              ("方式を検討した", "方式を検討しました")]:
+            self.assertEqual(desu_masu.convert_predicate(plain), polite, plain)
+
+    def test_requests_are_not_translated_as_past(self):
+        # 英文に過去の受け身がないのに「参照されました」「注意されました」と訳した文を見つける
+        ja = re.compile(r"(参照|注意|留意|連絡|想起)されました")
+        past = re.compile(r"\b(?:was|were|been|had)\b", re.I)
+        found = []
+        for path in sorted(glob.glob(str(ROOT / "data" / "*-trans.json"))):
+            for block in json.loads(Path(path).read_text())["contents"]:
+                if ja.search(block.get("html_ja") or "") and not past.search(block.get("html") or ""):
+                    found.append((Path(path).name, block["id"]))
+        self.assertEqual(found[:5], [])
+
     def test_no_uumasu_in_translations(self):
         pattern = re.compile(r"(?<=[ぁ-んァ-ヶ一-龥])うま(?:す|した|せん)")
         found = []
