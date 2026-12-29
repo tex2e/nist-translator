@@ -1,0 +1,51 @@
+name: テスト
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# 同じ PR に新しい push があれば、古い実行は止める
+concurrency:
+  group: tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: 全テストと用語検査
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # html/ は約 1.5 GB あり取得に時間がかかるので、テストで使う分だけにする。
+          # html/ のファイルを使うテストを足すときは、ここにも加える
+          sparse-checkout: |
+            /*
+            !/html/*
+            /html/vendor/
+            !/html/assets/*
+            /html/assets/22r1/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: 依存パッケージを入れる
+        run: |
+          pip install -r requirements.txt -r requirements-tools.txt
+          # Node.js がないと数式の構文テストが黙ってスキップされるため、ここで確かめる
+          node --version
+
+      - name: 全テスト
+        run: python -m unittest discover -s tests
+
+      - name: 用語検査
+        # テストが失敗しても、用語検査の結果を出す
+        if: ${{ !cancelled() }}
+        run: python scripts/check_glossary.py

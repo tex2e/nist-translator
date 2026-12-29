@@ -126,7 +126,10 @@ python3 scripts/check_nist_updates.py
 
 ```sh
 python3 -m unittest discover -s tests
+python3 scripts/check_glossary.py
 ```
+
+PR を作成・更新すると、GitHub Actions（`.github/workflows/tests.yml`）が同じテストと用語検査を実行します。原本 PDF が必要なテストは、PDF をリポジトリに含めていないためスキップされます。
 
 公開前には、原文・訳文・生成済み HTML に置換文字（�）が残っていないことも確かめます。
 
