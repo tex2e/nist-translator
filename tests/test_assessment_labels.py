@@ -41,6 +41,16 @@ class AssessmentLabelTests(unittest.TestCase):
             self.assertIn("interview", found)
             self.assertIn("source", found)
 
+    def test_discussion_heading_has_one_translation(self):
+        """SP 800-171・172 の「DISCUSSION」見出しは、SP 800-53 の対訳と同じ「考察」とする。"""
+        for stem in ("sp800-171r3", "sp800-172r3"):
+            blocks = json.loads((DATA / f"{stem}-trans.json").read_text(encoding="utf-8"))["contents"]
+            translations = {
+                plain(block.get("html_ja")) for block in blocks if plain(block.get("html")) == "DISCUSSION"
+            }
+            with self.subTest(document=stem):
+                self.assertEqual(translations, {"考察"})
+
 
 if __name__ == "__main__":
     unittest.main()
