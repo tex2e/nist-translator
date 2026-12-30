@@ -58,7 +58,7 @@
 
 ### 英文の側に疑いがある箇所
 
-- `sp1800-16` `pdf-p0341-b0016`：英文は「can cause a UCS to load properly on dissimilar hardware, requiring manual intervention」で、not が抜けているとみられる。訳は文脈に合わせて「正しく読み込まれないことがあり」としている。原本の PDF は確認していない。誤りには数えていない。
+- `sp1800-16` `pdf-p0341-b0016`：英文は「can cause a UCS to load properly on dissimilar hardware, requiring manual intervention」で、not が抜けているとみられる。訳は文脈に合わせて「正しく読み込まれないことがあり」としている。原本の PDF（印刷ページ 132）でも同じ文だったので、抽出の誤りではなく原本の誤記である。訳文に訳注を付けた。訳の誤りには数えていない。
 
 ## 照合後の対応
 
