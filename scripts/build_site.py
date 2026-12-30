@@ -5,14 +5,21 @@
 上限（1 GB）を超える。html/ のうち、assets/ 以外のすべてと、ページが使っている画像だけを
 <出力先>/html/ に置く。URL（/html/...）は変わらない。サイトの最上位は html/ への案内だけにする。
 
+画像は、画素を変えずに WebP へ変換し、公開するページの参照も .webp に書き換える（リポジトリの
+html/ は PNG のまま）。WebP にしても小さくならない画像は PNG のまま公開する。
+
     python3 scripts/build_site.py _site
 """
 
 import argparse
+import io
 import re
 import shutil
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MENTION = re.compile(r"""assets/[^"'\s<>()?#&\\]+""")
 # ページが読み込む画像。無ければ表示が欠けるので、公開を止める
 REQUIRED = re.compile(r"""\b(?:src|href)=["'](assets/[^"'?#]+)""")
+REFERENCE = re.compile(r"""(\b(?:src|href)=["'])(assets/[^"'?#]+)""")
 
 ROOT_PAGE = """<!DOCTYPE html>
 <html lang="ja">
@@ -45,8 +53,43 @@ def used_assets(html_dir):
     return mentioned | required, required
 
 
+def to_webp(png):
+    """PNG のバイト列を無劣化の WebP にして返す。小さくならなければ None。"""
+    with Image.open(io.BytesIO(png)) as image:
+        original = image.convert("RGBA")
+    # 不透明な画像は RGB で渡す。exact は、透明な画素の色も変えない指定
+    opaque = original.getchannel("A").getextrema() == (255, 255)
+    buffer = io.BytesIO()
+    (original.convert("RGB") if opaque else original).save(
+        buffer, "WEBP", lossless=True, exact=True, method=4
+    )
+    webp = buffer.getvalue()
+    if len(webp) >= len(png):
+        return None
+    with Image.open(io.BytesIO(webp)) as image:
+        if image.size != original.size or image.convert("RGBA").tobytes() != original.tobytes():
+            raise ValueError("WebP に変換すると画素が変わります")
+    return webp
+
+
+def publish_image(source, target):
+    """画像を公開用に書き出し、書き出したファイルのパスを返す。"""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    png = source.read_bytes()
+    try:
+        webp = to_webp(png)
+    except (OSError, ValueError) as error:
+        raise ValueError(f"画像を変換できません: {source}: {error}") from error
+    if webp is None:
+        target.write_bytes(png)
+        return target
+    target = target.with_suffix(".webp")
+    target.write_bytes(webp)
+    return target
+
+
 def build_site(html_dir, out_dir):
-    """公開用のディレクトリを作り、（ファイル数、合計バイト数、除いた画像の数）を返す。"""
+    """公開用のディレクトリを作り、（ファイル数、合計バイト数、除いた画像の数、変換した画像の数）を返す。"""
     if not (html_dir / "index.html").is_file():
         raise ValueError(f"トップページがありません: {html_dir / 'index.html'}")
     if out_dir.exists():
@@ -57,7 +100,8 @@ def build_site(html_dir, out_dir):
     if missing:
         raise ValueError(f"ページが使う画像が {len(missing)} 件ありません: " + "、".join(missing[:10]))
 
-    count = size = skipped = 0
+    site = out_dir / "html"
+    pages, images, skipped = [], [], 0
     for source in sorted(html_dir.rglob("*")):
         if not source.is_file():
             continue
@@ -65,13 +109,33 @@ def build_site(html_dir, out_dir):
         if relative.parts[0] == "assets" and relative.as_posix() not in mentioned:
             skipped += 1
             continue
-        target = out_dir / "html" / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
-        count += 1
-        size += source.stat().st_size
+        target = site / relative
+        if relative.parts[0] == "assets" and source.suffix == ".png":
+            images.append((source, target))
+        elif len(relative.parts) == 1 and source.suffix == ".html":
+            pages.append((source, target))
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+
+    renamed = {}
+    with ProcessPoolExecutor() as pool:
+        results = pool.map(publish_image, *zip(*images), chunksize=32) if images else []
+        for (source, target), written in zip(images, results):
+            if written != target:
+                if (html_dir / written.relative_to(site)).exists():
+                    raise ValueError(f"同じ名前の .webp がすでにあります: {source}")
+                renamed[target.relative_to(site).as_posix()] = written.relative_to(site).as_posix()
+
+    site.mkdir(parents=True, exist_ok=True)
+    for source, target in pages:
+        text = source.read_bytes().decode("utf-8")
+        text = REFERENCE.sub(lambda m: m[1] + renamed.get(m[2], m[2]), text)
+        target.write_bytes(text.encode("utf-8"))
     (out_dir / "index.html").write_text(ROOT_PAGE, encoding="utf-8")
-    return count + 1, size + len(ROOT_PAGE.encode()), skipped
+
+    sizes = [path.stat().st_size for path in out_dir.rglob("*") if path.is_file()]
+    return len(sizes), sum(sizes), skipped, len(renamed)
 
 
 def main():
@@ -80,10 +144,11 @@ def main():
     parser.add_argument("--html", type=Path, default=ROOT / "html")
     args = parser.parse_args()
     try:
-        count, size, skipped = build_site(args.html, args.out)
+        count, size, skipped, converted = build_site(args.html, args.out)
     except ValueError as error:
         sys.exit(str(error))
-    print(f"公開するファイル {count:,} 件、{size / 1e6:,.0f} MB（使っていない画像 {skipped:,} 件を除外）")
+    print(f"公開するファイル {count:,} 件、{size / 1e6:,.0f} MB"
+        f"（WebP にした画像 {converted:,} 件、除いた画像 {skipped:,} 件）")
 
 
 if __name__ == "__main__":

@@ -70,7 +70,7 @@ python3 -m http.server 8000 --directory html
 
 ## 公開
 
-`main` の `html/` が変わると、GitHub Actions（`.github/workflows/pages.yml`）が GitHub Pages に公開します。公開するのは `html/` のページと、ページが使っている画像だけです（`scripts/build_site.py`）。`data/` や、どのページも使っていない画像は公開しません。
+`main` の `html/` が変わると、GitHub Actions（`.github/workflows/pages.yml`）が GitHub Pages に公開します。公開するのは `html/` のページと、ページが使っている画像だけです（`scripts/build_site.py`）。`data/` や、どのページも使っていない画像は公開しません。画像は公開時に無劣化の WebP に変換します（リポジトリの画像は PNG のままです）。
 
 リポジトリの Settings → Pages → Source は「GitHub Actions」にしておきます。
 
