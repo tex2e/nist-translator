@@ -68,6 +68,12 @@ python3 -m http.server 8000 --directory html
 
 ブラウザで <http://localhost:8000/> を開きます。
 
+## 公開
+
+`main` の `html/` が変わると、GitHub Actions（`.github/workflows/pages.yml`）が GitHub Pages に公開します。公開するのは `html/` のページと、ページが使っている画像だけです（`scripts/build_site.py`）。`data/` や、どのページも使っていない画像は公開しません。
+
+リポジトリの Settings → Pages → Source は「GitHub Actions」にしておきます。
+
 ## 資料の追加・更新
 
 1. `src/nist_translater/documents.py`（FIPS は `fips_documents.py`）に、資料の番号・タイトル・原文 URL・`source_format`（`pdf` または `html`）を登録します。
