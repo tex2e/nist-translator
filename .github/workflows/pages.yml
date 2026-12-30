@@ -1,0 +1,63 @@
+name: 公開
+
+# html/ と、ページが使っている画像だけを GitHub Pages に公開する。
+# リポジトリの Settings → Pages → Source を「GitHub Actions」にして使う
+on:
+  push:
+    branches: [main]
+    paths:
+      - html/**
+      - scripts/build_site.py
+      - .github/workflows/pages.yml
+  # 公開の仕組みを変える PR では、組み立てまでを確かめる（公開はしない）
+  pull_request:
+    paths:
+      - scripts/build_site.py
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 公開の途中では止めない。待っている実行は、より新しいものに置き換わる
+concurrency:
+  group: pages-${{ github.event.pull_request.number || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: 公開するファイルを集める
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /html/
+            /scripts/build_site.py
+          sparse-checkout-cone-mode: false
+
+      - name: 公開するファイルを集める
+        run: python3 scripts/build_site.py _site
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        with:
+          path: _site
+
+  deploy:
+    name: 公開する
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}html/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
